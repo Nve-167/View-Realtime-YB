@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Music Analytics — Smart Rankings</title>
+<style> 
+:root{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:dark;background:#0d0f18;color:#f5f4ff}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer;background:#7c35ed;color:white;border:0;border-radius:11px;padding:12px 18px;font-weight:650}button.secondary{background:#232038}button:disabled{opacity:.5}
+input,select{background:#10121d;color:#f6f3ff;border:1px solid #34384c;border-radius:11px;padding:12px 14px;min-width:0}
+a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color:#9a9fb9}.error{color:#ff9ba8}
+.app{min-height:100vh;display:flex}.sidebar{width:242px;flex:0 0 242px;background:#11131e;border-right:1px solid #292c3c;padding:29px 17px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.logo{font-size:19px;font-weight:850;color:#a779ff;display:flex;gap:13px;align-items:center;margin-bottom:23px}.logo-icon{font-size:28px}.eyebrow{font-size:10px;letter-spacing:2px;color:#8b94b7;font-weight:750;margin:0 10px 25px}
+.nav-item{display:flex;align-items:center;gap:14px;color:#b9c5ed;padding:15px 16px;border-radius:11px;font-size:13px;font-weight:650;margin:3px 0;background:transparent;border:0;text-align:left;width:100%}
+.nav-item.active{background:#33224e;color:#d1aaff}.nav-icon{font-size:19px;width:18px}.sidebar-bottom{margin-top:auto}.sidebar-bottom button{width:100%;text-align:left;background:transparent;border:1px solid #292d40;color:#c2c9e2;font-weight:500}
+.workspace{flex:1;min-width:0;padding:30px 28px 45px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}.topbar h1{font-size:24px;margin:0}.account{font-size:12px;color:#9fa6c1;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.stat{background:#171a26;border:1px solid #2b2e42;border-radius:17px;padding:20px 22px;min-height:178px}
+.stat-icon{width:44px;height:44px;border-radius:13px;background:#2c2141;color:#bb91ff;display:grid;place-items:center;font-size:23px;margin-bottom:19px}
+.stat-label{font-size:11px;letter-spacing:1.1px;color:#a9b8e9;font-weight:800}.stat strong{display:block;font-size:27px;letter-spacing:-.6px;margin:12px 0 9px;font-variant-numeric:tabular-nums}.stat small{font-size:12px;color:#9aa9db}
+.panel{background:#171a26;border:1px solid #2b2e42;border-radius:18px;overflow:hidden}.panel-head{padding:26px 24px 22px}.panel-title-row{display:flex;justify-content:space-between;gap:12px;align-items:center}.panel h2{margin:0 0 7px;font-size:20px}.panel-head p{margin:0;font-size:12px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:25px;flex-wrap:wrap}.toolbar input{width:360px;max-width:100%}.sync-status{font-size:11px;color:#9fa8c8}.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#37d48c;margin-right:7px}.panel-actions{display:flex;gap:10px;align-items:center}.panel-actions select{padding:10px}.table-scroll{overflow-x:auto}
+.ranking-table{width:100%;border-collapse:collapse;text-align:left;min-width:960px}.ranking-table thead{background:#202436}.ranking-table th{font-size:10px;letter-spacing:.65px;color:#b5c6ff;padding:16px 14px;white-space:nowrap}.ranking-table td{padding:14px;border-bottom:1px solid #2b2e40;font-size:12px;vertical-align:middle}.ranking-table tr:last-child td{border-bottom:0}.ranking-table .rank{color:#c2a0ff;font-weight:850;white-space:nowrap}.ranking-table .number{font-weight:850;color:#fff;font-variant-numeric:tabular-nums}.track{display:flex;align-items:center;gap:12px;min-width:320px}.thumb{width:64px;height:42px;object-fit:cover;border-radius:7px;background:#25283b;flex:none}.track-title{color:#fff;font-weight:700;line-height:1.45}.track a:hover{text-decoration:underline}.dim{color:#b6bfdd}.login{max-width:430px;margin:8vh auto;padding:26px}.login form{display:grid;gap:14px}.login label{display:grid;gap:7px;font-size:13px}.login input{width:100%}#message{min-height:18px}.foot{font-size:11px;color:#737d9b;margin:22px 0}.empty{padding:25px;color:#a9b4d1}
+@media(max-width:850px){.sidebar{width:74px;flex-basis:74px;padding:22px 10px}.logo{justify-content:center}.logo-name,.eyebrow,.nav-text,.sidebar-bottom .nav-text{display:none}.nav-item{justify-content:center;padding:14px 8px}.sidebar-bottom button{text-align:center}.workspace{padding:22px 16px}.stats{gap:10px}.stat{padding:15px;min-height:158px}.stat strong{font-size:22px}}
+@media(max-width:590px){.stats{grid-template-columns:1fr}.stat{min-height:0}.topbar{align-items:flex-start}.panel-head{padding:20px 15px}.toolbar input{width:100%}.sync-status{width:100%}.workspace{padding:15px 10px}.sidebar{width:55px;flex-basis:55px;padding:15px 5px}.logo-icon{font-size:23px}.nav-item{padding:12px 4px}}
+
+
+.music-rankings {
+  --mr-bg: #0c0e16;
+  --mr-panel: #161925;
+  --mr-panel-soft: #1c2030;
+  --mr-border: #292d3d;
+  --mr-text: #f3f4f8;
+  --mr-muted: #9299ae;
+  --mr-purple: #a78bfa;
+
+  color: var(--mr-text);
+  background: var(--mr-bg);
+  padding: 28px;
+  border-radius: 20px;
+  font-family: Inter, system-ui, sans-serif;
+  min-height: 75vh;
+}
+
+.music-rankings * {
+  box-sizing: border-box;
+}
+
+.mr-intro,
+.mr-panel-header,
+.mr-toolbar,
+.mr-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+
+.mr-intro {
+  margin-bottom: 28px;
+}
+
+.mr-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mr-purple);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.mr-intro h2 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: #fff;
+}
+
+.mr-intro p,
+.mr-panel-header p {
+  color: var(--mr-muted);
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+.mr-live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #4ade80;
+  background: #123027;
+  border: 1px solid #22533c;
+  border-radius: 30px;
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.mr-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.mr-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: var(--mr-panel);
+  border: 1px solid var(--mr-border);
+  border-radius: 16px;
+  padding: 22px;
+}
+
+.mr-stat-icon {
+  color: var(--mr-purple);
+  background: #29213e;
+  border-radius: 12px;
+  padding: 11px;
+  margin-bottom: 18px;
+  display: flex;
+}
+
+.mr-stat > span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--mr-muted);
+}
+
+.mr-stat strong {
+  color: #fff;
+  font-size: clamp(22px, 2vw, 31px);
+  margin: 9px 0;
+  letter-spacing: -.5px;
+}
+
+.mr-stat small {
+  color: var(--mr-muted);
+  font-size: 12px;
+}
+
+.mr-panel {
+  background: var(--mr-panel);
+  border: 1px solid var(--mr-border);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.mr-panel-header {
+  padding: 24px;
+}
+
+.mr-panel-header h3 {
+  color: #fff;
+  font-size: 20px;
+  margin: 0;
+}
+
+.mr-refresh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #6d45c9;
+  border-radius: 10px;
+  background: #7c3aed;
+  color: white;
+  padding: 11px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mr-refresh:hover {
+  background: #6d28d9;
+}
+
+.mr-refresh:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.mr-toolbar {
+  padding: 0 24px 22px;
+}
+
+.mr-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #0e111c;
+  border: 1px solid #33384c;
+  border-radius: 11px;
+  padding: 0 14px;
+  width: 360px;
+  max-width: 100%;
+  color: var(--mr-muted);
+}
+
+.mr-search:focus-within {
+  border-color: var(--mr-purple);
+}
+
+.mr-search input {
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  color: #fff;
+  font-size: 13px;
+  width: 100%;
+  height: 43px;
+  min-width: 0;
+}
+
+.mr-search input::placeholder {
+  color: #777f95;
+}
+
+.mr-sync-time {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  color: var(--mr-muted);
+  font-size: 11px;
+}
+
+.mr-dot {
+  width: 7px;
+  height: 7px;
+  background: #4ade80;
+  border-radius: 50%;
+}
+
+.mr-separator {
+  color: #4b5266;
+}
+
+.mr-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.mr-table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 1120px;
+  font-size: 12px;
+}
+
+.mr-table th {
+  text-align: left;
+  background: #1e2232;
+  color: #aeb5c9;
+  padding: 16px 14px;
+  font-size: 10px;
+  letter-spacing: .7px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.mr-table td {
+  color: #d9deeb;
+  padding: 13px 14px;
+  border-bottom: 1px solid #282d3c;
+  white-space: nowrap;
+}
+
+.mr-table tbody tr:hover {
+  background: #22263a;
+}
+
+.mr-rank {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 800;
+  color: #b3bacb;
+}
+
+.mr-rank-top {
+  color: #c4b5fd;
+}
+
+.mr-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 260px;
+}
+
+.mr-track img {
+  width: 64px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 7px;
+  flex-shrink: 0;
+  background: #292d3d;
+}
+
+.mr-track a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #f3f4f8;
+  text-decoration: none;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: normal;
+  max-width: 370px;
+}
+
+.mr-track a:hover {
+  color: var(--mr-purple);
+}
+
+.mr-track a svg {
+  flex-shrink: 0;
+  opacity: .5;
+}
+
+.mr-views {
+  color: #fff !important;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.mr-milestone {
+  color: #c4b5fd;
+  font-weight: 600;
+}
+
+.mr-empty {
+  text-align: center;
+  padding: 50px !important;
+  color: var(--mr-muted) !important;
+}
+
+.mr-footer {
+  padding: 16px 24px;
+  font-size: 11px;
+  color: var(--mr-muted);
+}
+
+.mr-error {
+  color: #fca5a5;
+  padding: 0 24px;
+}
+
+@keyframes mr-rotate {
+  to { transform: rotate(360deg); }
+}
+
+.mr-spin {
+  animation: mr-rotate 1s linear infinite;
+}
+
+@media (max-width: 900px) {
+  .music-rankings {
+    padding: 18px;
+  }
+
+  .mr-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .mr-toolbar,
+  .mr-intro {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .mr-search {
+    width: 100%;
+  }
+
+  .mr-footer {
+    flex-wrap: wrap;
+  }
+}
+
+/* Blend Rankings into the main application */
+
+.shell > main:has(.music-rankings) {
+  padding: 0;
+}
+
+.music-rankings {
+  background: transparent;
+  border-radius: 0;
+  padding: 28px;
+  min-height: 100vh;
+}
+
+@media (max-width: 768px) {
+  .music-rankings {
+    padding: 16px;
+  }
+}
+
+/* ==========================================
+   LIVE VIEW ANIMATION
+   ========================================== */
+
+.mr-table tbody tr.mr-row-updated {
+  animation: mr-views-increased 3s ease-out;
+}
+
+.mr-table tbody tr.mr-row-decreased {
+  animation: mr-views-decreased 3s ease-out;
+}
+
+@keyframes mr-views-increased {
+  0% {
+    background-color: rgba(167, 139, 250, 0.4);
+  }
+
+  35% {
+    background-color: rgba(167, 139, 250, 0.2);
+  }
+
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes mr-views-decreased {
+  0% {
+    background-color: rgba(251, 146, 60, 0.35);
+  }
+
+  100% {
+    background-color: transparent;
+  }
+}
+
+.mr-view-delta {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mr-view-up {
+  color: #4ade80;
+}
+
+.mr-view-down {
+  color: #fb923c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mr-table tbody tr.mr-row-updated,
+  .mr-table tbody tr.mr-row-decreased {
+    animation: none;
+  }
+}
+
+/* Release-year navigation and archive sync */
+.mr-year-bar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.mr-year-button{border:1px solid var(--mr-border);background:var(--mr-panel);color:var(--mr-muted);border-radius:12px;padding:10px 17px;font-weight:750;cursor:pointer}
+.mr-year-button:hover{border-color:var(--mr-purple);color:#fff}
+.mr-year-active{background:#352550;border-color:#a78bfa;color:#fff}
+.mr-year-note{font-size:12px;color:var(--mr-muted)}
+.mr-year-sync{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 20px;color:var(--mr-muted);font-size:13px}
+.mr-sync-message{color:#c4b5fd;font-size:13px;margin:0 0 12px}
+
+/* integration adjustments */
+.music-rankings{padding:0;background:transparent;min-height:0}.mr-year-bar{display:flex;gap:8px;flex-wrap:wrap}.mr-year-button{cursor:pointer}.mr-table-scroll{overflow-x:auto}.mr-table{min-width:980px}.mr-sync-message{color:#c4b5fd}.mr-error{color:#ff9ba8}.mr-row-updated{animation:flashUp 3s ease-out}.mr-row-decreased{animation:flashDown 3s ease-out}@keyframes flashUp{0%{background:rgba(74,222,128,.20)}100%{background:transparent}}@keyframes flashDown{0%{background:rgba(248,113,113,.20)}100%{background:transparent}}@media(max-width:590px){.music-rankings{padding:0}.mr-intro{flex-wrap:wrap}}
+
+/* Music Library */
+.library-card{margin-bottom:18px}.library-form{padding:0 24px 25px;display:grid;gap:18px;max-width:780px}.library-form label{display:grid;gap:9px;color:#d7dcf2;font-size:13px;font-weight:650}.library-form input{width:100%;background:#10121d;border:1px solid #34384c;border-radius:10px;padding:13px;color:#fff}.library-form input:focus{outline:2px solid #8b5cf6;outline-offset:1px}.library-form small{font-weight:400;color:#9da5c0;line-height:1.6}.required{color:#d6a3ff}.library-form-actions{display:flex;gap:12px;flex-wrap:wrap}.library-feedback{min-height:20px;font-size:13px;margin:0;color:#a6e5c2}.library-feedback.error{color:#ff9ba8}.library-preview{display:flex;align-items:center;gap:16px;padding:12px;background:#202237;border:1px solid #35364e;border-radius:12px}.library-preview img{width:128px;max-width:35%;aspect-ratio:16/9;object-fit:cover;border-radius:7px}.library-preview div{display:grid;gap:8px;min-width:0;overflow-wrap:anywhere}.library-preview a{font-size:12px}.library-list{padding:0 24px 24px}.library-entry{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid #303145}.library-entry img{width:85px;aspect-ratio:16/9;object-fit:cover;border-radius:7px}.library-entry strong{display:block;font-size:13px;color:#f4f4ff}.library-entry small{display:block;color:#a4abc5;margin-top:5px}.library-empty{color:#a4abc5;font-size:13px;padding:12px 0}@media(max-width:590px){.library-form,.library-list{padding-left:15px;padding-right:15px}}
+
+.library-search-row{display:flex;gap:10px}.library-search-row input{flex:1}.library-search-row button{white-space:nowrap}.library-results{display:grid;gap:9px}.library-result{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#202237;border:1px solid #35364e;padding:10px;border-radius:11px;color:#f4f4ff}.library-result:hover{border-color:#a87cff}.library-result img{width:90px;aspect-ratio:16/9;object-fit:cover;border-radius:7px}.library-result span{display:grid;gap:4px;font-size:13px;overflow-wrap:anywhere}.library-result small{font-size:11px;color:#a8b0ce}.library-preview[hidden]{display:none!important}.library-search-hint{font-size:12px;color:#9da5c0;margin:0}.library-form input[readonly]{background:#191b2a;color:#c6c9e1}@media(max-width:590px){.library-search-row{flex-wrap:wrap}.library-search-row button{width:100%}}
+
+/* Music Library management */
+.library-manage{margin-bottom:22px}.library-manage .mr-panel-header{gap:14px;flex-wrap:wrap}.library-filter{width:min(420px,100%);background:#151727;border:1px solid #7652bb;border-radius:11px;color:#f4f0ff;padding:12px 14px;font:inherit}.library-filter:focus{outline:2px solid #9d70ff}.library-table-wrap{overflow-x:auto}.library-table{width:100%;border-collapse:collapse;text-align:left;min-width:710px}.library-table th{font-size:11px;color:#b9c0dc;background:#222438;padding:13px 16px;letter-spacing:.04em}.library-table td{border-top:1px solid #303146;padding:12px 16px;vertical-align:middle;color:#e7e9f7;font-size:13px}.library-table th:nth-child(1){width:48px}.library-table th:nth-child(3){width:155px}.library-table th:nth-child(4){width:255px}.library-table th:nth-child(5){width:78px}.library-song{display:flex;align-items:center;gap:12px;min-width:180px}.library-song img{width:84px;aspect-ratio:16/9;object-fit:cover;border-radius:7px}.library-song a{color:#f6f2ff;font-weight:650;text-decoration:none}.library-song a:hover{text-decoration:underline}.library-views{font-weight:800;font-size:15px!important;white-space:nowrap}.library-published{white-space:nowrap;font-variant-numeric:tabular-nums}.library-substats{font-size:10px;line-height:1.45;color:#a4acc6;margin-top:5px;white-space:nowrap}.library-actions{display:flex;gap:6px;justify-content:flex-end}.library-icon{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:#d6d9f0;width:30px;height:32px;padding:5px;border-radius:7px;cursor:pointer}.library-icon:hover{background:#393050;color:white}.library-icon.danger{color:#ff697d}.library-icon.danger:hover{background:#482735}.library-icon svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.library-manage-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;color:#aeb6d3;font-size:12px}.library-manage-foot button{background:#34274f;border:1px solid #625079;border-radius:8px;color:#eee;padding:7px 12px;cursor:pointer}.library-manage-foot button:disabled{opacity:.4;cursor:default}.library-modal[hidden]{display:none!important}.library-modal{position:fixed;inset:0;background:#070813c9;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px}.library-dialog{background:#1c1d30;border:1px solid #66568e;border-radius:16px;width:min(450px,100%);box-shadow:0 24px 80px #0009;padding:22px;max-height:90vh;overflow:auto}.library-dialog h3{margin:0 0 8px;color:#fff}.library-dialog p{color:#c4c7df;font-size:13px;line-height:1.55}.library-dialog label[hidden]{display:none!important}.library-dialog label{display:grid;gap:7px;font-size:13px;color:#e0def5;font-weight:650;margin:16px 0}.library-dialog input{background:#282a40;border:1px solid #50516d;color:#fff;border-radius:9px;padding:12px;width:100%;font:inherit}.library-dialog input:focus{outline:2px solid #9360ef}.library-dialog .library-preview-time{font-size:11px;color:#a8a1d8;margin-top:-8px}.library-dialog-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}.library-dialog-actions button{border:0;border-radius:9px;padding:10px 14px;color:#fff;background:#7037cf;cursor:pointer}.library-dialog-actions button.secondary{background:#40415a}.library-dialog-actions button.danger{background:#c9304c}.library-dialog-actions button:disabled{opacity:.5;cursor:wait}.library-dialog-status{font-size:12px;min-height:17px;color:#ff9caa}.library-dialog small{color:#a7afcb}.library-entry small{font-variant-numeric:tabular-nums}
+
+/* Dedicated Music Library views */
+#libraryMainView[hidden],#libraryAddView[hidden],#libraryMainToolbar[hidden]{display:none!important}
+.library-view-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 20px;flex-wrap:wrap}
+.library-view-toolbar h3{font-size:19px;color:#fff;margin:0 0 6px}.library-view-toolbar p{font-size:12px;color:#aab0ce;margin:0}
+.library-add-open{border:1px solid #a67bfa;background:linear-gradient(135deg,#7c3aed,#5925b5);color:white;font:inherit;font-weight:700;padding:12px 20px;border-radius:11px;cursor:pointer;white-space:nowrap;box-shadow:0 5px 18px #6b3ac033}
+.library-add-open:hover{filter:brightness(1.13)}.library-back{border:1px solid #645780;background:#302b47;color:#f3eaff;font:inherit;font-size:12px;font-weight:650;padding:10px 14px;border-radius:9px;cursor:pointer}.library-back:hover{background:#42365f}
+@media(max-width:590px){.library-add-open{width:100%}.library-view-toolbar{align-items:stretch}}
+
+/* Recently Added lives on Add Music and supports the same edit/delete dialogs. */
+.library-entry>div:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.library-recent-actions{margin-left:auto;flex-shrink:0;align-items:center}
+.library-entry .library-icon{width:32px;height:34px}
+@media(max-width:480px){.library-entry{gap:9px}.library-entry img{width:66px}.library-recent-actions{gap:2px}}
+
+/* Rolling Goals */
+#goalsPanel .goal-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.goal-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.goal-card{background:#22233b;border:1px solid #41405c;border-radius:13px;padding:18px}.goal-card small{color:#a8acc9}.goal-card strong{display:block;font-size:26px;margin-top:6px}
+.goal-controls{display:flex;gap:10px;flex-wrap:wrap;padding:0 20px 16px}.goal-controls input{flex:1;min-width:180px;background:#151727;border:1px solid #65558b;border-radius:9px;color:white;padding:11px}
+.goal-list{display:grid;gap:12px;padding:0 20px 20px}.goal-entry{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:14px;background:#212239;border:1px solid #3c3858;border-radius:12px;padding:13px;align-items:center}
+.goal-entry img{width:90px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.goal-name{font-weight:700;color:#fff}.goal-sub{font-size:11px;color:#a8b0d0;margin-top:6px}.goal-stats{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin:10px 0}.goal-stats strong{color:white}.goal-bar{height:9px;background:#34304c;border-radius:9px;overflow:hidden}.goal-bar>div{height:100%;background:linear-gradient(90deg,#7431d5,#c06aff)}.goal-pending{font-size:10px;color:#e9c1ff;background:#513078;padding:4px 8px;border-radius:8px}.goal-entry .library-actions{align-self:start}.goal-empty{padding:25px;color:#b5b1cf}
+.goal-suggestions{max-height:220px;overflow:auto;background:#202039;border:1px solid #5c4b85;border-radius:9px;margin-top:4px}.goal-suggestions button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;color:#fff;border:0;border-bottom:1px solid #37334e;padding:9px;cursor:pointer}.goal-suggestions button:hover{background:#3a305b}.goal-suggestions img{width:65px;aspect-ratio:16/9;object-fit:cover;border-radius:5px}.goal-dialog select,.goal-dialog input{width:100%;background:#282a40;border:1px solid #50516d;color:#fff;border-radius:9px;padding:12px;font:inherit}.goal-dialog label{display:grid;gap:7px;margin:15px 0;font-size:13px}.goal-note{font-size:12px;color:#b7acd4}
+@media(max-width:700px){.goal-cards{grid-template-columns:1fr}.goal-entry{grid-template-columns:72px minmax(0,1fr)}.goal-entry img{width:72px}.goal-entry .library-actions{grid-column:2}}
+
+/* Rankings actions: reuse Music Library edit/delete dialogs */
+.mr-table th:last-child,.mr-table td:last-child{min-width:90px;text-align:right}.mr-table td:last-child .library-actions{justify-content:flex-end}
+
+/* Sync Monitoring — read-only view, no changes to scheduling or claims */
+.monitor-intro{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.monitor-intro h2{margin:4px 0 7px;font-size:27px}.monitor-intro p{margin:0;color:#aeb2d0;font-size:13px}
+.monitor-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.monitor-stat{background:#22233b;border:1px solid #42405f;border-radius:13px;padding:16px}.monitor-stat small{display:block;color:#b9b7d3;font-size:12px}.monitor-stat strong{display:block;font-size:26px;margin-top:6px}
+.monitor-tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.monitor-tools input,.monitor-tools select{background:#212239;border:1px solid #4e466c;color:#fff;border-radius:9px;padding:11px;font:inherit}.monitor-tools input{flex:1;min-width:190px}.monitor-tools select{min-width:160px}
+.monitor-wrap{overflow-x:auto;border:1px solid #403b5b;border-radius:13px}.monitor-table{width:100%;border-collapse:collapse;min-width:850px;color:#e9e8f7;font-size:12px}.monitor-table th,.monitor-table td{padding:13px 12px;text-align:left;border-bottom:1px solid #39344f;vertical-align:middle}.monitor-table th{background:#24213b;color:#c8c5df;white-space:nowrap}.monitor-table tr:last-child td{border-bottom:0}.monitor-table tr:hover td{background:#25223d}
+.monitor-track{display:flex;align-items:center;gap:9px;min-width:220px}.monitor-track img{width:52px;height:30px;object-fit:cover;border-radius:5px}.monitor-track strong{display:block;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.monitor-track small{display:block;color:#a6a4c4;margin-top:4px}
+.monitor-icons{display:flex;gap:6px;align-items:center}.monitor-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;border-radius:8px;border:1px solid #645a8b;background:#32274c;color:#d7b7ff;font-size:17px;cursor:help;outline-offset:3px}
+.monitor-icon.first{background:#1b355d;border-color:#345c99;color:#b9dcff}.monitor-icon.million{background:#4a3923;border-color:#806130;color:#ffe0a0}
+.monitor-icon:hover::after,.monitor-icon:focus-visible::after{content:attr(data-tip);position:absolute;z-index:20;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);background:#0d1022;color:white;border:1px solid #7b66a6;border-radius:8px;padding:9px 11px;min-width:190px;max-width:230px;white-space:normal;font-size:12px;line-height:1.5;box-shadow:0 8px 25px #0009;pointer-events:none}
+.monitor-result{font-size:11px;border-radius:7px;padding:5px 9px;white-space:nowrap;background:#34324b;color:#bdbad1}.monitor-result.good{background:#164735;color:#b4f8d2}.monitor-result.old{background:#4d3822;color:#ffdc9e}.monitor-result.manual{background:#303a54;color:#c9d9ff}.monitor-result.conditional{background:#413357;color:#e5ceff}
+.monitor-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:15px;color:#b9b7d3;font-size:12px}.monitor-foot button{background:#32274c;border:1px solid #5d4c82;border-radius:8px;color:white;padding:8px 12px;cursor:pointer}.monitor-foot button:disabled{opacity:.4;cursor:default}.monitor-note{font-size:12px;color:#a9a4c8;line-height:1.7;margin:10px 0 16px}
+@media(max-width:850px){.monitor-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo"><span class="logo-icon">♫</span><span class="logo-name">Music Analytics</span></div>
+  <div class="eyebrow">PRIVATE WORKSPACE</div>
+  <nav aria-label="Main navigation">
+    <button class="nav-item" data-page="Dashboard"><span class="nav-icon">▦</span><span class="nav-text">Dashboard</span></button>
+    <button class="nav-item" data-page="Music Library"><span class="nav-icon">♫</span><span class="nav-text">Music Library</span></button>
+    <button class="nav-item active" data-page="Rankings"><span class="nav-icon">♜</span><span class="nav-text">Rankings</span></button>
+    <button class="nav-item" data-page="View Goals"><span class="nav-icon">◎</span><span class="nav-text">View Goals</span></button>
+    <button class="nav-item" data-page="Sync Monitoring"><span class="nav-icon">⟳</span><span class="nav-text">Sync Monitoring</span></button>
+  </nav>
+  <div class="sidebar-bottom"><button id="logout" class="hide"><span class="nav-icon">⇥</span> <span class="nav-text">ออกจากระบบ</span></button></div>
+</aside>
+<main class="workspace">
+<div class="topbar"><h1 id="pageTitle">Rankings</h1><span id="account" class="account"></span></div>
+<section id="loginPanel" class="panel login">
+  <h2>เข้าสู่ระบบ</h2><p>ใช้บัญชี Supabase Auth ที่เป็นเจ้าของข้อมูลเพลง</p>
+  <form id="loginForm"><label>อีเมล<input id="email" type="email" autocomplete="username" required placeholder="you@example.com"></label><label>รหัสผ่าน<input id="password" type="password" autocomplete="current-password" required></label><button id="loginButton" type="submit">เข้าสู่ระบบ</button></form><p id="message" role="status"></p>
+</section>
+<section id="libraryPanel" class="hide music-rankings">
+<div class="mr-intro"><div><div class="mr-eyebrow">♫ &nbsp; MUSIC ANALYTICS</div><h2>Music Library</h2><p>Add a YouTube music video to your private library</p></div></div>
+<div class="library-view-toolbar" id="libraryMainToolbar"><div><h3>จัดการคลังเพลง</h3><p>ค้นหา ดูสถิติ และแก้ไขข้อมูลเพลงในคลัง</p></div><button type="button" id="libraryAddOpen" class="library-add-open">＋ เพิ่มเพลงใหม่</button></div>
+<div id="libraryMainView">
+<section class="mr-panel library-manage" aria-labelledby="allMusicHeading">
+ <div class="mr-panel-header"><div><h3 id="allMusicHeading">เพลงทั้งหมด (All Music)</h3><p>เริ่มต้นแสดง 5 เพลงที่มียอดวิวปัจจุบันสูงสุด · ค้นหาเพลงในคลังได้</p></div><input class="library-filter" id="libraryFilter" type="search" placeholder="⌕ ค้นหาเพลง (ชื่อเพลง / YouTube ID)" aria-label="ค้นหาเพลงในคลัง"></div>
+ <div class="library-table-wrap"><table class="library-table"><thead><tr><th>#</th><th>เพลง</th><th>ยอดวิวปัจจุบัน</th><th>วันที่ปล่อยเพลง</th><th aria-label="จัดการ">จัดการ</th></tr></thead><tbody id="libraryAllRows"><tr><td colspan="5">กำลังรอเข้าสู่ระบบ…</td></tr></tbody></table></div>
+ <div class="library-manage-foot"><span id="libraryShowing">แสดง 0 เพลง</span><div><button id="libraryPrev" type="button">‹ ก่อนหน้า</button> <button id="libraryNext" type="button">ถัดไป ›</button></div></div>
+ <p id="libraryManageFeedback" class="library-feedback" role="status" style="padding:0 18px 12px"></p>
+</section>
+
+
+</div>
+<div id="libraryAddView" hidden>
+<section class="mr-panel library-card"><div class="mr-panel-header"><div><h3>Add Music</h3><p>เพิ่มเพลงจาก YouTube URL · ตรวจสอบข้อมูลก่อนบันทึก</p></div><button id="libraryBack" type="button" class="library-back">← กลับไปเพลงทั้งหมด</button></div>
+<form id="addMusicForm" class="library-form">
+<label>ค้นหาด้วย YouTube URL หรือชื่อเพลง <span class="required">*</span><div class="library-search-row"><input id="musicUrl" type="text" placeholder="วาง YouTube URL หรือพิมพ์ชื่อเพลง / ศิลปิน" required autocomplete="off"><button id="musicSearch" type="button">⌕ ค้นหา</button></div></label>
+<p class="library-search-hint">ค้นหาด้วยชื่อเพลงใช้ YouTube API quota 100 units ต่อครั้ง · กดค้นหาเพื่อเรียก API เท่านั้น</p>
+<div id="musicResults" class="library-results" hidden></div>
+<div class="library-preview" id="musicPreview" hidden><img id="musicThumb" alt="YouTube thumbnail"><div><strong id="musicVideoId">—</strong><a id="musicOpen" href="#" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div></div>
+<div class="library-form-actions"><button id="musicSubmit" type="submit" disabled>＋ Add to Library</button><button id="musicReset" type="reset" class="secondary">Clear</button></div>
+<p id="musicFeedback" class="library-feedback" role="status" aria-live="polite"></p>
+</form></section>
+<section class="mr-panel library-card"><div class="mr-panel-header"><div><h3>Recently Added</h3><p>5 เพลงที่เพิ่มเข้าคลังล่าสุด (เรียงตามเวลาที่เพิ่ม ไม่ใช่วันเผยแพร่)</p></div><button id="musicReload" type="button" class="mr-refresh">⟳ Refresh</button></div><div id="musicList" class="library-list">กำลังรอเข้าสู่ระบบ…</div></section>
+</div>
+<div id="libraryEditModal" class="library-modal" hidden><div class="library-dialog" role="dialog" aria-modal="true" aria-labelledby="libraryEditTitle">
+ <h3 id="libraryEditTitle">✎ แก้ไขข้อมูลเพลง</h3><p id="libraryEditSong"></p>
+ <form id="libraryEditForm"><label>ชื่อเพลง <span class="required">*</span><input id="libraryEditName" maxlength="500" required></label>
+ <label>First Day Views <small>(เว้นว่างหากไม่มีข้อมูล)</small><input id="libraryEditFDV" type="number" min="0" step="1" placeholder="เช่น 205000"></label>
+ <label>Time to 1M (วินาที) <small>(เว้นว่างหากไม่มีข้อมูล)</small><input id="libraryEditTTM" type="number" min="0" step="1" placeholder="เช่น 251572"></label><div class="library-preview-time" id="libraryTimePreview"></div>
+ <p class="library-dialog-status" id="libraryEditStatus" role="status"></p><div class="library-dialog-actions"><button class="secondary" type="button" id="libraryEditCancel">ยกเลิก</button><button type="submit" id="libraryEditSave">บันทึกการแก้ไข</button></div></form>
+ </div></div>
+<div id="libraryDeleteModal" class="library-modal" hidden><div class="library-dialog" role="alertdialog" aria-modal="true" aria-labelledby="libraryDeleteTitle"><h3 id="libraryDeleteTitle">ลบเพลงออกจากคลัง?</h3><p id="libraryDeleteSong"></p><p>คำเตือน: การลบเพลงนี้จะลบข้อมูลที่เกี่ยวข้องทั้งหมดด้วย ได้แก่ ประวัติยอดวิว เป้าหมาย รายการเสนอชื่อรางวัล ยอดวิวปัจจุบัน Rolling Goals และข้อมูล Sync Claim การดำเนินการนี้ไม่สามารถย้อนกลับได้</p><p class="library-dialog-status" id="libraryDeleteStatus" role="status"></p><div class="library-dialog-actions"><button class="secondary" type="button" id="libraryDeleteCancel">ยกเลิก</button><button class="danger" type="button" id="libraryDeleteConfirm">ยืนยันลบเพลง</button></div></div></div>
+</section>
+<section id="goalsPanel" class="hide music-rankings">
+<div class="goal-top"><div class="mr-intro" style="margin:0"><div><div class="mr-eyebrow">◎ &nbsp; ROLLING GOALS</div><h2>View Goals</h2><p>ติดตามเป้าหมายยอดวิวต่อเนื่อง · เริ่มจากหลักถัดไป ไม่แจ้งย้อนหลัง</p></div></div><button class="library-add-open" id="goalOpen">＋ เพิ่มเพลงติดตาม</button></div>
+<div class="goal-cards"><div class="goal-card"><small>เพลงที่ติดตาม</small><strong id="goalCount">0</strong></div><div class="goal-card"><small>ใกล้เป้าหมาย ≥ 90%</small><strong id="goalNearCount">0</strong></div></div>
+<section class="mr-panel"><div class="mr-panel-header"><div><h3>เพลงที่กำลังติดตาม</h3><p>GOAL PENDING · Sync ทุก ~1 นาที ไม่จำกัดปี</p></div><button class="mr-refresh" id="goalRefresh">⟳ Refresh</button></div><div class="goal-controls"><input id="goalSearch" type="search" placeholder="⌕ ค้นหาชื่อเพลง / YouTube ID"></div><div class="goal-list" id="goalList"><div class="goal-empty">กำลังโหลด…</div></div><p id="goalStatus" class="library-feedback" style="padding:0 20px 14px" role="status"></p></section>
+<div id="goalModal" class="library-modal" hidden><div class="library-dialog goal-dialog" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle"><h3 id="goalModalTitle">เพิ่มเพลงใน View Goals</h3><form id="goalForm"><label>ค้นหาเพลงจาก Music Library<input id="goalVideoSearch" type="search" placeholder="พิมพ์ชื่อเพลงหรือ YouTube ID" autocomplete="off" required><div id="goalSuggestions" class="goal-suggestions" hidden></div><input type="hidden" id="goalVideo"></label><label>ช่วงเป้าหมาย (Views)<select id="goalInterval"><option value="100000">ทุก 100,000</option><option value="500000">ทุก 500,000</option><option value="1000000" selected>ทุก 1,000,000</option><option value="5000000">ทุก 5,000,000</option><option value="custom">กำหนดเอง</option></select></label><label id="goalCustomWrap" hidden>จำนวน Views ที่ต้องการ<input id="goalCustom" type="number" min="1" max="1000000000000" step="1" placeholder="เช่น 250000"></label><p class="goal-note" id="goalPreview">เลือกเพลงเพื่อคำนวณเป้าหมายถัดไป</p><p class="library-dialog-status" id="goalModalStatus" role="status"></p><div class="library-dialog-actions"><button class="secondary" type="button" id="goalCancel">ยกเลิก</button><button id="goalSave" type="submit">บันทึก</button></div></form></div></div>
+<div id="goalRemoveModal" class="library-modal" hidden><div class="library-dialog" role="alertdialog" aria-modal="true"><h3>หยุดติดตามเพลง?</h3><p id="goalRemoveName"></p><p>จะหยุด Sync แบบ Goal Pending แต่ไม่ลบเพลงจาก Music Library และยังเก็บประวัติ Milestones</p><p id="goalRemoveStatus" class="library-dialog-status"></p><div class="library-dialog-actions"><button class="secondary" id="goalRemoveCancel" type="button">ยกเลิก</button><button class="danger" id="goalRemoveConfirm" type="button">หยุดติดตาม</button></div></div></div>
+</section>
+<section id="dashboard" class="hide music-rankings">
+<div class="mr-intro"><div><div class="mr-eyebrow">♫ &nbsp; MUSIC ANALYTICS</div><h2>Music Rankings</h2><p>YouTube music performance by release year</p></div><div id="syncMode" class="mr-live">◉ SMART SYNC</div></div>
+<div id="yearBar" class="mr-year-bar" aria-label="Release year"></div>
+<div class="mr-year-sync"><span id="yearPolicy">Current year · automatic sync policy</span><button id="syncYear" type="button" class="mr-refresh hide">⟳ Sync All</button></div>
+<p id="syncMessage" class="mr-sync-message hide" role="status"></p>
+<div class="mr-stats">
+<article class="mr-stat"><div class="mr-stat-icon">♫</div><span>TOTAL VIDEOS</span><strong id="count">–</strong><small>Tracks in library</small></article>
+<article class="mr-stat"><div class="mr-stat-icon">↗</div><span>TOTAL VIEWS</span><strong id="totalViews">–</strong><small>Latest synced views</small></article>
+<article class="mr-stat"><div class="mr-stat-icon">♜</div><span>1M MILESTONES</span><strong id="milestoneCount">–</strong><small>Tracks with 1M records</small></article>
+</div>
+<section class="mr-panel">
+<div class="mr-panel-header"><div><h3>Top Charts</h3><p>Ranking tracks released in <span id="yearLabel">2026</span> by YouTube views</p></div><button id="refresh" type="button" class="mr-refresh">⟳ Refresh</button></div>
+<div class="mr-toolbar"><div class="mr-search"><span>⌕</span><input id="search" type="search" placeholder="Search YouTube titles..."></div><div class="mr-sync-time"><span class="mr-dot"></span><span id="status" role="status">–</span> <span class="mr-separator">·</span> Last sync: <span id="lastSync">–</span></div></div>
+<div class="mr-table-scroll"><table class="mr-table"><thead><tr><th>RANK</th><th>YOUTUBE TITLE</th><th>VIEWS</th><th>PUBLISHED AT</th><th>FIRST DAY VIEWS</th><th>TIME TO 1M</th><th>VIDEO AGE</th><th>จัดการ</th></tr></thead><tbody id="songs"></tbody></table></div>
+<div class="mr-footer"><span id="showing">Showing 0 of 0 tracks</span><span>Data from YouTube · Supabase</span></div>
+</section></section>
+
+<section id="monitorPanel" class="hide music-rankings">
+ <div class="monitor-intro"><div><div class="mr-eyebrow">⟳ &nbsp; MUSIC ANALYTICS</div><h2>Sync Monitoring</h2><p>ตรวจสอบข้อมูลการ Sync ล่าสุดของเพลงในคลัง · สถานะ Pending แสดงเป็นไอคอน</p></div><button type="button" id="monitorRefresh" class="mr-refresh">⟳ รีเฟรชข้อมูล</button></div>
+ <div class="monitor-stats"><div class="monitor-stat"><small>เพลงทั้งหมด</small><strong id="monitorTotal">—</strong></div><div class="monitor-stat"><small>GOAL PENDING</small><strong id="monitorGoals">—</strong></div><div class="monitor-stat"><small>ตามรอบ Sync ปกติ</small><strong id="monitorFresh">—</strong></div><div class="monitor-stat"><small>ยังไม่พบเวลา Sync</small><strong id="monitorMissing">—</strong></div></div>
+ <p class="monitor-note">สถานะประเมินจากรอบ Sync ที่คาดหวัง ไม่ใช่ผลตรวจสอบ Cron โดยตรง · เพลง Top 50 ปีปัจจุบัน Sync ทุก ~1 นาทีตลอด 24 ชั่วโมง · ยังไม่มี Cron/Error Logs</p>
+ <div class="monitor-tools"><input id="monitorSearch" type="search" placeholder="⌕ ค้นหาชื่อเพลง / YouTube ID"><select id="monitorFilter" aria-label="กรองประเภทติดตาม"><option value="all">ทุกสถานะ</option><option value="goal">◎ GOAL PENDING</option><option value="first">◷ First Day Pending</option><option value="million">⚑ 1M Pending</option><option value="none">ไม่มีสถานะ Pending</option><option value="missing">ยังไม่พบเวลา Sync</option><option value="normal">ปกติ</option><option value="overdue">เกินรอบ Sync</option><option value="manual">Manual Sync</option></select></div>
+ <div class="monitor-wrap"><table class="monitor-table"><thead><tr><th>#</th><th>เพลง</th><th>ยอดวิวล่าสุด</th><th>ติดตาม</th><th>Last Sync (เวลาไทย)</th><th>ข้อมูล Sync</th></tr></thead><tbody id="monitorRows"><tr><td colspan="6">เลือกเมนู Sync Monitoring เพื่อโหลดข้อมูล</td></tr></tbody></table></div>
+ <div class="monitor-foot"><span id="monitorShowing">—</span><div><button id="monitorPrev" type="button">‹ ก่อนหน้า</button> <span id="monitorPage">1 / 1</span> <button id="monitorNext" type="button">ถัดไป ›</button></div></div>
+ <p id="monitorStatus" class="monitor-note" role="status"></p>
+</section>
+<footer class="foot">ข้อมูลจาก Supabase · อันดับเรียงตามยอดวิวปัจจุบัน · Auto Sync ทำงานผ่าน Supabase Cron โดยไม่ต้องเปิดเว็บไซต์</footer>
+</main></div>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+// ตั้งค่าด้วย Project URL และ Publishable key เท่านั้น ห้ามใส่ service_role หรือ secret key
+const SUPABASE_URL='https://yrleotzegcglcaebhugm.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_8EJl2z1ha2kS7GYow9MzWA_eTjltIbz';
+const $=id=>document.getElementById(id);
+const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+const currentYear=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Bangkok',year:'numeric'}).format(new Date());
+const localDate=t=>{if(!t)return '—';const d=new Date(t);if(!Number.isFinite(d.getTime()))return '—';const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(d);const v=k=>parts.find(x=>x.type===k)?.value;return `${v('year')}-${v('month')}-${v('day')} ${v('hour')}:${v('minute')}:${v('second')}`};
+let user=null,rows=[],heartbeatTimer=null,refreshTimer=null,previousViews=new Map(),changes=new Map(),changeTimer=null,loading=false;
+let selectedYear=Number(currentYear);
+function renderYears(){const bar=$('yearBar');bar.replaceChildren();for(let y=Number(currentYear);y>=2021;y--){const b=document.createElement('button');b.type='button';b.className='mr-year-button'+(y===selectedYear?' mr-year-active':'');b.textContent=String(y);b.addEventListener('click',()=>{selectedYear=y;previousViews=new Map();changes.clear();$('search').value='';$('syncMessage').classList.add('hide');renderYears();loadRankings()});bar.append(b)}
+const archive=selectedYear!==Number(currentYear);$('syncMode').textContent=archive?'◉ MANUAL SYNC ONLY':'◉ SMART SYNC';$('yearPolicy').textContent=archive?'Archive · Manual Sync (except active View Goals)':'Current year · automatic sync policy';$('syncYear').classList.toggle('hide',!archive);$('syncYear').textContent='⟳ Sync All '+selectedYear}
+renderYears();
+function setMessage(msg,isError=false){$('message').textContent=msg;$('message').className=isError?'error':'muted'}
+function showLogin(){user=null;$('loginPanel').classList.remove('hide');$('dashboard').classList.add('hide');$('libraryPanel').classList.add('hide');$('goalsPanel').classList.add('hide');$('monitorPanel').classList.add('hide');$('logout').classList.add('hide');$('account').textContent='';stopTimers()}
+function showDashboard(u){activePage='Rankings';$('pageTitle').textContent='Rankings';document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page==='Rankings'));user=u;$('loginPanel').classList.add('hide');$('dashboard').classList.remove('hide');$('libraryPanel').classList.add('hide');$('goalsPanel').classList.add('hide');$('monitorPanel').classList.add('hide');$('logout').classList.remove('hide');$('account').textContent=u.email||'เข้าสู่ระบบแล้ว';startTimers();loadRankings();loadMusicLibrary();loadAllMusic()}
+function stopTimers(){if(heartbeatTimer)clearInterval(heartbeatTimer);if(refreshTimer)clearInterval(refreshTimer);heartbeatTimer=refreshTimer=null}
+async function heartbeat(){if(!user||document.visibilityState!=='visible')return;const {error}=await supabase.from('ranking_presence').upsert({owner_id:user.id,seen_at:new Date().toISOString()},{onConflict:'owner_id'});if(error)console.warn('Heartbeat:',error.message)}
+function startTimers(){stopTimers();heartbeat();heartbeatTimer=setInterval(heartbeat,30000);refreshTimer=setInterval(()=>{if(document.visibilityState==='visible'&&activePage==='Rankings')loadRankings();else if(document.visibilityState==='visible'&&activePage==='View Goals')loadGoals();else if(document.visibilityState==='visible'&&activePage==='Sync Monitoring')loadMonitoring()},60000)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&user){heartbeat();if(activePage==='Rankings')loadRankings()}});
+async function loadRankings(){if(!user||loading)return;loading=true;$('status').textContent='กำลังโหลดข้อมูล…';$('yearLabel').textContent=String(selectedYear);const year=selectedYear;const from=`${year}-01-01T00:00:00+07:00`;const to=`${year+1}-01-01T00:00:00+07:00`;
+const {data:videos,error:videoError}=await supabase.from('music_videos').select('id,title,youtube_id,published_at,first_day_views,first_day_status,milestone_1m_status,time_to_1m_seconds').gte('published_at',from).lt('published_at',to).order('published_at',{ascending:false}).range(0,999);
+if(videoError){$('status').textContent='โหลดเพลงไม่สำเร็จ: '+videoError.message;loading=false;return}
+const ids=(videos||[]).map(v=>v.id);let stats=[];if(ids.length){const {data,error}=await supabase.from('video_current_stats').select('video_id,views,checked_at').in('video_id',ids);if(error){$('status').textContent='โหลดสถิติไม่สำเร็จ: '+error.message;loading=false;return}stats=data||[]}
+const byId=new Map(stats.map(s=>[s.video_id,s]));rows=(videos||[]).map(v=>({...v,views:byId.get(v.id)?.views??0,checked_at:byId.get(v.id)?.checked_at??null})).sort((a,b)=>Number(b.views)-Number(a.views)||a.id.localeCompare(b.id));$('count').textContent=fmt(rows.length);$('totalViews').textContent=fmt(rows.reduce((sum,r)=>sum+Number(r.views),0));$('milestoneCount').textContent=fmt(rows.filter(r=>r.time_to_1m_seconds!=null).length);const last=rows.map(r=>r.checked_at).filter(Boolean).sort().at(-1);$('lastSync').textContent=localDate(last);$('status').textContent=`${rows.length} tracks`;
+const next=new Map(rows.map(r=>[r.id,Number(r.views)]));changes=new Map();for(const r of rows){if(previousViews.has(r.id)){const delta=Number(r.views)-previousViews.get(r.id);if(delta!==0)changes.set(r.id,delta)}}previousViews=next;
+if(changeTimer)clearTimeout(changeTimer);changeTimer=setTimeout(()=>{changes.clear();renderSongs()},3000);
+loading=false;renderSongs()}
+ const videoAge=publishedAt=>{
+  if(!publishedAt)return '—';
+  const dateParts=value=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(value).reduce((a,p)=>(a[p.type]=Number(p.value),a),{});
+  const start=dateParts(new Date(publishedAt)),end=dateParts(new Date());
+  if([start.year,start.month,start.day,end.year,end.month,end.day].some(n=>!Number.isFinite(n)))return '—';
+  const startUTC=Date.UTC(start.year,start.month-1,start.day),endUTC=Date.UTC(end.year,end.month-1,end.day);
+  if(startUTC>endUTC)return 'ยังไม่เผยแพร่';
+  const addMonths=(y,m,d,count)=>{
+   const idx=(y*12+m-1)+count,yy=Math.floor(idx/12),mm=idx%12+1;
+   return Date.UTC(yy,mm-1,Math.min(d,new Date(Date.UTC(yy,mm,0)).getUTCDate()));
+  };
+  let months=(end.year-start.year)*12+end.month-start.month;
+  while(months>0&&addMonths(start.year,start.month,start.day,months)>endUTC)months--;
+  const days=Math.round((endUTC-addMonths(start.year,start.month,start.day,months))/86400000);
+  return Math.floor(months/12)+' ปี '+months%12+' เดือน '+days+' วัน';
+ };
+
+function renderSongs(){
+ const q=$('search').value.trim().toLocaleLowerCase();
+ const filtered=rows.map((v,i)=>({...v,rank:i+1})).filter(v=>(v.title||'').toLocaleLowerCase().includes(q)||(v.youtube_id||'').toLocaleLowerCase().includes(q));
+ const parent=$('songs');parent.replaceChildren();$('showing').textContent=`Showing ${filtered.length} of ${rows.length} tracks`;
+ if(!filtered.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=8;td.className='mr-empty';td.textContent='No matching tracks found';tr.append(td);parent.append(tr);return}
+ const cell=(tr,value,cls='')=>{const td=document.createElement('td');td.textContent=value;td.className=cls;tr.append(td);return td};
+ const duration=seconds=>{if(seconds==null)return '—';let s=Math.max(0,Math.floor(Number(seconds)));const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);return (d?d+'d ':'')+(h?h+'h ':'')+m+'m'};
+ for(const v of filtered){
+  const tr=document.createElement('tr');const delta=changes.get(v.id)||0;if(delta)tr.className=delta>0?'mr-row-updated':'mr-row-decreased';
+  const rank=cell(tr,(v.rank<=3?'♜ ':'')+'#'+v.rank,'mr-rank'+(v.rank<=3?' mr-rank-top':''));
+  const td=document.createElement('td');td.className='mr-title-cell';const track=document.createElement('div');track.className='mr-track';
+  const img=document.createElement('img');img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.src='https://i.ytimg.com/vi/'+encodeURIComponent(v.youtube_id)+'/mqdefault.jpg';
+  const link=document.createElement('a');link.href='https://www.youtube.com/watch?v='+encodeURIComponent(v.youtube_id);link.target='_blank';link.rel='noopener noreferrer';link.textContent=v.title+' ↗';
+  track.append(img,link);td.append(track);tr.append(td);
+  const views=cell(tr,fmt(v.views),'mr-views');if(delta){const small=document.createElement('small');small.className='mr-view-delta '+(delta>0?'mr-view-up':'mr-view-down');small.textContent=(delta>0?'+':'')+fmt(delta)+' views';views.append(small)}
+  cell(tr,v.published_at?localDate(v.published_at):'—');
+  cell(tr,v.first_day_views==null?'—':fmt(v.first_day_views));
+  cell(tr,duration(v.time_to_1m_seconds),'mr-milestone');
+  cell(tr,videoAge(v.published_at));
+  const actionsCell=document.createElement('td');
+  const actionButtons=document.createElement('div');actionButtons.className='library-actions';
+  const editButton=libraryIcon('edit'),deleteButton=libraryIcon('delete');
+  editButton.addEventListener('click',()=>openLibraryEdit(v));
+  deleteButton.addEventListener('click',()=>openLibraryDelete(v));
+  actionButtons.append(editButton,deleteButton);actionsCell.append(actionButtons);tr.append(actionsCell);
+  parent.append(tr);
+ }
+}
+$('syncYear').addEventListener('click',async()=>{
+ if(!user||selectedYear===Number(currentYear))return;
+ const button=$('syncYear'),msg=$('syncMessage');button.disabled=true;button.textContent='⟳ Syncing...';msg.classList.remove('hide');msg.textContent='กำลังซิงก์ข้อมูลปี '+selectedYear+'…';
+ try{const {data,error}=await supabase.functions.invoke('ranking-sync',{body:{action:'sync_year',year:selectedYear}});if(error||!data?.success)throw new Error(data?.error||error?.message||'Sync failed');msg.textContent=`Synced ${data.synced??0} tracks for ${selectedYear}`;await loadRankings()}
+ catch(e){msg.textContent='ซิงก์ไม่สำเร็จ: '+(e?.message||'Unknown error')}
+ finally{button.disabled=false;renderYears()}
+});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginButton').disabled=true;setMessage('กำลังเข้าสู่ระบบ…');const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginButton').disabled=false;if(error){setMessage('เข้าสู่ระบบไม่สำเร็จ: '+error.message,true);return}$('password').value='';showDashboard(data.user)});
+$('logout').addEventListener('click',async()=>{await supabase.auth.signOut();showLogin()});$('refresh').addEventListener('click',loadRankings);$('search').addEventListener('input',renderSongs);
+// Music Library: no YouTube API key is stored in the browser.
+let activePage='Rankings',libraryBusy=false;
+let librarySubpage='all';
+function showLibrarySubpage(view){
+ librarySubpage=view==='add'?'add':'all';
+ $('libraryMainView').hidden=librarySubpage!=='all';
+ $('libraryMainToolbar').hidden=librarySubpage!=='all';
+ $('libraryAddView').hidden=librarySubpage!=='add';
+ if(librarySubpage==='all'){loadAllMusic();loadMusicLibrary()}
+ else {$('musicUrl').focus()}
+}
+$('libraryAddOpen').addEventListener('click',()=>showLibrarySubpage('add'));
+$('libraryBack').addEventListener('click',()=>showLibrarySubpage('all'));
+
+function setPage(page){
+ if(!user)return;
+ if(page!=='Rankings'&&page!=='Music Library'&&page!=='View Goals'&&page!=='Sync Monitoring'){alert(page+' ยังไม่เปิดใช้งาน');return}
+ activePage=page;$('dashboard').classList.toggle('hide',page!=='Rankings');$('libraryPanel').classList.toggle('hide',page!=='Music Library');$('goalsPanel').classList.toggle('hide',page!=='View Goals');$('monitorPanel').classList.toggle('hide',page!=='Sync Monitoring');$('pageTitle').textContent=page;
+ document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ if(page==='Music Library'){showLibrarySubpage('all')}else if(page==='View Goals'){loadGoals()}else if(page==='Sync Monitoring'){loadMonitoring()}else loadRankings();
+}
+document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));
+function youtubeId(value){
+ try{const url=new URL(value.trim());const host=url.hostname.toLowerCase().replace(/^www\./,'').replace(/^m\./,'');let id='';
+ if(host==='youtu.be')id=url.pathname.split('/')[1]||'';
+ else if(['youtube.com','youtube-nocookie.com','music.youtube.com'].includes(host)){
+  if(url.pathname==='/watch')id=url.searchParams.get('v')||'';
+  else if(/^\/(shorts|live|embed)\//.test(url.pathname))id=url.pathname.split('/')[2]||'';
+ }
+ return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null;
+ }catch{return null}
+}
+let selectedVideo=null,searchSeq=0;
+function musicFeedback(text,error=false){$('musicFeedback').textContent=text;$('musicFeedback').classList.toggle('error',error)}
+function clearSelection(){selectedVideo=null;$('musicPreview').hidden=true;$('musicSubmit').disabled=true}
+function thaiDatetime(iso){const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso));const get=t=>parts.find(p=>p.type===t)?.value;return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`}
+function selectMusic(v){if(!v?.id||!v?.title||!v?.publishedAt)return;selectedVideo=v;$('musicResults').replaceChildren();$('musicResults').hidden=true;$('musicPreview').hidden=false;$('musicThumb').src=v.thumbnail||'https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg';$('musicVideoId').textContent=v.title;$('musicOpen').href='https://www.youtube.com/watch?v='+encodeURIComponent(v.id);$('musicSubmit').disabled=false;musicFeedback('ดึงข้อมูลจาก YouTube สำเร็จ ✓ ตรวจสอบเพลงก่อนกด Add to Library')}
+$('musicUrl').addEventListener('input',()=>{searchSeq++;clearSelection();$('musicResults').replaceChildren();$('musicResults').hidden=true;musicFeedback('')});
+$('addMusicForm').addEventListener('reset',()=>{searchSeq++;setTimeout(()=>{clearSelection();$('musicResults').replaceChildren();$('musicResults').hidden=true;musicFeedback('')},0)});
+$('musicSearch').addEventListener('click',async()=>{
+ const query=$('musicUrl').value.trim();if(!query||!user)return;const seq=++searchSeq;clearSelection();$('musicResults').replaceChildren();$('musicResults').hidden=true;const button=$('musicSearch');button.disabled=true;musicFeedback('กำลังค้นหาจาก YouTube API…');
+ try{const id=youtubeId(query);const {data,error}=await supabase.functions.invoke('youtube-music-lookup',{body:id?{videoId:id}:{query}});if(seq!==searchSeq)return;if(error)throw new Error(error.message||'Edge Function error');if(data?.error)throw new Error(data.error);const items=data?.videos||[];if(!items.length)throw new Error('ไม่พบวิดีโอ');
+ if(id){selectMusic(items[0]);return}
+ const list=$('musicResults');list.replaceChildren();for(const v of items){const btn=document.createElement('button');btn.type='button';btn.className='library-result';const img=document.createElement('img');img.src=v.thumbnail||'https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg';img.alt='';const span=document.createElement('span');const strong=document.createElement('strong');strong.textContent=v.title;const small=document.createElement('small');small.textContent=(v.channel||'')+' · '+localDate(v.publishedAt);span.append(strong,small);btn.append(img,span);btn.addEventListener('click',()=>selectMusic(v));list.append(btn)}list.hidden=false;musicFeedback('พบ '+items.length+' วิดีโอ · เลือกรายการที่ต้องการเพิ่ม');
+ }catch(e){if(seq===searchSeq)musicFeedback('ค้นหาไม่สำเร็จ: '+e.message,true)}finally{button.disabled=false}
+});
+function bangkokISO(value){ // datetime-local is explicitly entered as Bangkok time, regardless of device timezone
+ if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value))throw new Error('กรุณาระบุวันและเวลาเผยแพร่');
+ const utc=new Date(value+':00+07:00');if(!Number.isFinite(utc.getTime()))throw new Error('วันและเวลาไม่ถูกต้อง');
+ const check=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(utc).replace(' ','T');
+ if(check!==value)throw new Error('วันและเวลาไม่ถูกต้อง');return utc.toISOString();
+}
+$('addMusicForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!user||libraryBusy)return;
+ const id=selectedVideo?.id,title=selectedVideo?.title;
+ if(!id){musicFeedback('กรุณาค้นหาและเลือกวิดีโอจาก YouTube ก่อน',true);return}
+ if(!title){musicFeedback('กรุณาระบุชื่อเพลง',true);return}
+ let published_at;try{published_at=new Date(selectedVideo.publishedAt).toISOString()}catch(err){musicFeedback('วันที่เผยแพร่จาก YouTube ไม่ถูกต้อง',true);return}
+ if(new Date(published_at).getTime()>Date.now()){musicFeedback('วันเผยแพร่ต้องไม่เป็นเวลาในอนาคต',true);return}
+ libraryBusy=true;$('musicSubmit').disabled=true;musicFeedback('กำลังตรวจสอบเพลงซ้ำ…');
+ try{
+  const {data:duplicate,error:checkError}=await supabase.from('music_videos').select('id,title').eq('youtube_id',id).limit(1);
+  if(checkError)throw checkError;
+  if(duplicate?.length){musicFeedback('เพลงนี้มีอยู่แล้ว: '+duplicate[0].title,true);return}
+  musicFeedback('กำลังบันทึกเพลง…');
+  const {error}=await supabase.from('music_videos').insert({owner_id:user.id,youtube_id:id,title,published_at});
+  if(error){if(error.code==='23505')throw new Error('เพลงนี้ถูกเพิ่มไปแล้ว (Duplicate)');throw error}
+  $('addMusicForm').reset();musicFeedback('เพิ่มเพลงสำเร็จ ✓ เพลงจะปรากฏใน Rankings ตามปีเผยแพร่ และเข้าสู่นโยบาย Sync ที่กำหนด');
+  await loadMusicLibrary();await loadAllMusic();if(activePage==='Rankings')await loadRankings();
+ }catch(err){musicFeedback('เพิ่มเพลงไม่สำเร็จ: '+(err?.message||'Unknown error'),true)}
+ finally{libraryBusy=false;$('musicSubmit').disabled=!selectedVideo}
+});
+async function loadMusicLibrary(){if(!user)return;const parent=$('musicList');parent.textContent='กำลังโหลดเพลง…';
+ const {data,error}=await supabase.from('music_videos').select('id,owner_id,title,youtube_id,published_at,created_at,first_day_views,time_to_1m_seconds').order('created_at',{ascending:false}).limit(5);
+ if(error){parent.textContent='โหลดรายการไม่สำเร็จ: '+error.message+(error.code==='42703'||error.code==='PGRST204'?' · โปรดรัน SQL เพิ่มคอลัมน์ created_at ตามคู่มือ':'');return}
+ parent.replaceChildren();if(!data?.length){const p=document.createElement('p');p.className='library-empty';p.textContent='ยังไม่มีเพลงใน Library';parent.append(p);return}
+ for(const v of data){const row=document.createElement('div');row.className='library-entry';const img=document.createElement('img');img.loading='lazy';img.alt='';img.src='https://i.ytimg.com/vi/'+encodeURIComponent(v.youtube_id)+'/mqdefault.jpg';
+ const info=document.createElement('div'),title=document.createElement('strong'),date=document.createElement('small');title.textContent=v.title;date.textContent='เพิ่มเมื่อ: '+localDate(v.created_at)+' · เผยแพร่: '+localDate(v.published_at);info.append(title,date);const actions=document.createElement('div');actions.className='library-actions library-recent-actions';const edit=libraryIcon('edit'),del=libraryIcon('delete');edit.addEventListener('click',()=>openLibraryEdit(v));del.addEventListener('click',()=>openLibraryDelete(v));actions.append(edit,del);row.append(img,info,actions);parent.append(row)}
+}
+$('musicReload').addEventListener('click',async()=>{await loadMusicLibrary();await loadAllMusic()});
+
+// All Music management: reads user-owned videos, joins current stats and sorts by views.
+let libraryAll=[],libraryPage=0,libraryEditTarget=null,libraryDeleteTarget=null,libraryManageBusy=false,libraryLoadSerial=0;
+const libraryPageSize=5;
+function libraryDuration(seconds){if(seconds==null)return '—';let s=Number(seconds);if(!Number.isFinite(s)||s<0)return '—';s=Math.floor(s);const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;return [d?d+'d':null,h?h+'h':null,m?m+'m':null,s+'s'].filter(Boolean).join(' ')}
+function libraryIcon(kind){const b=document.createElement('button');b.type='button';b.className='library-icon'+(kind==='delete'?' danger':'');b.title=kind==='delete'?'ลบเพลง':'แก้ไขเพลง';b.setAttribute('aria-label',b.title);b.innerHTML=kind==='delete'?'<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 20h9M4 17.5V20h2.5L19 7.5 16.5 5 4 17.5ZM14.5 7l2.5 2.5"/></svg>';return b}
+async function libraryFetchAll(table,fields,extra){const out=[];for(let start=0;;start+=1000){let q=supabase.from(table).select(fields).eq('owner_id',user.id).range(start,start+999);if(extra)q=extra(q);const {data,error}=await q;if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break}return out}
+async function loadAllMusic(){if(!user)return;const serial=++libraryLoadSerial;const feedback=$('libraryManageFeedback');feedback.textContent='';$('libraryAllRows').innerHTML='<tr><td colspan="5">กำลังโหลดเพลง…</td></tr>';
+ try{const videos=await libraryFetchAll('music_videos','id,owner_id,youtube_id,title,published_at,first_day_views,time_to_1m_seconds');const stats=await libraryFetchAll('video_current_stats','video_id,views');if(serial!==libraryLoadSerial)return;const statsMap=new Map(stats.map(x=>[x.video_id,x.views]));libraryAll=videos.map(x=>({...x,views:statsMap.get(x.id)??0})).sort((a,b)=>Number(b.views)-Number(a.views)||a.id.localeCompare(b.id));libraryPage=0;renderAllMusic()}
+ catch(e){if(serial!==libraryLoadSerial)return;$('libraryAllRows').replaceChildren();const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='โหลดเพลงไม่สำเร็จ: '+(e.message||e);tr.append(td);$('libraryAllRows').append(tr);feedback.textContent='โปรดตรวจสอบสิทธิ์ SELECT ของ music_videos และ video_current_stats'}
+}
+function renderAllMusic(){const q=$('libraryFilter').value.trim().toLocaleLowerCase();const filtered=libraryAll.filter(v=>!q||(v.title||'').toLocaleLowerCase().includes(q)||(v.youtube_id||'').toLocaleLowerCase().includes(q));const totalPages=Math.max(1,Math.ceil(filtered.length/libraryPageSize));libraryPage=Math.min(libraryPage,totalPages-1);const page=filtered.slice(libraryPage*libraryPageSize,(libraryPage+1)*libraryPageSize);const body=$('libraryAllRows');body.replaceChildren();
+ if(!page.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='ไม่พบเพลง';tr.append(td);body.append(tr)}
+ for(let i=0;i<page.length;i++){const v=page[i],tr=document.createElement('tr');const rank=document.createElement('td');rank.textContent=String(libraryPage*libraryPageSize+i+1);tr.append(rank);
+ const song=document.createElement('td'),wrap=document.createElement('div');wrap.className='library-song';const img=document.createElement('img');img.loading='lazy';img.alt='';img.src='https://i.ytimg.com/vi/'+encodeURIComponent(v.youtube_id)+'/mqdefault.jpg';const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+encodeURIComponent(v.youtube_id);a.target='_blank';a.rel='noopener noreferrer';a.textContent=v.title+' ↗';wrap.append(img,a);song.append(wrap);tr.append(song);
+ const views=document.createElement('td');views.className='library-views';views.textContent=fmt(v.views);tr.append(views);
+ const published=document.createElement('td');published.className='library-published';const date=document.createElement('div');date.textContent=localDate(v.published_at);const sub=document.createElement('div');sub.className='library-substats';sub.textContent='FIRST DAY VIEWS: '+(v.first_day_views==null?'—':fmt(v.first_day_views))+'  |  TIME TO 1M: '+libraryDuration(v.time_to_1m_seconds);published.append(date,sub);tr.append(published);
+ const actions=document.createElement('td'),buttons=document.createElement('div');buttons.className='library-actions';const edit=libraryIcon('edit'),del=libraryIcon('delete');edit.addEventListener('click',()=>openLibraryEdit(v));del.addEventListener('click',()=>openLibraryDelete(v));buttons.append(edit,del);actions.append(buttons);tr.append(actions);body.append(tr)}
+ $('libraryShowing').textContent=`แสดง ${filtered.length?libraryPage*libraryPageSize+1:0}–${Math.min((libraryPage+1)*libraryPageSize,filtered.length)} จาก ${filtered.length} เพลง`;$('libraryPrev').disabled=libraryPage===0;$('libraryNext').disabled=libraryPage>=totalPages-1}
+$('libraryFilter').addEventListener('input',()=>{libraryPage=0;renderAllMusic()});$('libraryPrev').addEventListener('click',()=>{if(libraryPage>0){libraryPage--;renderAllMusic()}});$('libraryNext').addEventListener('click',()=>{libraryPage++;renderAllMusic()});
+function closeLibraryModal(id){if(libraryManageBusy)return;$(id).hidden=true;if(id==='libraryEditModal')libraryEditTarget=null;else libraryDeleteTarget=null}
+function openLibraryEdit(v){libraryEditTarget=v;$('libraryEditSong').textContent=v.title;$('libraryEditName').value=v.title||'';$('libraryEditFDV').value=v.first_day_views??'';$('libraryEditTTM').value=v.time_to_1m_seconds??'';$('libraryEditStatus').textContent='';$('libraryEditModal').hidden=false;updateLibraryTimePreview();$('libraryEditName').focus()}
+function updateLibraryTimePreview(){const value=$('libraryEditTTM').value;$('libraryTimePreview').textContent=value===''?'ยังไม่มีข้อมูล Time to 1M':'= '+libraryDuration(value)}
+$('libraryEditTTM').addEventListener('input',updateLibraryTimePreview);$('libraryEditCancel').addEventListener('click',()=>closeLibraryModal('libraryEditModal'));
+function parseOptionalInteger(id){const raw=$(id).value.trim();if(raw==='')return null;if(!/^\d+$/.test(raw)||!Number.isSafeInteger(Number(raw)))throw new Error('กรุณากรอกตัวเลขจำนวนเต็มตั้งแต่ 0 ขึ้นไป');return Number(raw)}
+$('libraryEditForm').addEventListener('submit',async e=>{e.preventDefault();if(!user||!libraryEditTarget||libraryManageBusy)return;const title=$('libraryEditName').value.trim();if(!title){$('libraryEditStatus').textContent='กรุณาระบุชื่อเพลง';return}let first_day_views,time_to_1m_seconds;try{first_day_views=parseOptionalInteger('libraryEditFDV');time_to_1m_seconds=parseOptionalInteger('libraryEditTTM')}catch(err){$('libraryEditStatus').textContent=err.message;return}
+ const v=libraryEditTarget;if(title===v.title&&first_day_views===v.first_day_views&&time_to_1m_seconds===v.time_to_1m_seconds){closeLibraryModal('libraryEditModal');return}
+ libraryManageBusy=true;$('libraryEditSave').disabled=true;$('libraryEditStatus').textContent='กำลังบันทึก…';try{const {data,error}=await supabase.from('music_videos').update({title,first_day_views,time_to_1m_seconds}).eq('id',v.id).eq('owner_id',user.id).select('id');if(error)throw error;if(!data?.length)throw new Error('ไม่พบรายการที่แก้ไข หรือไม่มีสิทธิ์ UPDATE');$('libraryEditModal').hidden=true;libraryEditTarget=null;$('libraryManageFeedback').textContent='บันทึกการแก้ไขสำเร็จ ✓';await Promise.all([loadAllMusic(),loadMusicLibrary()]);if(activePage==='Rankings')await loadRankings()}
+ catch(err){$('libraryEditStatus').textContent='แก้ไขไม่สำเร็จ: '+(err.message||err)}finally{libraryManageBusy=false;$('libraryEditSave').disabled=false}});
+function openLibraryDelete(v){libraryDeleteTarget=v;$('libraryDeleteSong').textContent='ต้องการลบ “'+v.title+'” ออกจากคลังใช่หรือไม่?';$('libraryDeleteStatus').textContent='';$('libraryDeleteModal').hidden=false;$('libraryDeleteCancel').focus()}
+$('libraryDeleteCancel').addEventListener('click',()=>closeLibraryModal('libraryDeleteModal'));
+$('libraryDeleteConfirm').addEventListener('click',async()=>{if(!user||!libraryDeleteTarget||libraryManageBusy)return;libraryManageBusy=true;$('libraryDeleteConfirm').disabled=true;$('libraryDeleteStatus').textContent='กำลังลบเพลง…';try{const v=libraryDeleteTarget;const {data,error}=await supabase.from('music_videos').delete().eq('id',v.id).eq('owner_id',user.id).select('id');if(error)throw error;if(!data?.length)throw new Error('ไม่พบรายการที่ลบ หรือไม่มีสิทธิ์ DELETE');$('libraryDeleteModal').hidden=true;libraryDeleteTarget=null;$('libraryManageFeedback').textContent='ลบเพลงสำเร็จ ✓';await Promise.all([loadAllMusic(),loadMusicLibrary()]);if(activePage==='Rankings')await loadRankings()}
+ catch(err){$('libraryDeleteStatus').textContent='ลบไม่สำเร็จ: '+(err.message||err)}finally{libraryManageBusy=false;$('libraryDeleteConfirm').disabled=false}});
+for(const id of ['libraryEditModal','libraryDeleteModal']){$(id).addEventListener('click',e=>{if(e.target===$(id))closeLibraryModal(id)})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('libraryEditModal').hidden)closeLibraryModal('libraryEditModal');if(!$('libraryDeleteModal').hidden)closeLibraryModal('libraryDeleteModal')}});
+
+const {data:{session},error:sessionError}=await supabase.auth.getSession();if(sessionError)console.warn(sessionError.message);if(session?.user)showDashboard(session.user);else showLogin();
+
+
+// Read-only Sync Monitoring. Uses only existing tables; does not alter the sync schedule.
+let monitorData=[],monitorPageIndex=0,monitorLoadId=0;
+const monitorPageSize=20;
+// Read-only estimation. Matches the always-on cron scheduling policy; does not control the backend.
+// Grace windows account for cron scheduling, claims, and API processing time.
+function monitorBangkokYear(iso){if(!iso)return null;const d=new Date(iso);if(!Number.isFinite(d.getTime()))return null;return Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Bangkok',year:'numeric'}).format(d));}
+function monitorSyncPolicy(v){
+ const f=monitorFlags(v), year=monitorBangkokYear(v.published_at), current=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Bangkok',year:'numeric'}).format(new Date()));
+ if(f.goal)return {type:'fast',label:'GOAL PENDING · ทุก ~1 นาที',limit:180000};
+ if(year!==current && year!==null)return {type:'manual',label:'Manual Sync'};
+ const unknownPending=!v.published_at||v.first_day_status==null||v.milestone_1m_status==null;
+ if(f.first||f.million||unknownPending)return {type:'fast',label:'First Day / 1M Pending · ทุก ~1 นาที',limit:180000};
+ if(v.monitorRank<=50)return {type:'fast',label:'Top 50 · ทุก ~1 นาที (24 ชั่วโมง)',limit:180000};
+ return {type:'daily',label:'ทุก 24 ชั่วโมง',limit:26*3600000};
+}
+function monitorSyncState(v){
+ const policy=monitorSyncPolicy(v);
+ if(policy.type==='manual')return {kind:'manual',label:'Manual Sync',tip:'เพลงปีเก่าที่ไม่ได้ติดตาม Goal ใช้การซิงก์ด้วยตนเอง'};
+ if(!v.checked_at)return {kind:'missing',label:'ยังไม่มีข้อมูล',tip:'ยังไม่พบเวลา Sync ล่าสุดในฐานข้อมูล'};
+ const age=Date.now()-new Date(v.checked_at).getTime();
+ if(!Number.isFinite(age)||age< -120000)return {kind:'missing',label:'ตรวจสอบเวลา',tip:'เวลา Sync ไม่ถูกต้องหรืออยู่ในอนาคต'};
+ if(age<=policy.limit)return {kind:'good',label:'ปกติ',tip:'รอบที่คาดหวัง: '+policy.label+' · ยังอยู่ในช่วงเผื่อเวลาประมวลผล'};
+ return {kind:'old',label:'เกินรอบ Sync',tip:'รอบที่คาดหวัง: '+policy.label+' · ควรตรวจสอบ Cron/Logs (ไม่ยืนยันว่า Sync ล้มเหลว)'};
+}
+const monitorIsPending=v=>v===true||typeof v==='string'&&v.toUpperCase()==='PENDING';
+function monitorFlags(v){return {goal:v.goal,first:monitorIsPending(v.first_day_status),million:monitorIsPending(v.milestone_1m_status)}}
+function monitorIcon(symbol,kind,label){const b=document.createElement('span');b.className='monitor-icon '+kind;b.textContent=symbol;b.tabIndex=0;b.setAttribute('role','img');b.setAttribute('aria-label',label);b.setAttribute('data-tip',label);b.title=label;return b}
+async function loadMonitoring(){if(!user)return;const serial=++monitorLoadId;$('monitorStatus').textContent='กำลังโหลดข้อมูลจาก Supabase…';try{
+ const [videos,stats,goals]=await Promise.all([
+  libraryFetchAll('music_videos','id,title,youtube_id,published_at,first_day_status,milestone_1m_status'),
+  libraryFetchAll('video_current_stats','video_id,views,checked_at'),
+  libraryFetchAll('rolling_view_goals','video_id,active')
+ ]);
+ if(serial!==monitorLoadId||activePage!=='Sync Monitoring')return;
+ const sm=new Map(stats.map(v=>[v.video_id,v]));const goalSet=new Set(goals.filter(g=>g.active).map(g=>g.video_id));
+ monitorData=videos.map(v=>({...v,views:sm.get(v.id)?.views??null,checked_at:sm.get(v.id)?.checked_at??null,goal:goalSet.has(v.id)})).sort((a,b)=>Number(b.views||0)-Number(a.views||0));
+ const rankByYear=new Map();for(const v of monitorData){const y=monitorBangkokYear(v.published_at);if(y!==null){const n=(rankByYear.get(y)||0)+1;rankByYear.set(y,n);v.monitorRank=n;}else v.monitorRank=Number.MAX_SAFE_INTEGER;}
+ const now=Date.now();$('monitorTotal').textContent=fmt(monitorData.length);$('monitorGoals').textContent=fmt(monitorData.filter(v=>v.goal).length);$('monitorFresh').textContent=fmt(monitorData.filter(v=>monitorSyncState(v).kind==='good').length);$('monitorMissing').textContent=fmt(monitorData.filter(v=>!v.checked_at).length);
+ monitorPageIndex=0;renderMonitoring();$('monitorStatus').textContent='อัปเดตข้อมูลเมื่อ '+localDate(new Date().toISOString());
+ }catch(err){if(serial!==monitorLoadId)return;$('monitorStatus').textContent='โหลด Sync Monitoring ไม่สำเร็จ: '+(err.message||err);$('monitorRows').innerHTML='<tr><td colspan="6">โหลดข้อมูลไม่สำเร็จ โปรดตรวจสอบสิทธิ์และตารางใน Supabase</td></tr>'}}
+function renderMonitoring(){const query=$('monitorSearch').value.trim().toLowerCase(),filter=$('monitorFilter').value;
+ const filtered=monitorData.filter(v=>{const f=monitorFlags(v);if(query&&!(v.title||'').toLowerCase().includes(query)&&!(v.youtube_id||'').toLowerCase().includes(query))return false;
+ return filter==='all'||filter==='goal'&&f.goal||filter==='first'&&f.first||filter==='million'&&f.million||filter==='none'&&!f.goal&&!f.first&&!f.million||filter==='missing'&&!v.checked_at||filter==='normal'&&monitorSyncState(v).kind==='good'||filter==='overdue'&&monitorSyncState(v).kind==='old'||filter==='manual'&&monitorSyncState(v).kind==='manual'});
+ const pages=Math.max(1,Math.ceil(filtered.length/monitorPageSize));monitorPageIndex=Math.min(monitorPageIndex,pages-1);const start=monitorPageIndex*monitorPageSize;const body=$('monitorRows');body.replaceChildren();
+ for(const [index,v] of filtered.slice(start,start+monitorPageSize).entries()){
+  const tr=document.createElement('tr');const cells=Array.from({length:6},()=>document.createElement('td'));cells[0].textContent=String(start+index+1);
+  const song=document.createElement('div');song.className='monitor-track';const img=document.createElement('img');img.alt='';img.loading='lazy';img.src='https://i.ytimg.com/vi/'+encodeURIComponent(v.youtube_id||'')+'/mqdefault.jpg';const info=document.createElement('div');const name=document.createElement('strong');name.textContent=v.title||v.youtube_id||'ไม่ทราบชื่อเพลง';name.title=name.textContent;const sub=document.createElement('small');sub.textContent=v.youtube_id||'';info.append(name,sub);song.append(img,info);cells[1].append(song);
+  cells[2].textContent=v.views==null?'—':fmt(v.views);
+  const icons=document.createElement('div');icons.className='monitor-icons';const f=monitorFlags(v);if(f.goal)icons.append(monitorIcon('◎','goal','GOAL PENDING — ติดตาม Rolling Goals; เข้าเกณฑ์ Sync ทุกประมาณ 1 นาที'));if(f.first)icons.append(monitorIcon('◷','first','First Day Pending — ติดตามยอดวิว 24 ชั่วโมงแรก'));if(f.million)icons.append(monitorIcon('⚑','million','1M Pending — ติดตามเวลาถึง 1,000,000 Views'));if(!icons.childNodes.length)icons.textContent='—';cells[3].append(icons);
+  cells[4].textContent=localDate(v.checked_at);const result=document.createElement('span');result.className='monitor-result';const state=monitorSyncState(v);result.classList.add(state.kind);result.textContent=state.label;result.title=state.tip;result.setAttribute('aria-label',state.label+' — '+state.tip);cells[5].append(result);tr.append(...cells);body.append(tr);
+ }
+ if(!filtered.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='ไม่พบเพลงตามเงื่อนไข';tr.append(td);body.append(tr)}
+ $('monitorShowing').textContent=`แสดง ${filtered.length?start+1:0}–${Math.min(start+monitorPageSize,filtered.length)} จาก ${fmt(filtered.length)} เพลง`;$('monitorPage').textContent=(monitorPageIndex+1)+' / '+pages;$('monitorPrev').disabled=monitorPageIndex===0;$('monitorNext').disabled=monitorPageIndex>=pages-1;
+}
+$('monitorRefresh').addEventListener('click',loadMonitoring);$('monitorSearch').addEventListener('input',()=>{monitorPageIndex=0;renderMonitoring()});$('monitorFilter').addEventListener('change',()=>{monitorPageIndex=0;renderMonitoring()});$('monitorPrev').addEventListener('click',()=>{if(monitorPageIndex>0){monitorPageIndex--;renderMonitoring()}});$('monitorNext').addEventListener('click',()=>{monitorPageIndex++;renderMonitoring()});
+
+// Rolling Goals: UI reads existing current stats; server calculates authoritative next_goal.
+let goalRows=[],goalVideos=[],goalInactive=[],goalStats=new Map(),goalEdit=null,goalRemove=null,goalBusy=false;
+function goalIntervalValue(){return $('goalInterval').value==='custom'?Number($('goalCustom').value):Number($('goalInterval').value)}
+function goalPercent(v){const step=Number(v.interval_views),target=Number(v.next_goal),views=Number(v.views||0);return Math.max(0,Math.min(100,(views-(target-step))/step*100))}
+async function loadGoals(){if(!user)return;$('goalStatus').textContent='กำลังโหลด…';try{
+ const [g,v,s]=await Promise.all([
+  libraryFetchAll('rolling_view_goals','id,video_id,owner_id,interval_views,next_goal,active,created_at'),
+  libraryFetchAll('music_videos','id,title,youtube_id,published_at'),
+  libraryFetchAll('video_current_stats','video_id,views,checked_at')
+ ]);
+ goalVideos=v;goalInactive=g.filter(x=>!x.active);goalStats=new Map(s.map(x=>[x.video_id,x]));const vm=new Map(v.map(x=>[x.id,x]));goalRows=g.filter(x=>x.active).map(x=>({...x,...(vm.get(x.video_id)||{}),views:goalStats.get(x.video_id)?.views??0,checked_at:goalStats.get(x.video_id)?.checked_at}));
+ $('goalCount').textContent=fmt(goalRows.length);$('goalNearCount').textContent=fmt(goalRows.filter(x=>goalPercent(x)>=90).length);
+ renderGoals();$('goalStatus').textContent='';
+ }catch(e){$('goalStatus').textContent='โหลด View Goals ไม่สำเร็จ: '+(e.message||e)}}
+function renderGoals(){const list=$('goalList'),q=$('goalSearch').value.trim().toLowerCase();list.replaceChildren();const filtered=goalRows.filter(x=>(x.title||'').toLowerCase().includes(q)||(x.youtube_id||'').toLowerCase().includes(q));if(!filtered.length){const d=document.createElement('div');d.className='goal-empty';d.textContent='ยังไม่มีเพลงที่กำลังติดตาม';list.append(d);return}
+ for(const v of filtered){const card=document.createElement('div');card.className='goal-entry';const img=document.createElement('img');img.alt='';img.loading='lazy';img.src='https://i.ytimg.com/vi/'+encodeURIComponent(v.youtube_id||'')+'/mqdefault.jpg';const center=document.createElement('div');const title=document.createElement('div');title.className='goal-name';title.textContent=v.title||v.youtube_id;const tag=document.createElement('span');tag.className='goal-pending';tag.textContent='GOAL PENDING';title.append(' ',tag);const sub=document.createElement('div');sub.className='goal-sub';sub.textContent='ปล่อย: '+localDate(v.published_at)+' · Sync ล่าสุด: '+localDate(v.checked_at);const stats=document.createElement('div');stats.className='goal-stats';stats.textContent='ยอดวิว '+fmt(v.views)+'  ·  เป้าหมายถัดไป '+fmt(v.next_goal)+'  ·  เหลือ '+fmt(Math.max(0,Number(v.next_goal)-Number(v.views)))+'  ·  ทุก '+fmt(v.interval_views)+' วิว';const bar=document.createElement('div');bar.className='goal-bar';const fill=document.createElement('div');fill.style.width=goalPercent(v)+'%';bar.append(fill);center.append(title,sub,stats,bar);const actions=document.createElement('div');actions.className='library-actions';const edit=libraryIcon('edit'),stop=libraryIcon('delete');stop.title='หยุดติดตาม';stop.setAttribute('aria-label','หยุดติดตาม');edit.addEventListener('click',()=>openGoalModal(v));stop.addEventListener('click',()=>{goalRemove=v;$('goalRemoveName').textContent='หยุดติดตาม “'+v.title+'” ?';$('goalRemoveStatus').textContent='';$('goalRemoveModal').hidden=false});actions.append(edit,stop);card.append(img,center,actions);list.append(card)}
+}
+function goalChoices(){const tracked=new Set(goalRows.map(x=>x.video_id));return goalVideos.filter(v=>goalEdit?v.id===goalEdit.video_id:!tracked.has(v.id))}
+function chooseGoalVideo(v){$('goalVideo').value=v.id;$('goalVideoSearch').value=v.title||v.youtube_id;$('goalSuggestions').hidden=true;updateGoalPreview()}
+function renderGoalSuggestions(){const list=$('goalSuggestions');list.replaceChildren();const q=$('goalVideoSearch').value.trim().toLowerCase();$('goalVideo').value='';if(goalEdit||!q){list.hidden=true;updateGoalPreview();return}const matches=goalChoices().filter(v=>(v.title||'').toLowerCase().includes(q)||(v.youtube_id||'').toLowerCase().includes(q)).slice(0,12);for(const v of matches){const b=document.createElement('button');b.type='button';const img=document.createElement('img');img.src='https://i.ytimg.com/vi/'+encodeURIComponent(v.youtube_id)+'/mqdefault.jpg';img.alt='';const t=document.createElement('span');t.textContent=v.title||v.youtube_id;b.append(img,t);b.addEventListener('click',()=>chooseGoalVideo(v));list.append(b)}list.hidden=!matches.length;updateGoalPreview()}
+function updateGoalPreview(){const selected=goalVideos.find(v=>v.id===$('goalVideo').value),step=goalIntervalValue();$('goalCustomWrap').hidden=$('goalInterval').value!=='custom';$('goalCustom').required=$('goalInterval').value==='custom';if(!selected||!Number.isSafeInteger(step)||step<1){$('goalPreview').textContent='เลือกเพลงจากรายการแนะนำและกำหนดช่วงเป้าหมาย';return}const views=Number(goalStats.get(selected.id)?.views||0);const next=(Math.floor(views/step)+1)*step;$('goalPreview').textContent='ยอดวิวล่าสุด '+fmt(views)+' → เริ่มที่ '+fmt(next)+' (ไม่แจ้งย้อนหลัง)'}
+function openGoalModal(v=null){goalEdit=v;$('goalModalTitle').textContent=v?'แก้ไขช่วงเป้าหมาย':'เพิ่มเพลงใน View Goals';$('goalVideo').value=v?.video_id||'';$('goalVideoSearch').value=v?.title||'';$('goalVideoSearch').readOnly=!!v;$('goalSuggestions').hidden=true;const interval=v?Number(v.interval_views):1000000;$('goalInterval').value=[100000,500000,1000000,5000000].includes(interval)?String(interval):'custom';$('goalCustom').value=v?String(interval):'250000';$('goalModalStatus').textContent='';$('goalModal').hidden=false;updateGoalPreview()}
+$('goalOpen').addEventListener('click',()=>openGoalModal());$('goalCancel').addEventListener('click',()=>{$('goalModal').hidden=true});$('goalVideoSearch').addEventListener('input',renderGoalSuggestions);$('goalInterval').addEventListener('change',updateGoalPreview);$('goalCustom').addEventListener('input',updateGoalPreview);$('goalRefresh').addEventListener('click',loadGoals);$('goalSearch').addEventListener('input',renderGoals);
+$('goalForm').addEventListener('submit',async e=>{e.preventDefault();if(!user||goalBusy)return;const interval=goalIntervalValue(),video_id=$('goalVideo').value;if(!Number.isSafeInteger(interval)||interval<1||interval>1000000000000||!video_id){$('goalModalStatus').textContent='ช่วงเป้าหมายต้องเป็นจำนวนเต็มตั้งแต่ 1 ถึง 1,000,000,000,000';return}goalBusy=true;$('goalSave').disabled=true;try{let result;if(goalEdit){result=await supabase.from('rolling_view_goals').update({interval_views:interval,active:true}).eq('id',goalEdit.id).eq('owner_id',user.id).select('id')}else{const previous=goalInactive.find(x=>x.video_id===video_id);result=previous?await supabase.from('rolling_view_goals').update({interval_views:interval,active:true}).eq('id',previous.id).eq('owner_id',user.id).select('id'):await supabase.from('rolling_view_goals').insert({video_id,owner_id:user.id,interval_views:interval}).select('id')}if(result.error)throw result.error;if(!result.data?.length)throw new Error('ไม่มีสิทธิ์บันทึกหรือไม่พบรายการ');$('goalModal').hidden=true;await loadGoals();if(!goalEdit){$('goalStatus').textContent='บันทึกแล้ว กำลัง Sync เพลงใหม่…';try{const {data,error}=await supabase.functions.invoke('ranking-sync',{body:{action:'sync_goal',video_id}});if(error)throw error;if(data?.error)throw new Error(data.error);window.goalLastSyncMessage=data?.synced?'ซิงก์เพลงใหม่สำเร็จ ✓':'บันทึกแล้ว · รอรอบ Cron ถัดไป (อาจติด cooldown 55 วินาที)'}catch(err){window.goalLastSyncMessage='บันทึกแล้ว · Sync ทันทีไม่สำเร็จ: '+(err.message||err)+' · Cron จะลองต่อ';}await loadGoals();$('goalStatus').textContent=window.goalLastSyncMessage||'';}}catch(err){$('goalModalStatus').textContent='บันทึกไม่สำเร็จ: '+(err.message||err)}finally{goalBusy=false;$('goalSave').disabled=false}});
+$('goalRemoveCancel').addEventListener('click',()=>{$('goalRemoveModal').hidden=true;goalRemove=null});$('goalRemoveConfirm').addEventListener('click',async()=>{if(!goalRemove||goalBusy)return;goalBusy=true;try{const {data,error}=await supabase.from('rolling_view_goals').update({active:false}).eq('id',goalRemove.id).eq('owner_id',user.id).select('id');if(error)throw error;if(!data?.length)throw new Error('ไม่พบรายการหรือไม่มีสิทธิ์');$('goalRemoveModal').hidden=true;goalRemove=null;await loadGoals()}catch(e){$('goalRemoveStatus').textContent=e.message||String(e)}finally{goalBusy=false}});
+</script>
+</body></html>
