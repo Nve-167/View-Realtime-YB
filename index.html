@@ -605,6 +605,18 @@ a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color
 
 <section id="monitorPanel" class="hide music-rankings">
  <div class="monitor-intro"><div><div class="mr-eyebrow">⟳ &nbsp; MUSIC ANALYTICS</div><h2>Sync Monitoring</h2><p>ตรวจสอบข้อมูลการ Sync ล่าสุดของเพลงในคลัง · สถานะ Pending แสดงเป็นไอคอน</p></div><button type="button" id="monitorRefresh" class="mr-refresh">⟳ รีเฟรชข้อมูล</button></div>
+ <div id="youtubeQuotaPanel" class="monitor-quota-panel" style="padding:18px 20px;margin:12px 0 20px;border:1px solid var(--border,#dce2ea);border-radius:14px">
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">YouTube API Quota <small style="font-weight:400;font-size:12px">(ประมาณการจาก Edge Function)</small></h3><strong id="quotaHealth">กำลังโหลด…</strong></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-top:16px">
+   <div><small>Daily Limit</small><div id="quotaLimit" style="font-size:23px;font-weight:700">—</div></div>
+   <div><small>Used Today</small><div id="quotaUsed" style="font-size:23px;font-weight:700">—</div></div>
+   <div><small>Remaining</small><div id="quotaRemaining" style="font-size:23px;font-weight:700">—</div></div>
+   <div><small>Usage</small><div id="quotaPercent" style="font-size:23px;font-weight:700">—</div></div>
+  </div>
+  <div style="height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-top:15px"><div id="quotaBar" style="height:100%;width:0;background:#16a34a;transition:width .2s"></div></div>
+  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:12px"><span id="quotaRequests">videos.list: — · search.list: — · Errors: —</span><span id="quotaReset">Reset: —</span></div>
+  <p id="quotaNote" style="font-size:12px;opacity:.75;margin:10px 0 0">นับเฉพาะคำขอที่ระบบบันทึกไว้ ไม่ใช่ยอดรวม Google Cloud</p>
+ </div>
  <div class="monitor-stats"><div class="monitor-stat"><small>เพลงทั้งหมด</small><strong id="monitorTotal">—</strong></div><div class="monitor-stat"><small>GOAL PENDING</small><strong id="monitorGoals">—</strong></div><div class="monitor-stat"><small>ตามรอบ Sync ปกติ</small><strong id="monitorFresh">—</strong></div><div class="monitor-stat"><small>ยังไม่พบเวลา Sync</small><strong id="monitorMissing">—</strong></div></div>
  <p class="monitor-note">สถานะประเมินจากรอบ Sync ที่คาดหวัง ไม่ใช่ผลตรวจสอบ Cron โดยตรง · เพลง Top 50 ปีปัจจุบัน Sync ทุก ~1 นาทีตลอด 24 ชั่วโมง · ยังไม่มี Cron/Error Logs</p>
  <div class="monitor-tools"><input id="monitorSearch" type="search" placeholder="⌕ ค้นหาชื่อเพลง / YouTube ID"><select id="monitorFilter" aria-label="กรองประเภทติดตาม"><option value="all">ทุกสถานะ</option><option value="goal">◎ GOAL PENDING</option><option value="first">◷ First Day Pending</option><option value="million">⚑ 1M Pending</option><option value="none">ไม่มีสถานะ Pending</option><option value="missing">ยังไม่พบเวลา Sync</option><option value="normal">ปกติ</option><option value="overdue">เกินรอบ Sync</option><option value="manual">Manual Sync</option></select></div>
@@ -844,7 +856,26 @@ function monitorSyncState(v){
 const monitorIsPending=v=>v===true||typeof v==='string'&&v.toUpperCase()==='PENDING';
 function monitorFlags(v){return {goal:v.goal,first:monitorIsPending(v.first_day_status),million:monitorIsPending(v.milestone_1m_status)}}
 function monitorIcon(symbol,kind,label){const b=document.createElement('span');b.className='monitor-icon '+kind;b.textContent=symbol;b.tabIndex=0;b.setAttribute('role','img');b.setAttribute('aria-label',label);b.setAttribute('data-tip',label);b.title=label;return b}
-async function loadMonitoring(){if(!user)return;const serial=++monitorLoadId;$('monitorStatus').textContent='กำลังโหลดข้อมูลจาก Supabase…';try{
+async function loadYoutubeQuota(){
+ const note=$('quotaNote');
+ try {
+  const {data,error}=await supabase.rpc('get_youtube_quota_summary');
+  if(error)throw error;
+  const limit=Number(data.daily_limit)||10000,used=Number(data.used_units)||0;
+  const pct=100*used/limit;
+  $('quotaLimit').textContent=fmt(limit);
+  $('quotaUsed').textContent=fmt(used);
+  $('quotaRemaining').textContent=fmt(Math.max(0,limit-used));
+  $('quotaPercent').textContent=pct.toFixed(2)+'%';
+  $('quotaBar').style.width=Math.min(100,pct)+'%';
+  $('quotaBar').style.background=pct>=90?'#dc2626':pct>=70?'#f59e0b':'#16a34a';
+  $('quotaHealth').textContent=pct>=90?'วิกฤต':pct>=70?'เฝ้าระวัง':'ปกติ';
+  $('quotaRequests').textContent='videos.list: '+fmt(data.videos_requests||0)+' · search.list: '+fmt(data.search_requests||0)+' · Errors: '+fmt(data.failed_requests||0);
+  $('quotaReset').textContent='Reset: '+(data.reset_at?new Date(data.reset_at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'short',timeStyle:'short'}):'—')+' (เวลาไทย)';
+  note.textContent='ประมาณการจากคำขอที่บันทึกหลังติดตั้งระบบเท่านั้น · ไม่รวมคำขอจากแอป/ฟังก์ชันอื่น';
+ }catch(e){$('quotaHealth').textContent='โหลดไม่สำเร็จ';note.textContent='Quota: '+(e.message||e);}
+}
+async function loadMonitoring(){if(!user)return;void loadYoutubeQuota();const serial=++monitorLoadId;$('monitorStatus').textContent='กำลังโหลดข้อมูลจาก Supabase…';try{
  const [videos,stats,goals]=await Promise.all([
   libraryFetchAll('music_videos','id,title,youtube_id,published_at,first_day_status,milestone_1m_status'),
   libraryFetchAll('video_current_stats','video_id,views,checked_at'),
