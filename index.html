@@ -535,6 +535,7 @@ a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color
     <button class="nav-item" data-page="Music Library"><span class="nav-icon">♫</span><span class="nav-text">Music Library</span></button>
     <button class="nav-item active" data-page="Rankings"><span class="nav-icon">♜</span><span class="nav-text">Rankings</span></button>
     <button class="nav-item" data-page="View Goals"><span class="nav-icon">◎</span><span class="nav-text">View Goals</span></button>
+    <button class="nav-item" data-page="View Growth Analytics"><span class="nav-icon">📈</span><span class="nav-text">View Growth Analytics</span></button>
     <button class="nav-item" data-page="Sync Monitoring"><span class="nav-icon">⟳</span><span class="nav-text">Sync Monitoring</span></button>
   </nav>
   <div class="sidebar-bottom"><button id="logout" class="hide"><span class="nav-icon">⇥</span> <span class="nav-text">ออกจากระบบ</span></button></div>
@@ -603,6 +604,18 @@ a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color
 <div class="mr-footer"><span id="showing">Showing 0 of 0 tracks</span><span>Data from YouTube · Supabase</span></div>
 </section></section>
 
+<section id="growthPanel" class="hide music-rankings">
+ <div class="monitor-intro"><div><div class="mr-eyebrow">📈 &nbsp; MUSIC ANALYTICS</div><h2>View Growth Analytics</h2><p>วิเคราะห์การเติบโตของยอดวิวทุกปี โดยไม่กระทบ View Goals หรือรอบ Sync</p></div></div>
+ <section class="growth-panel" aria-labelledby="growthHeading" style="margin:16px 0 22px;padding:20px;border:1px solid var(--border,#dce2ea);border-radius:14px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h3 id="growthHeading" style="margin:0 0 5px">📈 View Growth Analytics</h3><small>เลือกดูเพลงใดก็ได้โดยไม่เปลี่ยนสถานะ View Goals · เก็บข้อมูลตามรอบ Sync เดิม · ไม่ใช้ YouTube API เพิ่ม</small></div><button id="growthRefresh" type="button" class="mr-refresh">⟳ Refresh Growth</button></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin:15px 0"><select id="growthVideo" aria-label="เลือกเพลง" style="flex:1;min-width:180px;padding:10px;border-radius:8px"><option value="">เลือกเพลงเพื่อดูการเติบโต</option></select><select id="growthRange" aria-label="ช่วงเวลา" style="padding:10px;border-radius:8px"><option value="24">24 ชั่วโมง</option><option value="168">7 วัน</option><option value="720">30 วัน</option></select></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:12px 0"><div><small>ยอดวิวล่าสุด</small><div id="growthLatest" style="font-size:20px;font-weight:700">—</div></div><div><small>ยอดวิวเพิ่มขึ้นในช่วงที่เลือก</small><div id="growthDelta" style="font-size:20px;font-weight:700">—</div></div><div><small>เฉลี่ยต่อวัน (ช่วงที่มีข้อมูล)</small><div id="growthDaily" style="font-size:20px;font-weight:700">—</div></div><div><small>จำนวน Snapshot</small><div id="growthCount" style="font-size:20px;font-weight:700">—</div></div></div>
+  <p id="growthGapNotice" style="font-size:12px;margin:8px 0;color:#b45309" role="status">กราฟจะแสดงช่วงที่ไม่มี Snapshot เป็นเส้นประ ไม่เติมข้อมูลที่ขาด</p>
+  <div id="growthChart" style="min-height:180px;overflow:hidden;border-radius:10px;background:rgba(127,127,127,.05);padding:8px" role="img" aria-label="กราฟยอดวิวตามเวลา">เลือกเพลงเพื่อดูกราฟ</div>
+  <p id="growthStatus" style="font-size:12px;opacity:.8;margin:10px 0 0" role="status">เริ่มเก็บประวัติเมื่อรัน SQL ติดตั้งฟีเจอร์ · เก็บ Snapshot แรกของแต่ละชั่วโมง</p>
+ </section>
+</section>
+
 <section id="monitorPanel" class="hide music-rankings">
  <div class="monitor-intro"><div><div class="mr-eyebrow">⟳ &nbsp; MUSIC ANALYTICS</div><h2>Sync Monitoring</h2><p>ตรวจสอบข้อมูลการ Sync ล่าสุดของเพลงในคลัง · สถานะ Pending แสดงเป็นไอคอน</p></div><button type="button" id="monitorRefresh" class="mr-refresh">⟳ รีเฟรชข้อมูล</button></div>
  <div id="youtubeQuotaPanel" class="monitor-quota-panel" style="padding:18px 20px;margin:12px 0 20px;border:1px solid var(--border,#dce2ea);border-radius:14px">
@@ -617,14 +630,7 @@ a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color
   <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:12px"><span id="quotaRequests">videos.list: — · search.list: — · Errors: —</span><span id="quotaReset">Reset: —</span></div>
   <p id="quotaNote" style="font-size:12px;opacity:.75;margin:10px 0 0">นับเฉพาะคำขอที่ระบบบันทึกไว้ ไม่ใช่ยอดรวม Google Cloud</p>
  </div>
- <section class="growth-panel" aria-labelledby="growthHeading" style="margin:16px 0 22px;padding:20px;border:1px solid var(--border,#dce2ea);border-radius:14px">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h3 id="growthHeading" style="margin:0 0 5px">📈 View Growth Analytics</h3><small>เลือกดูเพลงใดก็ได้โดยไม่เปลี่ยนสถานะ View Goals · เก็บข้อมูลตามรอบ Sync เดิม · ไม่ใช้ YouTube API เพิ่ม</small></div><button id="growthRefresh" type="button" class="mr-refresh">⟳ Refresh Growth</button></div>
-  <div style="display:flex;flex-wrap:wrap;gap:10px;margin:15px 0"><select id="growthVideo" aria-label="เลือกเพลง" style="flex:1;min-width:180px;padding:10px;border-radius:8px"><option value="">เลือกเพลงเพื่อดูการเติบโต</option></select><select id="growthRange" aria-label="ช่วงเวลา" style="padding:10px;border-radius:8px"><option value="24">24 ชั่วโมง</option><option value="168">7 วัน</option><option value="720">30 วัน</option></select></div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:12px 0"><div><small>ยอดวิวล่าสุด</small><div id="growthLatest" style="font-size:20px;font-weight:700">—</div></div><div><small>ยอดวิวเพิ่มขึ้นในช่วงที่เลือก</small><div id="growthDelta" style="font-size:20px;font-weight:700">—</div></div><div><small>เฉลี่ยต่อวัน (ช่วงที่มีข้อมูล)</small><div id="growthDaily" style="font-size:20px;font-weight:700">—</div></div><div><small>จำนวน Snapshot</small><div id="growthCount" style="font-size:20px;font-weight:700">—</div></div></div>
-  <p id="growthGapNotice" style="font-size:12px;margin:8px 0;color:#b45309" role="status">กราฟจะแสดงช่วงที่ไม่มี Snapshot เป็นเส้นประ ไม่เติมข้อมูลที่ขาด</p>
-  <div id="growthChart" style="min-height:180px;overflow:hidden;border-radius:10px;background:rgba(127,127,127,.05);padding:8px" role="img" aria-label="กราฟยอดวิวตามเวลา">เลือกเพลงเพื่อดูกราฟ</div>
-  <p id="growthStatus" style="font-size:12px;opacity:.8;margin:10px 0 0" role="status">เริ่มเก็บประวัติเมื่อรัน SQL ติดตั้งฟีเจอร์ · เก็บ Snapshot แรกของแต่ละชั่วโมง</p>
- </section>
+
  <div class="monitor-stats"><div class="monitor-stat"><small>เพลงทั้งหมด</small><strong id="monitorTotal">—</strong></div><div class="monitor-stat"><small>GOAL PENDING</small><strong id="monitorGoals">—</strong></div><div class="monitor-stat"><small>ตามรอบ Sync ปกติ</small><strong id="monitorFresh">—</strong></div><div class="monitor-stat"><small>ยังไม่พบเวลา Sync</small><strong id="monitorMissing">—</strong></div></div>
  <p class="monitor-note">สถานะประเมินจากรอบ Sync ที่คาดหวัง ไม่ใช่ผลตรวจสอบ Cron โดยตรง · เพลง Top 50 ปีปัจจุบัน Sync ทุก ~1 นาทีตลอด 24 ชั่วโมง · ยังไม่มี Cron/Error Logs</p>
  <div class="monitor-tools"><input id="monitorSearch" type="search" placeholder="⌕ ค้นหาชื่อเพลง / YouTube ID"><select id="monitorFilter" aria-label="กรองประเภทติดตาม"><option value="all">ทุกสถานะ</option><option value="goal">◎ GOAL PENDING</option><option value="first">◷ First Day Pending</option><option value="million">⚑ 1M Pending</option><option value="none">ไม่มีสถานะ Pending</option><option value="missing">ยังไม่พบเวลา Sync</option><option value="normal">ปกติ</option><option value="overdue">เกินรอบ Sync</option><option value="manual">Manual Sync</option></select></div>
@@ -734,10 +740,10 @@ $('libraryBack').addEventListener('click',()=>showLibrarySubpage('all'));
 
 function setPage(page){
  if(!user)return;
- if(page!=='Rankings'&&page!=='Music Library'&&page!=='View Goals'&&page!=='Sync Monitoring'){alert(page+' ยังไม่เปิดใช้งาน');return}
- activePage=page;$('dashboard').classList.toggle('hide',page!=='Rankings');$('libraryPanel').classList.toggle('hide',page!=='Music Library');$('goalsPanel').classList.toggle('hide',page!=='View Goals');$('monitorPanel').classList.toggle('hide',page!=='Sync Monitoring');$('pageTitle').textContent=page;
+ if(page!=='Rankings'&&page!=='Music Library'&&page!=='View Goals'&&page!=='Sync Monitoring'&&page!=='View Growth Analytics'){alert(page+' ยังไม่เปิดใช้งาน');return}
+ activePage=page;$('dashboard').classList.toggle('hide',page!=='Rankings');$('libraryPanel').classList.toggle('hide',page!=='Music Library');$('goalsPanel').classList.toggle('hide',page!=='View Goals');$('monitorPanel').classList.toggle('hide',page!=='Sync Monitoring');$('growthPanel').classList.toggle('hide',page!=='View Growth Analytics');$('pageTitle').textContent=page;
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
- if(page==='Music Library'){showLibrarySubpage('all')}else if(page==='View Goals'){loadGoals()}else if(page==='Sync Monitoring'){loadMonitoring()}else loadRankings();
+ if(page==='Music Library'){showLibrarySubpage('all')}else if(page==='View Goals'){loadGoals()}else if(page==='Sync Monitoring'){loadMonitoring()}else if(page==='View Growth Analytics'){loadGrowthCatalog()}else loadRankings();
 }
 document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));
 function youtubeId(value){
@@ -896,6 +902,22 @@ function growthPopulate(){
  else if(!growthSelectionInitialized&&songs.length){select.value=songs[0].id;growthSelectionInitialized=true}
  void loadGrowth();
 }
+async function loadGrowthCatalog(){
+ const select=document.getElementById('growthVideo');
+ growthSet('growthStatus','กำลังโหลดรายชื่อเพลง…');
+ try{
+  const songs=await libraryFetchAll('music_videos','id,title,youtube_id');
+  if(activePage!=='View Growth Analytics')return;
+  const previous=select.value;
+  select.replaceChildren();
+  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='เลือกเพลงเพื่อดูการเติบโต';select.append(placeholder);
+  songs.sort((a,b)=>(a.title||'').localeCompare(b.title||'','th'));
+  for(const song of songs){const opt=document.createElement('option');opt.value=song.id;opt.textContent=song.title||song.youtube_id||song.id;select.append(opt)}
+  if(songs.some(v=>v.id===previous))select.value=previous;
+  else if(!growthSelectionInitialized&&songs.length){select.value=songs[0].id;growthSelectionInitialized=true}
+  await loadGrowth();
+ }catch(err){growthSet('growthStatus','โหลดรายชื่อเพลงไม่สำเร็จ: '+(err.message||err))}
+}
 function growthDraw(points){
  const holder=document.getElementById('growthChart');holder.replaceChildren();
  if(points.length<2){growthSet('growthGapNotice','ยังไม่มีข้อมูลเพียงพอที่จะประเมินช่วงขาดหาย');holder.textContent='ยังมี Snapshot ไม่พอสำหรับกราฟ (ต้องมีอย่างน้อย 2 ชั่วโมงที่บันทึกข้อมูล)';return}
@@ -952,7 +974,7 @@ async function loadMonitoring(){if(!user)return;void loadYoutubeQuota();const se
  monitorData=videos.map(v=>({...v,views:sm.get(v.id)?.views??null,checked_at:sm.get(v.id)?.checked_at??null,goal:goalSet.has(v.id)})).sort((a,b)=>Number(b.views||0)-Number(a.views||0));
  const rankByYear=new Map();for(const v of monitorData){const y=monitorBangkokYear(v.published_at);if(y!==null){const n=(rankByYear.get(y)||0)+1;rankByYear.set(y,n);v.monitorRank=n;}else v.monitorRank=Number.MAX_SAFE_INTEGER;}
  const now=Date.now();$('monitorTotal').textContent=fmt(monitorData.length);$('monitorGoals').textContent=fmt(monitorData.filter(v=>v.goal).length);$('monitorFresh').textContent=fmt(monitorData.filter(v=>monitorSyncState(v).kind==='good').length);$('monitorMissing').textContent=fmt(monitorData.filter(v=>!v.checked_at).length);
- monitorPageIndex=0;renderMonitoring();growthPopulate();$('monitorStatus').textContent='อัปเดตข้อมูลเมื่อ '+localDate(new Date().toISOString());
+ monitorPageIndex=0;renderMonitoring();$('monitorStatus').textContent='อัปเดตข้อมูลเมื่อ '+localDate(new Date().toISOString());
  }catch(err){if(serial!==monitorLoadId)return;$('monitorStatus').textContent='โหลด Sync Monitoring ไม่สำเร็จ: '+(err.message||err);$('monitorRows').innerHTML='<tr><td colspan="6">โหลดข้อมูลไม่สำเร็จ โปรดตรวจสอบสิทธิ์และตารางใน Supabase</td></tr>'}}
 function renderMonitoring(){const query=$('monitorSearch').value.trim().toLowerCase(),filter=$('monitorFilter').value;
  const filtered=monitorData.filter(v=>{const f=monitorFlags(v);if(query&&!(v.title||'').toLowerCase().includes(query)&&!(v.youtube_id||'').toLowerCase().includes(query))return false;
