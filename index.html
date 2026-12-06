@@ -520,6 +520,15 @@ a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color
 .mr-page-controls button:disabled{opacity:.4;cursor:not-allowed}
 #rankingsPageInfo{white-space:nowrap}
 @media(max-width:700px){.mr-source{width:100%}}
+/* Rankings typography: uniform baseline and vertical alignment in every column */
+.mr-table tbody tr{height:64px}
+.mr-table tbody td{vertical-align:middle;font-family:inherit;font-size:12px;line-height:1.5;font-weight:500}
+.mr-table tbody td.mr-rank{display:table-cell;vertical-align:middle;font-size:12px;line-height:1.5;font-weight:800}
+.mr-table tbody td.mr-views{font-size:12px;line-height:1.5;font-weight:800}
+.mr-table tbody td.mr-title-cell{vertical-align:middle}
+.mr-table tbody .mr-track{display:flex;align-items:center;min-height:38px}
+.mr-table tbody .mr-track a{line-height:1.5}
+.mr-table tbody .library-actions{align-items:center}
 /* Rankings actions: reuse Music Library edit/delete dialogs */
 .mr-table th:last-child,.mr-table td:last-child{min-width:90px;text-align:right}.mr-table td:last-child .library-actions{justify-content:flex-end}
 
