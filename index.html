@@ -1201,6 +1201,25 @@ async function loadYoutubeQuota(){
 }
 // View Growth Analytics: read-only, using hourly database snapshots.
 let growthRequestId=0, growthSelectionInitialized=false;
+// Persist the selected song per signed-in account across browser refreshes.
+function growthStorageKey(){return 'musicAnalytics:growthVideo:'+(user?.id||'anonymous')}
+function growthSavedVideo(){try{return localStorage.getItem(growthStorageKey())||''}catch(_){return ''}}
+function growthRememberVideo(){
+ const id=document.getElementById('growthVideo').value;
+ growthSelectionInitialized=true;
+ try{if(id)localStorage.setItem(growthStorageKey(),id);else localStorage.removeItem(growthStorageKey())}catch(_){}
+}
+function growthRestoreSelection(select,songs,previous){
+ const saved=growthSavedVideo(),wanted=previous||saved;
+ if(wanted){
+  if(songs.some(song=>String(song.id)===wanted))select.value=wanted;
+  else {select.value='';growthSet('growthStatus','เพลงที่เคยเลือกไม่อยู่ในรายการแล้ว กรุณาเลือกเพลงใหม่')}
+  growthSelectionInitialized=true;
+ }else if(!growthSelectionInitialized&&songs.length){
+  select.value=String(songs[0].id);growthSelectionInitialized=true;
+  growthRememberVideo();
+ }
+}
 const growthNum=n=>Number(n||0).toLocaleString('en-US');
 function growthSet(id,value){document.getElementById(id).textContent=value}
 function growthPopulate(){
@@ -1208,8 +1227,7 @@ function growthPopulate(){
  const songs=(monitorData||[]).slice().sort((a,b)=>(a.title||'').localeCompare(b.title||'','th'));
  select.replaceChildren();const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='เลือกเพลงเพื่อดูการเติบโต';select.append(placeholder);
  for(const song of songs){const opt=document.createElement('option');opt.value=song.id;opt.textContent=song.title||song.youtube_id||song.id;select.append(opt)}
- if(songs.some(v=>v.id===previous))select.value=previous;
- else if(!growthSelectionInitialized&&songs.length){select.value=songs[0].id;growthSelectionInitialized=true}
+ growthRestoreSelection(select,songs,previous);
  void loadGrowth();
 }
 async function loadGrowthCatalog(){
@@ -1223,8 +1241,7 @@ async function loadGrowthCatalog(){
   const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='เลือกเพลงเพื่อดูการเติบโต';select.append(placeholder);
   songs.sort((a,b)=>(a.title||'').localeCompare(b.title||'','th'));
   for(const song of songs){const opt=document.createElement('option');opt.value=song.id;opt.textContent=song.title||song.youtube_id||song.id;select.append(opt)}
-  if(songs.some(v=>v.id===previous))select.value=previous;
-  else if(!growthSelectionInitialized&&songs.length){select.value=songs[0].id;growthSelectionInitialized=true}
+  growthRestoreSelection(select,songs,previous);
   await loadGrowth();
  }catch(err){growthSet('growthStatus','โหลดรายชื่อเพลงไม่สำเร็จ: '+(err.message||err))}
 }
@@ -1270,7 +1287,7 @@ async function loadGrowth(){
  growthDraw(rows);
  growthSet('growthStatus',`ข้อมูลจริง ${rows.length} จุด · ${new Date(first.observed_at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})} ถึง ${new Date(last.observed_at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})} · ค่าการเติบโตวัดระหว่าง Snapshot ที่มีอยู่ ไม่ใช่ช่วงเวลาเต็มหากข้อมูลยังไม่ครบ`);
 }
-document.getElementById('growthVideo').addEventListener('change',loadGrowth);
+document.getElementById('growthVideo').addEventListener('change',()=>{growthRememberVideo();loadGrowth()});
 document.getElementById('growthRange').addEventListener('change',loadGrowth);
 document.getElementById('growthRefresh').addEventListener('click',loadGrowth);
 async function loadMonitoring(){if(!user)return;void loadYoutubeQuota();const serial=++monitorLoadId;$('monitorStatus').textContent='กำลังโหลดข้อมูลจาก Supabase…';try{
