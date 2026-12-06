@@ -500,6 +500,9 @@ a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color
 #goalsPanel .goal-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .goal-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
 .goal-card{background:#22233b;border:1px solid #41405c;border-radius:13px;padding:18px}.goal-card small{color:#a8acc9}.goal-card strong{display:block;font-size:26px;margin-top:6px}
+
+.goal-history-tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}.goal-history-tabs button{padding:11px 16px;border-radius:10px;background:#25243b;color:#c9c5e0;border:1px solid #51486b;cursor:pointer;font-weight:650}.goal-history-tabs button.selected{background:#6737a6;color:white;border-color:#aa78ed}
+.goal-history-tabs~div[hidden]{display:none!important}.goal-history-summary{padding:0 20px 14px;color:#c5bce0;font-size:13px}.goal-history-table-wrap{overflow-x:auto;padding:0 20px}.goal-history-table{width:100%;border-collapse:collapse;font-size:13px;min-width:730px}.goal-history-table th{text-align:left;color:#c5b5df;background:#29243d;padding:12px}.goal-history-table td{padding:12px;border-bottom:1px solid #403955;color:#eee}.goal-history-table td:first-child{max-width:360px}.goal-history-table .secondary-note{display:block;font-size:11px;color:#a5a0bc;margin-top:4px}.goal-history-table .goal-history-type{color:#d8b7ff}.goal-history-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;flex-wrap:wrap;color:#bfb8d2}.goal-history-footer>div{display:flex;align-items:center;gap:12px}.goal-history-footer button{border:1px solid #65558b;border-radius:8px;padding:8px 12px;background:#302746;color:#fff;cursor:pointer}.goal-history-footer button:disabled{opacity:.4;cursor:default}.goal-controls select{background:#151727;border:1px solid #65558b;border-radius:9px;color:white;padding:11px}
 .goal-controls{display:flex;gap:10px;flex-wrap:wrap;padding:0 20px 16px}.goal-controls input{flex:1;min-width:180px;background:#151727;border:1px solid #65558b;border-radius:9px;color:white;padding:11px}
 .goal-list{display:grid;gap:12px;padding:0 20px 20px}.goal-entry{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:14px;background:#212239;border:1px solid #3c3858;border-radius:12px;padding:13px;align-items:center}
 .goal-entry img{width:90px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.goal-name{font-weight:700;color:#fff}.goal-sub{font-size:11px;color:#a8b0d0;margin-top:6px}.goal-stats{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin:10px 0}.goal-stats strong{color:white}.goal-bar{height:9px;background:#34304c;border-radius:9px;overflow:hidden}.goal-bar>div{height:100%;background:linear-gradient(90deg,#7431d5,#c06aff)}.goal-pending{font-size:10px;color:#e9c1ff;background:#513078;padding:4px 8px;border-radius:8px}.goal-entry .library-actions{align-self:start}.goal-empty{padding:25px;color:#b5b1cf}
@@ -523,7 +526,55 @@ a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color
 .monitor-result{font-size:11px;border-radius:7px;padding:5px 9px;white-space:nowrap;background:#34324b;color:#bdbad1}.monitor-result.good{background:#164735;color:#b4f8d2}.monitor-result.old{background:#4d3822;color:#ffdc9e}.monitor-result.manual{background:#303a54;color:#c9d9ff}.monitor-result.conditional{background:#413357;color:#e5ceff}
 .monitor-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:15px;color:#b9b7d3;font-size:12px}.monitor-foot button{background:#32274c;border:1px solid #5d4c82;border-radius:8px;color:white;padding:8px 12px;cursor:pointer}.monitor-foot button:disabled{opacity:.4;cursor:default}.monitor-note{font-size:12px;color:#a9a4c8;line-height:1.7;margin:10px 0 16px}
 @media(max-width:850px){.monitor-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.artist-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}.artist-metrics>div{background:var(--panel,#f5f5f7);border:1px solid #7773;border-radius:12px;padding:15px}.artist-metrics strong{display:block;font-size:22px}.artist-checks{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}.artist-checks label{display:flex;gap:6px;align-items:center}.artist-toolbar{display:flex;gap:8px;margin-bottom:16px}#artistAdminForm{display:flex;flex-wrap:wrap;align-items:end;gap:12px}#artistAdminForm label{flex:1;min-width:180px}#libraryEditArtists{width:100%;min-height:100px}#artistCompareBars{margin-top:18px}.artist-bar{margin:10px 0}.artist-bar>div{height:12px;background:#a855f7;border-radius:6px;margin-top:4px}@media(max-width:600px){.artist-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.artist-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}.artist-metrics>div{background:#242238;border:1px solid #48405f;border-radius:12px;padding:15px;color:#f5f1ff;min-height:92px}.artist-metrics>div small{display:block;color:#bcb5d5;font-size:12px;line-height:1.5}.artist-metrics>div strong{display:block;color:#fff;font-size:22px;line-height:1.4;margin-top:7px;font-weight:750;font-variant-numeric:tabular-nums}.artist-checks{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}.artist-checks label{display:flex;gap:6px;align-items:center}.artist-toolbar{display:flex;gap:8px;margin-bottom:16px}#artistAdminForm{display:flex;flex-wrap:wrap;align-items:end;gap:12px}#artistAdminForm label{flex:1;min-width:180px}.artist-picker-field{margin:16px 0;position:relative}.artist-picker-field>label{display:block;margin:0 0 7px}.artist-picker-field>small{display:block;margin-top:7px;color:#a7afcb;font-size:11px}.artist-picker-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.artist-picker-chips:empty{display:none}.artist-picker-chip{display:inline-flex;align-items:center;gap:6px;border-radius:7px;background:#44305f;color:#f6efff;padding:5px 7px;font-size:12px}.artist-picker-chip button{border:0;background:transparent;color:#fff;cursor:pointer;font-size:15px;padding:0 2px;line-height:1}.artist-combobox{display:flex;align-items:center;position:relative}.artist-combobox input{width:100%;padding-right:12px!important}.artist-combobox-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#d6c9f2;font-size:19px;cursor:pointer;padding:6px 10px}.artist-picker-field .artist-picker-results{position:absolute;left:0;right:0;top:calc(100% - 19px);z-index:1200;box-shadow:0 10px 22px #0008}.artist-picker-results[hidden]{display:none!important}.artist-picker-option.is-focused{background:#39304f}.artist-picker-results{margin-top:5px;max-height:160px;overflow-y:auto;border:1px solid #565274;border-radius:9px;background:#222338;padding:4px}.artist-picker-option{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border:0;border-radius:6px;background:transparent;color:#f4f0ff;text-align:left;cursor:pointer;font:inherit;font-size:13px}.artist-picker-option:hover,.artist-picker-option:focus{background:#39304f}.artist-picker-option[aria-pressed="true"]{color:#c9a7ff}.artist-picker-empty{padding:12px;color:#aeb4cf;font-size:12px}#artistCompareBars{margin-top:18px}.artist-bar{margin:10px 0}.artist-bar>div{height:12px;background:#a855f7;border-radius:6px;margin-top:4px}@media(max-width:600px){.artist-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.artist-overview-label{display:inline-block;vertical-align:top;min-width:min(280px,100%)}.artist-overview-picker{display:block;position:relative;margin-top:5px}.artist-overview-picker input{width:100%;min-width:230px}.artist-overview-results{position:absolute;z-index:1500;top:calc(100% + 4px);left:0;right:0;display:block;max-height:230px;overflow:auto;background:#242238;border:1px solid #565274;border-radius:9px;box-shadow:0 12px 24px #0008;padding:4px}.artist-overview-results[hidden]{display:none!important}.artist-overview-results button{display:block;width:100%;text-align:left;border:0;border-radius:6px;background:transparent;color:#f5f1ff;padding:10px;cursor:pointer;font:inherit}.artist-overview-results button:hover,.artist-overview-results button:focus{background:#45365c}.artist-overview-results .empty{padding:10px;color:#bcb5d5;font-size:12px}
+
+/* Add Music: refined searchable artist combobox */
+#addArtistField{max-width:740px;margin:18px 0 22px;isolation:isolate}
+#addArtistField>label{font-weight:650;color:#e8e4fa;margin-bottom:9px}
+#addArtistField .artist-combobox{position:relative}
+#addArtistSearch{min-height:46px;border:1px solid #48455e!important;border-radius:11px!important;background:#11121e!important;color:#f6f1ff!important;padding:12px 42px 12px 14px!important;box-shadow:none!important;outline:none;transition:border-color .18s,box-shadow .18s}
+#addArtistSearch:focus{border-color:#a46af6!important;box-shadow:0 0 0 3px #a46af629!important}
+#addArtistSearch::placeholder{color:#9290a9}
+#addArtistSearch::-webkit-search-cancel-button{cursor:pointer}
+#addArtistField .add-artist-search-icon{pointer-events:none;position:absolute;right:15px;top:11px;color:#a79bc6;font-size:23px;line-height:1}
+#addArtistField .artist-picker-results{position:absolute;top:calc(100% + 7px);left:0;right:0;z-index:4000;margin:0;padding:7px;max-height:236px;overflow-y:auto;overscroll-behavior:contain;background:#1b1a2b;border:1px solid #48425f;border-radius:12px;box-shadow:0 16px 40px #0009}
+#addArtistField .artist-picker-option{min-height:42px;padding:10px 12px;margin:1px 0;border-radius:8px;font-size:13px;line-height:1.35;color:#eee9fc;display:flex;justify-content:space-between;align-items:center}
+#addArtistField .artist-picker-option:hover,#addArtistField .artist-picker-option:focus-visible{background:#36284f;outline:none}
+#addArtistField .artist-picker-option.is-selected{background:#302544;color:#d7b9ff}
+#addArtistField .add-artist-option-check{font-weight:750;color:#c48bff}
+#addArtistField .artist-picker-option.add-artist-create{color:#d7b3ff;border-top:1px solid #454058;border-radius:0;margin-top:5px;padding-top:13px}
+#addArtistField .artist-picker-chip{background:#36254e;border:1px solid #68468b;border-radius:20px;padding:7px 10px;gap:9px;color:#f0dcff;font-weight:600}
+#addArtistField .artist-picker-chip button{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#ffffff16;font-size:15px}
+#addArtistField .artist-picker-chip button:hover{background:#ffffff35}
+#addArtistField>small{line-height:1.6;margin-top:9px;color:#a9a3c1}
+#addArtistField .artist-picker-empty{padding:13px 12px;color:#aba4c1}
+
+/* Unified artist picker in Edit Music modal */
+#libraryEditModal .artist-picker-field{position:relative}
+#libraryEditModal .artist-combobox{position:relative}
+#libraryEditModal #libraryArtistSearch{width:100%;min-height:44px;padding:11px 42px 11px 13px!important;border-radius:10px;background:#181827;color:#f5f0ff;border:1px solid #504a69}
+#libraryEditModal #libraryArtistSearch:focus{border-color:#a46af6!important;box-shadow:0 0 0 3px #a46af629!important;outline:0}
+#libraryEditModal #libraryArtistSearch::placeholder{color:#9290a9}
+#libraryEditModal .add-artist-search-icon{pointer-events:none;position:absolute;right:15px;top:10px;color:#a79bc6;font-size:23px;line-height:1}
+#libraryEditModal #libraryArtistResults{position:absolute;top:calc(100% + 7px);left:0;right:0;z-index:4500;margin:0;padding:7px;max-height:208px;overflow-y:auto;overscroll-behavior:contain;background:#1b1a2b;border:1px solid #48425f;border-radius:12px;box-shadow:0 16px 40px #0009}
+#libraryEditModal .artist-picker-option{min-height:42px;padding:10px 12px;margin:1px 0;border-radius:8px;font-size:13px;line-height:1.35;color:#eee9fc;display:flex;justify-content:space-between;align-items:center}
+#libraryEditModal .artist-picker-option:hover,#libraryEditModal .artist-picker-option:focus-visible{background:#36284f;outline:0}
+#libraryEditModal .artist-picker-option.is-selected{background:#302544;color:#d7b9ff}
+#libraryEditModal .add-artist-option-check{font-weight:750;color:#c48bff}
+#libraryEditModal .artist-picker-chip{background:#36254e;border:1px solid #68468b;border-radius:20px;padding:7px 10px;gap:9px;color:#f0dcff;font-weight:600}
+#libraryEditModal .artist-picker-chip button{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#ffffff16;font-size:15px}
+#libraryEditModal .artist-picker-chip button:hover{background:#ffffff35}
+#libraryEditModal .artist-picker-empty{padding:13px 12px;color:#aba4c1}
+.library-page-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.library-page-controls label{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:#b8b3d0}.library-page-controls select{background:#211d32;color:#f1eaff;border:1px solid #51456c;border-radius:8px;padding:8px 26px 8px 10px;cursor:pointer;font:inherit}.library-page-controls select:focus{outline:2px solid #a66aff;outline-offset:1px}
+</style>
+<style>
+.table-sortable-head{cursor:pointer;user-select:none;white-space:nowrap;transition:color .15s}
+.table-sortable-head:hover,.table-sortable-head:focus-visible{color:#c5a2ff!important;outline-offset:3px}
+.table-sortable-head::after{content:' ↕';opacity:.45;font-size:.85em}
+.table-sortable-head[data-direction="desc"]::after{content:' ↓';opacity:1;color:#bd8aff}
+.table-sortable-head[data-direction="asc"]::after{content:' ↑';opacity:1;color:#bd8aff}
 </style>
 </head>
 <body>
@@ -554,9 +605,9 @@ a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color
 <div class="library-view-toolbar" id="libraryMainToolbar"><div><h3>จัดการคลังเพลง</h3><p>ค้นหา ดูสถิติ และแก้ไขข้อมูลเพลงในคลัง</p></div><button type="button" id="libraryAddOpen" class="library-add-open">＋ เพิ่มเพลงใหม่</button></div>
 <div id="libraryMainView">
 <section class="mr-panel library-manage" aria-labelledby="allMusicHeading">
- <div class="mr-panel-header"><div><h3 id="allMusicHeading">เพลงทั้งหมด (All Music)</h3><p>เริ่มต้นแสดง 5 เพลงที่มียอดวิวปัจจุบันสูงสุด · ค้นหาเพลงในคลังได้</p></div><input class="library-filter" id="libraryFilter" type="search" placeholder="⌕ ค้นหาเพลง (ชื่อเพลง / YouTube ID)" aria-label="ค้นหาเพลงในคลัง"></div>
+ <div class="mr-panel-header"><div><h3 id="allMusicHeading">เพลงทั้งหมด (All Music)</h3><p>เรียงตามยอดวิวปัจจุบันจากมากไปน้อย · ค้นหาเพลงในคลังได้</p></div><input class="library-filter" id="libraryFilter" type="search" placeholder="⌕ ค้นหาเพลง (ชื่อเพลง / YouTube ID)" aria-label="ค้นหาเพลงในคลัง"></div>
  <div class="library-table-wrap"><table class="library-table"><thead><tr><th>#</th><th>เพลง</th><th>ยอดวิวปัจจุบัน</th><th>วันที่ปล่อยเพลง</th><th aria-label="จัดการ">จัดการ</th></tr></thead><tbody id="libraryAllRows"><tr><td colspan="5">กำลังรอเข้าสู่ระบบ…</td></tr></tbody></table></div>
- <div class="library-manage-foot"><span id="libraryShowing">แสดง 0 เพลง</span><div><button id="libraryPrev" type="button">‹ ก่อนหน้า</button> <button id="libraryNext" type="button">ถัดไป ›</button></div></div>
+ <div class="library-manage-foot"><span id="libraryShowing">แสดง 0 เพลง</span><div class="library-page-controls"><label for="libraryPageSize">แสดงต่อหน้า <select id="libraryPageSize" aria-label="จำนวนเพลงต่อหน้า"><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option><option value="all">All</option></select></label><button id="libraryPrev" type="button">‹ ก่อนหน้า</button> <button id="libraryNext" type="button">ถัดไป ›</button></div></div>
  <p id="libraryManageFeedback" class="library-feedback" role="status" style="padding:0 18px 12px"></p>
 </section>
 
@@ -569,6 +620,12 @@ a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color
 <p class="library-search-hint">ค้นหาด้วยชื่อเพลงใช้ YouTube API quota 100 units ต่อครั้ง · กดค้นหาเพื่อเรียก API เท่านั้น</p>
 <div id="musicResults" class="library-results" hidden></div>
 <div class="library-preview" id="musicPreview" hidden><img id="musicThumb" alt="YouTube thumbnail"><div><strong id="musicVideoId">—</strong><a id="musicOpen" href="#" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></div></div>
+<div class="artist-picker-field" id="addArtistField" hidden>
+<label for="addArtistSearch">ศิลปินของเพลง (เลือกได้หลายราย)</label>
+<div id="addArtistChips" class="artist-picker-chips"></div>
+<div class="artist-combobox"><input id="addArtistSearch" type="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="addArtistResults" aria-expanded="false" placeholder="พิมพ์ชื่อศิลปินเพื่อค้นหาหรือเพิ่มใหม่"><span class="add-artist-search-icon" aria-hidden="true">⌕</span><div id="addArtistResults" class="artist-picker-results" hidden></div></div>
+<small id="addArtistHint">ระบบจะจับคู่ศิลปินจากชื่อวิดีโออัตโนมัติ เฉพาะชื่อที่ตรงกัน · สามารถเพิ่มชื่อใหม่ได้</small>
+</div>
 <div class="library-form-actions"><button id="musicSubmit" type="submit" disabled>＋ Add to Library</button><button id="musicReset" type="reset" class="secondary">Clear</button></div>
 <p id="musicFeedback" class="library-feedback" role="status" aria-live="polite"></p>
 </form></section>
@@ -576,7 +633,8 @@ a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color
 </div>
 <div id="libraryEditModal" class="library-modal" hidden><div class="library-dialog" role="dialog" aria-modal="true" aria-labelledby="libraryEditTitle">
  <h3 id="libraryEditTitle">✎ แก้ไขข้อมูลเพลง</h3><p id="libraryEditSong"></p>
- <form id="libraryEditForm"><label>ศิลปิน (เลือกได้หลายราย) <select id="libraryEditArtists" multiple size="5"></select></label><label>ชื่อเพลง <span class="required">*</span><input id="libraryEditName" maxlength="500" required></label>
+ <form id="libraryEditForm"><label>ชื่อเพลง <span class="required">*</span><input id="libraryEditName" maxlength="500" required></label>
+ <div class="artist-picker-field"><label for="libraryArtistSearch">ศิลปิน (เลือกได้หลายราย)</label><div id="libraryArtistChips" class="artist-picker-chips"></div><div class="artist-combobox"><input id="libraryArtistSearch" type="search" role="combobox" aria-autocomplete="list" placeholder="พิมพ์ชื่อศิลปินเพื่อค้นหา..." autocomplete="off" aria-controls="libraryArtistResults" aria-expanded="false"><span class="add-artist-search-icon" aria-hidden="true">⌕</span><div id="libraryArtistResults" class="artist-picker-results" hidden></div></div><select id="libraryEditArtists" multiple hidden aria-hidden="true" tabindex="-1"></select><small>คลิกช่องค้นหาเพื่อแสดงรายชื่อศิลปิน แล้วพิมพ์เพื่อกรองรายการ</small></div>
  <label>First Day Views <small>(เว้นว่างหากไม่มีข้อมูล)</small><input id="libraryEditFDV" type="number" min="0" step="1" placeholder="เช่น 205000"></label>
  <label>Time to 1M (วินาที) <small>(เว้นว่างหากไม่มีข้อมูล)</small><input id="libraryEditTTM" type="number" min="0" step="1" placeholder="เช่น 251572"></label><div class="library-preview-time" id="libraryTimePreview"></div>
  <p class="library-dialog-status" id="libraryEditStatus" role="status"></p><div class="library-dialog-actions"><button class="secondary" type="button" id="libraryEditCancel">ยกเลิก</button><button type="submit" id="libraryEditSave">บันทึกการแก้ไข</button></div></form>
@@ -586,7 +644,11 @@ a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color
 <section id="goalsPanel" class="hide music-rankings">
 <div class="goal-top"><div class="mr-intro" style="margin:0"><div><div class="mr-eyebrow">◎ &nbsp; ROLLING GOALS</div><h2>View Goals</h2><p>ติดตามเป้าหมายยอดวิวต่อเนื่อง · เริ่มจากหลักถัดไป ไม่แจ้งย้อนหลัง</p></div></div><button class="library-add-open" id="goalOpen">＋ เพิ่มเพลงติดตาม</button></div>
 <div class="goal-cards"><div class="goal-card"><small>เพลงที่ติดตาม</small><strong id="goalCount">0</strong></div><div class="goal-card"><small>ใกล้เป้าหมาย ≥ 90%</small><strong id="goalNearCount">0</strong></div></div>
-<section class="mr-panel"><div class="mr-panel-header"><div><h3>เพลงที่กำลังติดตาม</h3><p>GOAL PENDING · Sync ทุก ~1 นาที ไม่จำกัดปี</p></div><button class="mr-refresh" id="goalRefresh">⟳ Refresh</button></div><div class="goal-controls"><input id="goalSearch" type="search" placeholder="⌕ ค้นหาชื่อเพลง / YouTube ID"></div><div class="goal-list" id="goalList"><div class="goal-empty">กำลังโหลด…</div></div><p id="goalStatus" class="library-feedback" style="padding:0 20px 14px" role="status"></p></section>
+<div class="goal-history-tabs" role="tablist" aria-label="View Goals sections"><button type="button" id="goalTabActive" class="selected" role="tab" aria-selected="true">◎ Active Goals</button><button type="button" id="goalTabCompleted" role="tab" aria-selected="false">✓ Completed Goals / Milestone History</button></div>
+<div id="goalActiveSection"><section class="mr-panel"><div class="mr-panel-header"><div><h3>เพลงที่กำลังติดตาม</h3><p>GOAL PENDING · Sync ทุก ~1 นาที ไม่จำกัดปี</p></div><button class="mr-refresh" id="goalRefresh">⟳ Refresh</button></div><div class="goal-controls"><input id="goalSearch" type="search" placeholder="⌕ ค้นหาชื่อเพลง / YouTube ID"></div><div class="goal-list" id="goalList"><div class="goal-empty">กำลังโหลด…</div></div><p id="goalStatus" class="library-feedback" style="padding:0 20px 14px" role="status"></p></section></div>
+<div id="goalCompletedSection" hidden><section class="mr-panel"><div class="mr-panel-header"><div><h3>Completed Goals &amp; Milestone History</h3><p>ประวัติจาก Supabase · เวลาเป็นเวลาที่ระบบบันทึก ไม่ใช่เวลาที่ YouTube ถึงยอดวิวจริงเสมอไป</p></div><button type="button" id="goalHistoryRefresh" class="mr-refresh">⟳ Refresh History</button></div>
+<div class="goal-controls"><input id="goalHistorySearch" type="search" placeholder="⌕ ค้นหาชื่อเพลง / YouTube ID"><select id="goalHistoryType" aria-label="ประเภทเป้าหมาย"><option value="all">ทุกประเภท</option><option value="rolling">Rolling Milestones</option><option value="custom">Custom Goals</option></select><select id="goalHistoryPageSize" aria-label="จำนวนรายการต่อหน้า"><option value="10">10 รายการ</option><option value="25" selected>25 รายการ</option><option value="50">50 รายการ</option><option value="100">100 รายการ</option></select></div>
+<div class="goal-history-summary" id="goalHistorySummary">เลือกแท็บเพื่อโหลดประวัติ</div><div class="goal-history-table-wrap"><table class="goal-history-table"><thead><tr><th>เพลง</th><th>ประเภท</th><th>เป้าหมาย</th><th>ยอดวิวที่ตรวจพบ</th><th>เวลาบันทึก (ไทย)</th></tr></thead><tbody id="goalHistoryRows"><tr><td colspan="5">ยังไม่ได้โหลดประวัติ</td></tr></tbody></table></div><div class="goal-history-footer"><span id="goalHistoryShowing"></span><div><button type="button" id="goalHistoryPrev">← ก่อนหน้า</button><span id="goalHistoryPage"></span><button type="button" id="goalHistoryNext">ถัดไป →</button></div></div><p class="library-feedback" id="goalHistoryStatus" role="status"></p></section></div>
 <div id="goalModal" class="library-modal" hidden><div class="library-dialog goal-dialog" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle"><h3 id="goalModalTitle">เพิ่มเพลงใน View Goals</h3><form id="goalForm"><label>ค้นหาเพลงจาก Music Library<input id="goalVideoSearch" type="search" placeholder="พิมพ์ชื่อเพลงหรือ YouTube ID" autocomplete="off" required><div id="goalSuggestions" class="goal-suggestions" hidden></div><input type="hidden" id="goalVideo"></label><label>ช่วงเป้าหมาย (Views)<select id="goalInterval"><option value="100000">ทุก 100,000</option><option value="500000">ทุก 500,000</option><option value="1000000" selected>ทุก 1,000,000</option><option value="5000000">ทุก 5,000,000</option><option value="custom">กำหนดเอง</option></select></label><label id="goalCustomWrap" hidden>จำนวน Views ที่ต้องการ<input id="goalCustom" type="number" min="1" max="1000000000000" step="1" placeholder="เช่น 250000"></label><p class="goal-note" id="goalPreview">เลือกเพลงเพื่อคำนวณเป้าหมายถัดไป</p><p class="library-dialog-status" id="goalModalStatus" role="status"></p><div class="library-dialog-actions"><button class="secondary" type="button" id="goalCancel">ยกเลิก</button><button id="goalSave" type="submit">บันทึก</button></div></form></div></div>
 <div id="goalRemoveModal" class="library-modal" hidden><div class="library-dialog" role="alertdialog" aria-modal="true"><h3>หยุดติดตามเพลง?</h3><p id="goalRemoveName"></p><p>จะหยุด Sync แบบ Goal Pending แต่ไม่ลบเพลงจาก Music Library และยังเก็บประวัติ Milestones</p><p id="goalRemoveStatus" class="library-dialog-status"></p><div class="library-dialog-actions"><button class="secondary" id="goalRemoveCancel" type="button">ยกเลิก</button><button class="danger" id="goalRemoveConfirm" type="button">หยุดติดตาม</button></div></div></div>
 </section>
@@ -609,7 +671,7 @@ a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color
 
 <section id="artistPanel" class="hide music-rankings"><div class="mr-intro"><div><h2>Artist Analytics</h2><p>Artist Overview · Song Performance · Compare Artists (2–5 ราย)</p></div></div>
 <section class="mr-panel" style="padding:20px"><div class="artist-toolbar"><button id="artistOverviewTab" class="mr-refresh">Artist Overview</button> <button id="artistCompareTab" class="mr-refresh">Compare Artists</button></div>
-<div id="artistOverview"><label>ศิลปิน <select id="artistSelect"></select></label> <label>ปีที่ปล่อยเพลง <select id="artistYear"><option value="all">ทุกปี</option></select></label><div id="artistMetrics" class="artist-metrics"></div><h3>Song Performance</h3><div class="monitor-wrap"><table class="monitor-table"><thead><tr><th>เพลง</th><th>ปี</th><th>ยอดวิวล่าสุด</th></tr></thead><tbody id="artistSongRows"></tbody></table></div></div>
+<div id="artistOverview"><label class="artist-overview-label">ศิลปิน <span class="artist-overview-picker"><input id="artistOverviewSearch" type="search" autocomplete="off" placeholder="พิมพ์ค้นหาศิลปิน..." role="combobox" aria-controls="artistOverviewResults" aria-expanded="false" aria-autocomplete="list"><span id="artistOverviewResults" class="artist-overview-results" hidden></span></span><select id="artistSelect" hidden aria-hidden="true" tabindex="-1"></select></label> <label>ปีที่ปล่อยเพลง <select id="artistYear"><option value="all">ทุกปี</option></select></label><div id="artistMetrics" class="artist-metrics"></div><h3>Song Performance</h3><div class="monitor-wrap"><table class="monitor-table"><thead><tr><th>เพลง</th><th>ปี</th><th>ยอดวิวล่าสุด</th></tr></thead><tbody id="artistSongRows"></tbody></table></div></div>
 <div id="artistCompare" hidden><p>เลือกศิลปิน 2–5 ราย เพื่อเปรียบเทียบข้อมูล</p><div id="artistChecks" class="artist-checks"></div><label>ปีที่ปล่อยเพลง <select id="artistCompareYear"><option value="all">ทุกปี</option></select></label><p id="artistCompareNotice"></p><div class="monitor-wrap"><table class="monitor-table"><thead><tr><th>ศิลปิน</th><th>เพลง</th><th>ยอดวิวรวม</th><th>เติบโต 30 วัน</th></tr></thead><tbody id="artistCompareRows"></tbody></table></div><div id="artistCompareBars"></div></div><p id="artistStatus" class="library-feedback"></p></section></section>
 <section id="artistAdminPanel" class="hide music-rankings"><div class="mr-intro"><div><h2>Artist Management</h2><p>Admin · เพิ่ม แก้ไข และปิดใช้งานชื่อศิลปิน</p></div></div><section class="mr-panel" style="padding:20px"><form id="artistAdminForm"><label>ชื่อศิลปิน <input id="artistAdminName" maxlength="120" required placeholder="เช่น 4EVE"></label><button type="submit" id="artistAdminSave">เพิ่มศิลปิน</button><button type="button" id="artistAdminCancel" hidden>ยกเลิก</button></form><p id="artistAdminStatus" class="library-feedback"></p><div class="monitor-wrap"><table class="monitor-table"><thead><tr><th>ศิลปิน</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="artistAdminRows"></tbody></table></div></section></section>
 <section id="growthPanel" class="hide music-rankings">
@@ -665,7 +727,7 @@ const archive=selectedYear!==Number(currentYear);$('syncMode').textContent=archi
 renderYears();
 function setMessage(msg,isError=false){$('message').textContent=msg;$('message').className=isError?'error':'muted'}
 function showLogin(){user=null;$('loginPanel').classList.remove('hide');$('dashboard').classList.add('hide');$('libraryPanel').classList.add('hide');$('goalsPanel').classList.add('hide');$('monitorPanel').classList.add('hide');$('logout').classList.add('hide');$('artistPanel').classList.add('hide');$('artistAdminPanel').classList.add('hide');$('adminArtistNav').classList.add('hide');$('account').textContent='';stopTimers()}
-function showDashboard(u){activePage='Rankings';$('pageTitle').textContent='Rankings';document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page==='Rankings'));user=u;$('loginPanel').classList.add('hide');$('dashboard').classList.remove('hide');$('libraryPanel').classList.add('hide');$('goalsPanel').classList.add('hide');$('monitorPanel').classList.add('hide');$('logout').classList.remove('hide');$('account').textContent=u.email||'เข้าสู่ระบบแล้ว';startTimers();loadRankings();loadMusicLibrary();loadAllMusic();checkArtistAdmin()}
+function showDashboard(u){activePage='Rankings';$('pageTitle').textContent='Rankings';document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page==='Rankings'));user=u;$('loginPanel').classList.add('hide');$('dashboard').classList.remove('hide');$('libraryPanel').classList.add('hide');$('goalsPanel').classList.add('hide');$('monitorPanel').classList.add('hide');$('logout').classList.remove('hide');$('account').textContent=u.email||'เข้าสู่ระบบแล้ว';startTimers();loadRankings();loadMusicLibrary();loadAllMusic();checkArtistAdmin().then(()=>restoreRoute())}
 function stopTimers(){if(heartbeatTimer)clearInterval(heartbeatTimer);if(refreshTimer)clearInterval(refreshTimer);heartbeatTimer=refreshTimer=null}
 async function heartbeat(){if(!user||document.visibilityState!=='visible')return;const {error}=await supabase.from('ranking_presence').upsert({owner_id:user.id,seen_at:new Date().toISOString()},{onConflict:'owner_id'});if(error)console.warn('Heartbeat:',error.message)}
 function startTimers(){stopTimers();heartbeat();heartbeatTimer=setInterval(heartbeat,30000);refreshTimer=setInterval(()=>{if(document.visibilityState==='visible'&&activePage==='Rankings')loadRankings();else if(document.visibilityState==='visible'&&activePage==='View Goals')loadGoals();else if(document.visibilityState==='visible'&&activePage==='Sync Monitoring')loadMonitoring()},60000)}
@@ -735,24 +797,32 @@ $('logout').addEventListener('click',async()=>{await supabase.auth.signOut();sho
 // Music Library: no YouTube API key is stored in the browser.
 let activePage='Rankings',libraryBusy=false;
 let librarySubpage='all';
-function showLibrarySubpage(view){
+function showLibrarySubpage(view,updateRoute=true){
  librarySubpage=view==='add'?'add':'all';
  $('libraryMainView').hidden=librarySubpage!=='all';
  $('libraryMainToolbar').hidden=librarySubpage!=='all';
  $('libraryAddView').hidden=librarySubpage!=='add';
+ if(updateRoute)writeRoute('Music Library',librarySubpage);
  if(librarySubpage==='all'){loadAllMusic();loadMusicLibrary()}
  else {$('musicUrl').focus()}
 }
 $('libraryAddOpen').addEventListener('click',()=>showLibrarySubpage('add'));
 $('libraryBack').addEventListener('click',()=>showLibrarySubpage('all'));
 
-function setPage(page){
+const routeSlugs={'Rankings':'rankings','Music Library':'music-library','View Goals':'view-goals','Sync Monitoring':'sync-monitoring','View Growth Analytics':'view-growth','Artist Analytics':'artist-analytics','Artist Management':'artist-management'};
+const slugPages=Object.fromEntries(Object.entries(routeSlugs).map(([k,v])=>[v,k]));
+function writeRoute(page,subpage='all'){const target='#/'+routeSlugs[page]+(page==='Music Library'&&subpage==='add'?'/add':'');if(location.hash!==target)history.pushState(null,'',target)}
+function restoreRoute(){if(!user)return;const parts=location.hash.replace(/^#\/?/,'').split('/');const page=slugPages[parts[0]]||'Rankings';setPage(page,false);if(page==='Music Library'&&parts[1]==='add')showLibrarySubpage('add',false)}
+window.addEventListener('popstate',restoreRoute);
+window.addEventListener('hashchange',restoreRoute);
+function setPage(page,updateRoute=true){
  if(!user)return;
  if(page==='Artist Management'&&!isArtistAdmin)return;
  if(page!=='Rankings'&&page!=='Music Library'&&page!=='View Goals'&&page!=='Sync Monitoring'&&page!=='View Growth Analytics'&&page!=='Artist Analytics'&&page!=='Artist Management'){alert(page+' ยังไม่เปิดใช้งาน');return}
+ if(updateRoute)writeRoute(page);
  activePage=page;$('dashboard').classList.toggle('hide',page!=='Rankings');$('libraryPanel').classList.toggle('hide',page!=='Music Library');$('goalsPanel').classList.toggle('hide',page!=='View Goals');$('monitorPanel').classList.toggle('hide',page!=='Sync Monitoring');$('growthPanel').classList.toggle('hide',page!=='View Growth Analytics');$('artistPanel').classList.toggle('hide',page!=='Artist Analytics');$('artistAdminPanel').classList.toggle('hide',page!=='Artist Management');$('pageTitle').textContent=page;
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
- if(page==='Music Library'){showLibrarySubpage('all')}else if(page==='View Goals'){loadGoals()}else if(page==='Sync Monitoring'){loadMonitoring()}else if(page==='View Growth Analytics'){loadGrowthCatalog()}else if(page==='Artist Analytics'){loadArtistAnalytics()}else if(page==='Artist Management'){loadArtistAdmin()}else loadRankings();
+ if(page==='Music Library'){showLibrarySubpage('all',false)}else if(page==='View Goals'){loadGoals()}else if(page==='Sync Monitoring'){loadMonitoring()}else if(page==='View Growth Analytics'){loadGrowthCatalog()}else if(page==='Artist Analytics'){loadArtistAnalytics()}else if(page==='Artist Management'){loadArtistAdmin()}else loadRankings();
 }
 document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));
 function youtubeId(value){
@@ -767,9 +837,77 @@ function youtubeId(value){
 }
 let selectedVideo=null,searchSeq=0;
 function musicFeedback(text,error=false){$('musicFeedback').textContent=text;$('musicFeedback').classList.toggle('error',error)}
-function clearSelection(){selectedVideo=null;$('musicPreview').hidden=true;$('musicSubmit').disabled=true}
+function clearSelection(){addArtistSeq++;resetAddArtists();selectedVideo=null;$('musicPreview').hidden=true;$('musicSubmit').disabled=true}
 function thaiDatetime(iso){const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso));const get=t=>parts.find(p=>p.type===t)?.value;return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`}
-function selectMusic(v){if(!v?.id||!v?.title||!v?.publishedAt)return;selectedVideo=v;$('musicResults').replaceChildren();$('musicResults').hidden=true;$('musicPreview').hidden=false;$('musicThumb').src=v.thumbnail||'https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg';$('musicVideoId').textContent=v.title;$('musicOpen').href='https://www.youtube.com/watch?v='+encodeURIComponent(v.id);$('musicSubmit').disabled=false;musicFeedback('ดึงข้อมูลจาก YouTube สำเร็จ ✓ ตรวจสอบเพลงก่อนกด Add to Library')}
+let addArtistSelected=new Map(),addArtistNew=new Map(),addArtistList=[],addArtistSeq=0;
+const artistNorm=v=>String(v||'').trim().replace(/\s+/g,' ').toLocaleLowerCase();
+function artistTitleMatch(title,name){
+ const escaped=name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ // Match complete names, not substrings of another artist's name.
+ return new RegExp('(?<![\\p{L}\\p{N}])'+escaped+'(?![\\p{L}\\p{N}])','iu').test(title);
+}
+function resetAddArtists(){addArtistSelected.clear();addArtistNew.clear();$('addArtistSearch').value='';$('addArtistField').hidden=true;closeAddArtistResults();$('addArtistChips').replaceChildren()}
+function closeAddArtistResults(){$('addArtistResults').hidden=true;$('addArtistSearch').setAttribute('aria-expanded','false')}
+function renderAddArtistPicker(show=false){
+ const chips=$('addArtistChips'),results=$('addArtistResults'),input=$('addArtistSearch'),q=artistNorm(input.value);
+ chips.replaceChildren();
+ for(const [key,item] of [...addArtistSelected,...addArtistNew]){
+  const chip=document.createElement('span');chip.className='artist-picker-chip';chip.append(document.createTextNode(item.name+(addArtistNew.has(key)?' (ใหม่)':'')));
+  const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','นำ '+item.name+' ออก');remove.onclick=()=>{addArtistSelected.delete(key);addArtistNew.delete(key);renderAddArtistPicker(false)};chip.append(remove);chips.append(chip)
+ }
+ results.replaceChildren();
+ for(const a of addArtistList.filter(a=>artistNorm(a.name).includes(q))){
+  const b=document.createElement('button');b.type='button';b.className='artist-picker-option';b.textContent=a.name;b.classList.toggle('is-selected',addArtistSelected.has(a.id));if(addArtistSelected.has(a.id)){const mark=document.createElement('span');mark.className='add-artist-option-check';mark.textContent='✓';b.append(mark)}
+  b.onclick=()=>{if(addArtistSelected.has(a.id))addArtistSelected.delete(a.id);else addArtistSelected.set(a.id,a);input.value='';renderAddArtistPicker(false);input.blur()};
+  results.append(b)
+ }
+ const exact=addArtistList.some(a=>artistNorm(a.name)===q)||[...addArtistNew.values()].some(a=>artistNorm(a.name)===q);
+ if(q&&!exact&&q.length<=120){
+  const b=document.createElement('button');b.type='button';b.className='artist-picker-option';b.classList.add('add-artist-create');b.textContent='＋ เพิ่มศิลปินใหม่: '+input.value.trim();
+  b.onclick=()=>{const name=input.value.trim().replace(/\s+/g,' ');addArtistNew.set(artistNorm(name),{name});input.value='';renderAddArtistPicker(false);input.blur()};results.append(b)
+ }
+ if(!results.children.length){const d=document.createElement('div');d.className='artist-picker-empty';d.textContent='ไม่พบชื่อศิลปินที่ตรงกัน';results.append(d)}
+ results.hidden=!show;input.setAttribute('aria-expanded',String(show))
+}
+async function matchAddArtists(v){
+ const seq=++addArtistSeq;resetAddArtists();$('addArtistField').hidden=false;$('addArtistHint').textContent='กำลังตรวจสอบรายชื่อศิลปินในระบบ…';
+ try{
+  const artists=await fetchArtists();if(seq!==addArtistSeq||selectedVideo?.id!==v.id)return;
+  addArtistList=artists.filter(a=>a.is_active);
+  for(const a of addArtistList)if(artistTitleMatch(v.title,a.name))addArtistSelected.set(a.id,a);
+  $('addArtistHint').textContent=addArtistSelected.size?`พบศิลปินที่ตรงกับชื่อวิดีโอ ${addArtistSelected.size} ราย · แก้ไขได้ก่อนบันทึก`:'ไม่พบศิลปินที่ตรงกับชื่อวิดีโอ · เลือกหรือเพิ่มศิลปินเองได้';
+  renderAddArtistPicker(false)
+ }catch(e){$('addArtistHint').textContent='โหลดศิลปินไม่สำเร็จ: '+e.message+' · กรุณาลองเลือกเพลงใหม่'}
+}
+$('addArtistSearch').addEventListener('focus',()=>renderAddArtistPicker(true));
+$('addArtistSearch').addEventListener('input',()=>renderAddArtistPicker(true));
+$('addArtistSearch').addEventListener('keydown',e=>{if(e.key==='Escape')closeAddArtistResults();if(e.key==='Enter'){const b=$('addArtistResults').querySelector('button');if(b){e.preventDefault();b.click()}}});
+document.addEventListener('click',e=>{if(!e.target.closest('#addArtistField'))closeAddArtistResults()});
+async function saveNewSongArtists(videoId){
+ const ids=new Set(addArtistSelected.keys());
+ for(const item of addArtistNew.values()){
+  const name=item.name.trim().replace(/\s+/g,' ');
+  const {data:existing,error:readError}=await supabase.from('artists').select('id,name,is_active').eq('owner_id',user.id).ilike('name',name).limit(20);
+  if(readError)throw readError;
+  let artist=(existing||[]).find(a=>artistNorm(a.name)===artistNorm(name));
+  if(!artist){
+   const {data,error}=await supabase.from('artists').insert({owner_id:user.id,name,is_active:true}).select('id,name').single();
+   if(error){
+    // Handle concurrent creation without generating duplicates.
+    if(error.code==='23505'){const retry=await supabase.from('artists').select('id,name').eq('owner_id',user.id).ilike('name',name).limit(20);if(retry.error)throw retry.error;artist=(retry.data||[]).find(a=>artistNorm(a.name)===artistNorm(name))}
+    if(!artist)throw error;
+   }else artist=data;
+  }
+  if(!artist.is_active&&artist.is_active!==undefined)throw new Error('ศิลปิน '+name+' ถูกปิดใช้งาน');
+  ids.add(artist.id)
+ }
+ if(ids.size){
+  const {error}=await supabase.from('video_artists').insert([...ids].map(artist_id=>({video_id:videoId,artist_id,owner_id:user.id})));
+  if(error)throw error
+ }
+ return ids.size
+}
+function selectMusic(v){if(!v?.id||!v?.title||!v?.publishedAt)return;selectedVideo=v;$('musicResults').replaceChildren();$('musicResults').hidden=true;$('musicPreview').hidden=false;$('musicThumb').src=v.thumbnail||'https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg';$('musicVideoId').textContent=v.title;$('musicOpen').href='https://www.youtube.com/watch?v='+encodeURIComponent(v.id);$('musicSubmit').disabled=false;musicFeedback('ดึงข้อมูลจาก YouTube สำเร็จ ✓ ตรวจสอบเพลงก่อนกด Add to Library');matchAddArtists(v)}
 $('musicUrl').addEventListener('input',()=>{searchSeq++;clearSelection();$('musicResults').replaceChildren();$('musicResults').hidden=true;musicFeedback('')});
 $('addMusicForm').addEventListener('reset',()=>{searchSeq++;setTimeout(()=>{clearSelection();$('musicResults').replaceChildren();$('musicResults').hidden=true;musicFeedback('')},0)});
 $('musicSearch').addEventListener('click',async()=>{
@@ -798,9 +936,10 @@ $('addMusicForm').addEventListener('submit',async e=>{
   if(checkError)throw checkError;
   if(duplicate?.length){musicFeedback('เพลงนี้มีอยู่แล้ว: '+duplicate[0].title,true);return}
   musicFeedback('กำลังบันทึกเพลง…');
-  const {error}=await supabase.from('music_videos').insert({owner_id:user.id,youtube_id:id,title,published_at});
+  const {data:created,error}=await supabase.from('music_videos').insert({owner_id:user.id,youtube_id:id,title,published_at}).select('id').single();
   if(error){if(error.code==='23505')throw new Error('เพลงนี้ถูกเพิ่มไปแล้ว (Duplicate)');throw error}
-  $('addMusicForm').reset();musicFeedback('เพิ่มเพลงสำเร็จ ✓ เพลงจะปรากฏใน Rankings ตามปีเผยแพร่ และเข้าสู่นโยบาย Sync ที่กำหนด');
+  let artistMessage='';try{const count=await saveNewSongArtists(created.id);artistMessage=count?' · ผูกศิลปิน '+count+' ราย':''}catch(artistError){artistMessage=' · ⚠ บันทึกเพลงแล้ว แต่ผูกศิลปินไม่สำเร็จ: '+artistError.message+' (แก้ไขได้ใน Music Library)'}
+  $('addMusicForm').reset();musicFeedback('เพิ่มเพลงสำเร็จ ✓'+artistMessage+' · เพลงจะปรากฏใน Rankings ตามปีเผยแพร่');
   await loadMusicLibrary();await loadAllMusic();if(activePage==='Rankings')await loadRankings();
  }catch(err){musicFeedback('เพิ่มเพลงไม่สำเร็จ: '+(err?.message||'Unknown error'),true)}
  finally{libraryBusy=false;$('musicSubmit').disabled=!selectedVideo}
@@ -816,25 +955,67 @@ $('musicReload').addEventListener('click',async()=>{await loadMusicLibrary();awa
 
 // All Music management: reads user-owned videos, joins current stats and sorts by views.
 let libraryAll=[],libraryPage=0,libraryEditTarget=null,libraryDeleteTarget=null,libraryManageBusy=false,libraryLoadSerial=0;
-const libraryPageSize=5;
+let libraryPageSize=10;
 function libraryDuration(seconds){if(seconds==null)return '—';let s=Number(seconds);if(!Number.isFinite(s)||s<0)return '—';s=Math.floor(s);const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;return [d?d+'d':null,h?h+'h':null,m?m+'m':null,s+'s'].filter(Boolean).join(' ')}
 function libraryIcon(kind){const b=document.createElement('button');b.type='button';b.className='library-icon'+(kind==='delete'?' danger':'');b.title=kind==='delete'?'ลบเพลง':'แก้ไขเพลง';b.setAttribute('aria-label',b.title);b.innerHTML=kind==='delete'?'<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 20h9M4 17.5V20h2.5L19 7.5 16.5 5 4 17.5ZM14.5 7l2.5 2.5"/></svg>';return b}
-async function libraryFetchAll(table,fields,extra){const out=[];for(let start=0;;start+=1000){let q=supabase.from(table).select(fields).eq('owner_id',user.id).range(start,start+999);if(extra)q=extra(q);const {data,error}=await q;if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break}return out}
+async function libraryFetchAll(table,fields,extra){const out=[];for(let start=0;;start+=1000){let q=supabase.from(table).select(fields);if(table!=='video_current_stats')q=q.eq('owner_id',user.id);q=q.range(start,start+999);if(extra)q=extra(q);const {data,error}=await q;if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break}return out}
 async function loadAllMusic(){if(!user)return;const serial=++libraryLoadSerial;const feedback=$('libraryManageFeedback');feedback.textContent='';$('libraryAllRows').innerHTML='<tr><td colspan="5">กำลังโหลดเพลง…</td></tr>';
  try{const videos=await libraryFetchAll('music_videos','id,owner_id,youtube_id,title,published_at,first_day_views,time_to_1m_seconds');const stats=await libraryFetchAll('video_current_stats','video_id,views');if(serial!==libraryLoadSerial)return;const statsMap=new Map(stats.map(x=>[x.video_id,x.views]));libraryAll=videos.map(x=>({...x,views:statsMap.get(x.id)??0})).sort((a,b)=>Number(b.views)-Number(a.views)||a.id.localeCompare(b.id));libraryPage=0;renderAllMusic()}
- catch(e){if(serial!==libraryLoadSerial)return;$('libraryAllRows').replaceChildren();const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='โหลดเพลงไม่สำเร็จ: '+(e.message||e);tr.append(td);$('libraryAllRows').append(tr);feedback.textContent='โปรดตรวจสอบสิทธิ์ SELECT ของ music_videos และ video_current_stats'}
+ catch(e){if(serial!==libraryLoadSerial)return;$('libraryAllRows').replaceChildren();const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='โหลดเพลงไม่สำเร็จ: '+(e.message||e);tr.append(td);$('libraryAllRows').append(tr);feedback.textContent='Supabase: '+(e.code?'['+e.code+'] ':'')+(e.message||String(e))}
 }
-function renderAllMusic(){const q=$('libraryFilter').value.trim().toLocaleLowerCase();const filtered=libraryAll.filter(v=>!q||(v.title||'').toLocaleLowerCase().includes(q)||(v.youtube_id||'').toLocaleLowerCase().includes(q));const totalPages=Math.max(1,Math.ceil(filtered.length/libraryPageSize));libraryPage=Math.min(libraryPage,totalPages-1);const page=filtered.slice(libraryPage*libraryPageSize,(libraryPage+1)*libraryPageSize);const body=$('libraryAllRows');body.replaceChildren();
+// Table sorting state and helpers (shared by Library and Sync Monitoring).
+const tableSortState = new Map();
+function compareSortValues(a,b,dir='desc'){
+  const empty=x=>x===null||x===undefined||x==='';
+  if(empty(a)&&empty(b))return 0;
+  if(empty(a))return 1;
+  if(empty(b))return -1;
+  const na=typeof a==='number'?a:Number(a),nb=typeof b==='number'?b:Number(b);
+  let result;
+  if(Number.isFinite(na)&&Number.isFinite(nb))result=na-nb;
+  else result=String(a).localeCompare(String(b),'th',{numeric:true,sensitivity:'base'});
+  return dir==='asc'?result:-result;
+}
+function libraryValue(v,col){
+  switch(col){case 0:return libraryAll.indexOf(v)+1;case 1:return v.title||'';case 2:return Number(v.views??0);case 3:return Date.parse(v.published_at)||0;default:return null;}
+}
+function monitorValue(v,col){
+  switch(col){case 0:return v.monitorRank??0;case 1:return v.title||'';case 2:return Number(v.views??0);case 3:return [v.goal,v.first_day_views!=null,v.time_to_1m_seconds!=null].filter(Boolean).length;case 4:return Date.parse(v.checked_at)||0;case 5:return monitorSyncState(v).label;default:return null;}
+}
+function setupTableSorting(){
+  for(const [bodyId,columns,render] of [
+    ['libraryAllRows',[0,1,2,3],()=>{libraryPage=0;renderAllMusic();}],
+    ['monitorRows',[0,1,2,3,4,5],()=>{monitorPageIndex=0;renderMonitoring();}]
+  ]){
+    const body=document.getElementById(bodyId);if(!body)continue;
+    const headers=body.closest('table')?.querySelectorAll('thead th');if(!headers)continue;
+    for(const col of columns){const th=headers[col];if(!th)continue;
+      th.classList.add('table-sortable-head');th.tabIndex=0;th.setAttribute('role','button');
+      const toggle=()=>{const prev=tableSortState.get(bodyId);const dir=prev?.col===col&&prev.dir==='desc'?'asc':'desc';tableSortState.set(bodyId,{col,dir});
+        headers.forEach(h=>{h.removeAttribute('data-direction');h.removeAttribute('aria-sort')});
+        th.dataset.direction=dir;th.setAttribute('aria-sort',dir==='asc'?'ascending':'descending');render();};
+      th.addEventListener('click',toggle);
+      th.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+    }
+  }
+}
+setupTableSorting();
+function renderAllMusic(){const q=$('libraryFilter').value.trim().toLocaleLowerCase();const filtered=libraryAll.filter(v=>!q||(v.title||'').toLocaleLowerCase().includes(q)||(v.youtube_id||'').toLocaleLowerCase().includes(q));const sortState=tableSortState.get('libraryAllRows');if(sortState){filtered.sort((a,b)=>compareSortValues(libraryValue(a,sortState.col),libraryValue(b,sortState.col),sortState.dir))}const effectivePageSize=libraryPageSize===Infinity?Math.max(1,filtered.length):libraryPageSize;const totalPages=Math.max(1,Math.ceil(filtered.length/effectivePageSize));libraryPage=Math.min(libraryPage,totalPages-1);const page=filtered.slice(libraryPage*effectivePageSize,(libraryPage+1)*effectivePageSize);const body=$('libraryAllRows');body.replaceChildren();
  if(!page.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='ไม่พบเพลง';tr.append(td);body.append(tr)}
- for(let i=0;i<page.length;i++){const v=page[i],tr=document.createElement('tr');const rank=document.createElement('td');rank.textContent=String(libraryPage*libraryPageSize+i+1);tr.append(rank);
+ for(let i=0;i<page.length;i++){const v=page[i],tr=document.createElement('tr');const rank=document.createElement('td');rank.textContent=String(libraryPage*effectivePageSize+i+1);tr.append(rank);
  const song=document.createElement('td'),wrap=document.createElement('div');wrap.className='library-song';const img=document.createElement('img');img.loading='lazy';img.alt='';img.src='https://i.ytimg.com/vi/'+encodeURIComponent(v.youtube_id)+'/mqdefault.jpg';const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+encodeURIComponent(v.youtube_id);a.target='_blank';a.rel='noopener noreferrer';a.textContent=v.title+' ↗';wrap.append(img,a);song.append(wrap);tr.append(song);
  const views=document.createElement('td');views.className='library-views';views.textContent=fmt(v.views);tr.append(views);
  const published=document.createElement('td');published.className='library-published';const date=document.createElement('div');date.textContent=localDate(v.published_at);const sub=document.createElement('div');sub.className='library-substats';sub.textContent='FIRST DAY VIEWS: '+(v.first_day_views==null?'—':fmt(v.first_day_views))+'  |  TIME TO 1M: '+libraryDuration(v.time_to_1m_seconds);published.append(date,sub);tr.append(published);
  const actions=document.createElement('td'),buttons=document.createElement('div');buttons.className='library-actions';const edit=libraryIcon('edit'),del=libraryIcon('delete');edit.addEventListener('click',()=>openLibraryEdit(v));del.addEventListener('click',()=>openLibraryDelete(v));buttons.append(edit,del);actions.append(buttons);tr.append(actions);body.append(tr)}
- $('libraryShowing').textContent=`แสดง ${filtered.length?libraryPage*libraryPageSize+1:0}–${Math.min((libraryPage+1)*libraryPageSize,filtered.length)} จาก ${filtered.length} เพลง`;$('libraryPrev').disabled=libraryPage===0;$('libraryNext').disabled=libraryPage>=totalPages-1}
-$('libraryFilter').addEventListener('input',()=>{libraryPage=0;renderAllMusic()});$('libraryPrev').addEventListener('click',()=>{if(libraryPage>0){libraryPage--;renderAllMusic()}});$('libraryNext').addEventListener('click',()=>{libraryPage++;renderAllMusic()});
+ $('libraryShowing').textContent=`แสดง ${filtered.length?libraryPage*effectivePageSize+1:0}–${Math.min((libraryPage+1)*effectivePageSize,filtered.length)} จาก ${filtered.length} เพลง`;$('libraryPrev').disabled=libraryPage===0;$('libraryNext').disabled=libraryPage>=totalPages-1}
+$('libraryPageSize').addEventListener('change',e=>{libraryPageSize=e.target.value==='all'?Infinity:Number(e.target.value);libraryPage=0;renderAllMusic()});$('libraryFilter').addEventListener('input',()=>{libraryPage=0;renderAllMusic()});$('libraryPrev').addEventListener('click',()=>{if(libraryPage>0){libraryPage--;renderAllMusic()}});$('libraryNext').addEventListener('click',()=>{libraryPage++;renderAllMusic()});
 function closeLibraryModal(id){if(libraryManageBusy)return;$(id).hidden=true;if(id==='libraryEditModal')libraryEditTarget=null;else libraryDeleteTarget=null}
-async function openLibraryEdit(v){libraryEditTarget=v;await fillEditArtists(v.id);$('libraryEditSong').textContent=v.title;$('libraryEditName').value=v.title||'';$('libraryEditFDV').value=v.first_day_views??'';$('libraryEditTTM').value=v.time_to_1m_seconds??'';$('libraryEditStatus').textContent='';$('libraryEditModal').hidden=false;updateLibraryTimePreview();$('libraryEditName').focus()}
+// Keep shared edit/delete dialogs outside hidden page panels, so Rankings can open them.
+for(const modalId of ['libraryEditModal','libraryDeleteModal']){
+ const modal=document.getElementById(modalId);
+ if(modal&&modal.parentElement!==document.body)document.body.appendChild(modal);
+}
+async function openLibraryEdit(v){editNewArtists.clear();libraryEditTarget=v;await fillEditArtists(v.id);$('libraryEditSong').textContent=v.title;$('libraryEditName').value=v.title||'';$('libraryEditFDV').value=v.first_day_views??'';$('libraryEditTTM').value=v.time_to_1m_seconds??'';$('libraryEditStatus').textContent='';$('libraryEditModal').hidden=false;updateLibraryTimePreview();$('libraryEditName').focus()}
 function updateLibraryTimePreview(){const value=$('libraryEditTTM').value;$('libraryTimePreview').textContent=value===''?'ยังไม่มีข้อมูล Time to 1M':'= '+libraryDuration(value)}
 $('libraryEditTTM').addEventListener('input',updateLibraryTimePreview);$('libraryEditCancel').addEventListener('click',()=>closeLibraryModal('libraryEditModal'));
 function parseOptionalInteger(id){const raw=$(id).value.trim();if(raw==='')return null;if(!/^\d+$/.test(raw)||!Number.isSafeInteger(Number(raw)))throw new Error('กรุณากรอกตัวเลขจำนวนเต็มตั้งแต่ 0 ขึ้นไป');return Number(raw)}
@@ -857,12 +1038,56 @@ async function fetchArtists(){const {data,error}=await supabase.from('artists').
 async function loadArtistAdmin(){if(!isArtistAdmin)return;try{await fetchArtists();const body=$('artistAdminRows');body.replaceChildren();for(const a of artistList){const tr=document.createElement('tr');for(const value of [a.name,a.is_active?'ใช้งาน':'ปิดใช้งาน']){const td=document.createElement('td');td.textContent=value;tr.append(td)}const td=document.createElement('td');const edit=document.createElement('button');edit.textContent='แก้ไข';edit.onclick=()=>{artistEditId=a.id;$('artistAdminName').value=a.name;$('artistAdminSave').textContent='บันทึก';$('artistAdminCancel').hidden=false};const toggle=document.createElement('button');toggle.textContent=a.is_active?'ปิดใช้งาน':'เปิดใช้งาน';toggle.onclick=async()=>{const {error}=await supabase.from('artists').update({is_active:!a.is_active}).eq('id',a.id);$('artistAdminStatus').textContent=error?error.message:'เปลี่ยนสถานะแล้ว';if(!error)await loadArtistAdmin()};td.append(edit,' ',toggle);tr.append(td);body.append(tr)}}catch(e){$('artistAdminStatus').textContent=e.message}}
 $('artistAdminCancel').onclick=()=>{artistEditId=null;$('artistAdminName').value='';$('artistAdminSave').textContent='เพิ่มศิลปิน';$('artistAdminCancel').hidden=true};
 $('artistAdminForm').onsubmit=async e=>{e.preventDefault();if(!isArtistAdmin)return;const name=$('artistAdminName').value.trim();if(!name)return;const q=artistEditId?supabase.from('artists').update({name}).eq('id',artistEditId):supabase.from('artists').insert({owner_id:user.id,name});const {error}=await q;$('artistAdminStatus').textContent=error?'บันทึกไม่สำเร็จ: '+error.message:'บันทึกสำเร็จ';if(!error){$('artistAdminCancel').click();await loadArtistAdmin()}};
-async function fillEditArtists(videoId){try{await fetchArtists();const {data,error}=await supabase.from('video_artists').select('artist_id').eq('video_id',videoId);if(error)throw error;const selected=new Set((data||[]).map(x=>x.artist_id));const el=$('libraryEditArtists');el.replaceChildren();for(const a of artistList.filter(a=>a.is_active||selected.has(a.id))){const opt=document.createElement('option');opt.value=a.id;opt.textContent=a.name+(a.is_active?'':' (ปิดใช้งาน)');opt.selected=selected.has(a.id);el.append(opt)}}catch(e){$('libraryEditStatus').textContent='โหลดศิลปินไม่สำเร็จ: '+e.message}}
-async function saveVideoArtists(videoId){const selected=[...$('libraryEditArtists').selectedOptions].map(o=>o.value);const {data,error}=await supabase.from('video_artists').select('artist_id').eq('video_id',videoId);if(error)throw error;const before=new Set((data||[]).map(x=>x.artist_id));const after=new Set(selected);const remove=[...before].filter(x=>!after.has(x)),add=selected.filter(x=>!before.has(x));if(add.length){const {error:e}=await supabase.from('video_artists').insert(add.map(artist_id=>({video_id:videoId,artist_id,owner_id:user.id})));if(e)throw e}if(remove.length){const {error:e}=await supabase.from('video_artists').delete().eq('video_id',videoId).in('artist_id',remove);if(e)throw e}}
-async function loadArtistAnalytics(){try{const [artists,videos,stats,links]=await Promise.all([fetchArtists(),libraryFetchAll('music_videos','id,title,published_at'),libraryFetchAll('video_current_stats','video_id,views'),libraryFetchAll('video_artists','video_id,artist_id')]);const sm=new Map(stats.map(s=>[s.video_id,Number(s.views)||0]));artistCache={artists,videos:videos.map(v=>({...v,views:sm.get(v.id)||0})),links};const years=[...new Set(videos.map(v=>new Date(v.published_at).getFullYear()).filter(Number.isFinite))].sort((a,b)=>b-a);for(const id of ['artistYear','artistCompareYear']){const el=$(id),old=el.value;el.innerHTML='<option value="all">ทุกปี</option>';for(const y of years){const o=document.createElement('option');o.value=y;o.textContent=y;el.append(o)}el.value=[...el.options].some(o=>o.value===old)?old:'all'}const sel=$('artistSelect'),old=sel.value;sel.replaceChildren();for(const a of artists.filter(x=>x.is_active)){const o=document.createElement('option');o.value=a.id;o.textContent=a.name;sel.append(o)}if(artists.some(a=>a.id===old))sel.value=old;artistComparison=artistComparison.filter(id=>artists.some(a=>a.id===id&&a.is_active));if(artistComparison.length<2)artistComparison=artists.filter(a=>a.is_active).slice(0,3).map(a=>a.id);renderArtistAnalytics();$('artistStatus').textContent=''}catch(e){$('artistStatus').textContent='โหลดข้อมูลไม่สำเร็จ: '+e.message}}
+let artistPickerIndex=-1;
+const editNewArtists=new Map();
+function closeLibraryArtistDropdown(){const r=$('libraryArtistResults');r.hidden=true;$('libraryArtistSearch').setAttribute('aria-expanded','false');artistPickerIndex=-1}
+function renderLibraryArtistPicker(show=false){
+ const sel=$('libraryEditArtists'),chips=$('libraryArtistChips'),results=$('libraryArtistResults'),search=$('libraryArtistSearch');if(!sel||!chips||!results||!search)return;
+ chips.replaceChildren();
+ for(const opt of [...sel.options].filter(o=>o.selected)){
+  const chip=document.createElement('span');chip.className='artist-picker-chip';chip.append(document.createTextNode(opt.textContent));
+  const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','นำ '+opt.textContent+' ออก');remove.onclick=()=>{opt.selected=false;renderLibraryArtistPicker(false)};chip.append(remove);chips.append(chip)
+ }
+ for(const [key,name] of editNewArtists){
+  const chip=document.createElement('span');chip.className='artist-picker-chip';chip.append(document.createTextNode(name+' (ใหม่)'));
+  const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','นำ '+name+' ออก');remove.onclick=()=>{editNewArtists.delete(key);renderLibraryArtistPicker(false)};chip.append(remove);chips.append(chip)
+ }
+ results.replaceChildren();const q=artistNorm(search.value);const matches=[...sel.options].filter(o=>artistNorm(o.textContent).includes(q));
+ for(const opt of matches){const button=document.createElement('button');button.type='button';button.className='artist-picker-option';button.setAttribute('role','option');button.setAttribute('aria-selected',String(opt.selected));button.textContent=opt.textContent;button.classList.toggle('is-selected',opt.selected);if(opt.selected){const mark=document.createElement('span');mark.className='add-artist-option-check';mark.textContent='✓';button.append(mark)}button.onclick=()=>{opt.selected=!opt.selected;search.value='';artistPickerIndex=-1;renderLibraryArtistPicker(false);closeLibraryArtistDropdown();search.blur()};results.append(button)}
+ const exact=[...sel.options].some(o=>artistNorm(o.textContent)===q)||editNewArtists.has(q);
+ if(q&&!exact&&search.value.trim().length<=120){const button=document.createElement('button');button.type='button';button.className='artist-picker-option add-artist-create';button.textContent='＋ เพิ่มศิลปินใหม่: '+search.value.trim();button.onclick=()=>{const name=search.value.trim().replace(/\s+/g,' ');editNewArtists.set(artistNorm(name),name);search.value='';artistPickerIndex=-1;renderLibraryArtistPicker(false);closeLibraryArtistDropdown();search.blur()};results.append(button)}
+ if(!results.children.length){const empty=document.createElement('div');empty.className='artist-picker-empty';empty.textContent='ไม่พบศิลปิน';results.append(empty)}
+ results.hidden=!show;search.setAttribute('aria-expanded',String(show));
+}
+$('libraryArtistSearch').addEventListener('input',()=>{artistPickerIndex=-1;renderLibraryArtistPicker(true)});
+$('libraryArtistSearch').addEventListener('focus',()=>renderLibraryArtistPicker(true));
+$('libraryArtistSearch').addEventListener('click',()=>renderLibraryArtistPicker(true));
+
+$('libraryArtistSearch').addEventListener('keydown',e=>{const results=$('libraryArtistResults');if(e.key==='Escape'){closeLibraryArtistDropdown();return}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(results.hidden)renderLibraryArtistPicker(true);const opts=[...results.querySelectorAll('.artist-picker-option')];if(!opts.length)return;artistPickerIndex=(artistPickerIndex+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;opts.forEach((o,i)=>o.classList.toggle('is-focused',i===artistPickerIndex));opts[artistPickerIndex].scrollIntoView({block:'nearest'})}if(e.key==='Enter'&&!results.hidden){const opts=[...results.querySelectorAll('.artist-picker-option')];if(opts.length){e.preventDefault();opts[Math.max(0,artistPickerIndex)].click()}}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.artist-picker-field'))closeLibraryArtistDropdown()});
+async function fillEditArtists(videoId){try{await fetchArtists();const {data,error}=await supabase.from('video_artists').select('artist_id').eq('video_id',videoId);if(error)throw error;const selected=new Set((data||[]).map(x=>x.artist_id));const el=$('libraryEditArtists');el.replaceChildren();for(const a of artistList.filter(a=>a.is_active||selected.has(a.id))){const opt=document.createElement('option');opt.value=a.id;opt.textContent=a.name+(a.is_active?'':' (ปิดใช้งาน)');opt.selected=selected.has(a.id);el.append(opt)}$('libraryArtistSearch').value='';renderLibraryArtistPicker(false);closeLibraryArtistDropdown()}catch(e){$('libraryEditStatus').textContent='โหลดศิลปินไม่สำเร็จ: '+e.message}}
+async function saveVideoArtists(videoId){
+ for(const [key,name] of editNewArtists){
+  const {data:found,error:readError}=await supabase.from('artists').select('id,name,is_active').eq('owner_id',user.id).ilike('name',name).limit(20);
+  if(readError)throw readError;
+  let artist=(found||[]).find(a=>artistNorm(a.name)===key);
+  if(!artist){const {data,error}=await supabase.from('artists').insert({owner_id:user.id,name,is_active:true}).select('id,name').single();if(error){if(error.code==='23505'){const retry=await supabase.from('artists').select('id,name,is_active').eq('owner_id',user.id).ilike('name',name).limit(20);if(retry.error)throw retry.error;artist=(retry.data||[]).find(a=>artistNorm(a.name)===key)}if(!artist)throw error}else artist=data}
+  if(artist.is_active===false)throw new Error('ศิลปิน '+name+' ถูกปิดใช้งาน');
+  const sel=$('libraryEditArtists');let opt=[...sel.options].find(o=>o.value===artist.id);if(!opt){opt=document.createElement('option');opt.value=artist.id;opt.textContent=artist.name;sel.append(opt)}opt.selected=true;
+ }
+ editNewArtists.clear();
+ const selected=[...$('libraryEditArtists').selectedOptions].map(o=>o.value);const {data,error}=await supabase.from('video_artists').select('artist_id').eq('video_id',videoId);if(error)throw error;const before=new Set((data||[]).map(x=>x.artist_id));const after=new Set(selected);const remove=[...before].filter(x=>!after.has(x)),add=selected.filter(x=>!before.has(x));if(add.length){const {error:e}=await supabase.from('video_artists').insert(add.map(artist_id=>({video_id:videoId,artist_id,owner_id:user.id})));if(e)throw e}if(remove.length){const {error:e}=await supabase.from('video_artists').delete().eq('video_id',videoId).in('artist_id',remove);if(e)throw e}}
+async function loadArtistAnalytics(){try{const [artists,videos,stats,links]=await Promise.all([fetchArtists(),libraryFetchAll('music_videos','id,title,published_at'),libraryFetchAll('video_current_stats','video_id,views'),libraryFetchAll('video_artists','video_id,artist_id')]);const sm=new Map(stats.map(s=>[s.video_id,Number(s.views)||0]));artistCache={artists,videos:videos.map(v=>({...v,views:sm.get(v.id)||0})),links};const years=[...new Set(videos.map(v=>new Date(v.published_at).getFullYear()).filter(Number.isFinite))].sort((a,b)=>b-a);for(const id of ['artistYear','artistCompareYear']){const el=$(id),old=el.value;el.innerHTML='<option value="all">ทุกปี</option>';for(const y of years){const o=document.createElement('option');o.value=y;o.textContent=y;el.append(o)}el.value=[...el.options].some(o=>o.value===old)?old:'all'}const sel=$('artistSelect'),old=sel.value;sel.replaceChildren();for(const a of artists.filter(x=>x.is_active)){const o=document.createElement('option');o.value=a.id;o.textContent=a.name;sel.append(o)}if(artists.some(a=>a.id===old))sel.value=old;artistComparison=artistComparison.filter(id=>artists.some(a=>a.id===id&&a.is_active));if(artistComparison.length<2)artistComparison=artists.filter(a=>a.is_active).slice(0,3).map(a=>a.id);syncArtistOverviewSearch();renderArtistAnalytics();$('artistStatus').textContent=''}catch(e){$('artistStatus').textContent='โหลดข้อมูลไม่สำเร็จ: '+e.message}}
 function artistSongs(id,year){if(!artistCache)return [];const ids=new Set(artistCache.links.filter(l=>l.artist_id===id).map(l=>l.video_id));return artistCache.videos.filter(v=>ids.has(v.id)&&(year==='all'||String(new Date(v.published_at).getFullYear())===year))}
 function renderArtistAnalytics(){if(!artistCache)return;const songs=artistSongs($('artistSelect').value,$('artistYear').value).sort((a,b)=>b.views-a.views),total=songs.reduce((n,s)=>n+s.views,0);const metrics=$('artistMetrics');metrics.replaceChildren();for(const [label,value] of [['ยอดวิวรวม',fmt(total)],['จำนวนเพลง',fmt(songs.length)],['เฉลี่ยต่อเพลง',songs.length?fmt(Math.round(total/songs.length)):'—'],['เพลงยอดวิวสูงสุด',songs.length?fmt(songs[0].views):'—']]){const box=document.createElement('div'),small=document.createElement('small'),strong=document.createElement('strong');small.textContent=label;strong.textContent=value;box.append(small,strong);metrics.append(box)}const body=$('artistSongRows');body.replaceChildren();for(const s of songs){const tr=document.createElement('tr');for(const value of [s.title,String(new Date(s.published_at).getFullYear()),fmt(s.views)]){const td=document.createElement('td');td.textContent=value;tr.append(td)}body.append(tr)}if(!songs.length)body.innerHTML='<tr><td colspan="3">ยังไม่มีเพลงที่ผูกกับศิลปินนี้</td></tr>';renderArtistCompare()}
 async function renderArtistCompare(){if(!artistCache)return;const wrap=$('artistChecks');wrap.replaceChildren();for(const a of artistCache.artists.filter(a=>a.is_active)){const label=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.checked=artistComparison.includes(a.id);cb.disabled=!cb.checked&&artistComparison.length>=5;cb.onchange=()=>{artistComparison=cb.checked?[...artistComparison,a.id]:artistComparison.filter(x=>x!==a.id);renderArtistCompare()};label.append(cb,document.createTextNode(a.name));wrap.append(label)}const body=$('artistCompareRows'),bars=$('artistCompareBars');body.replaceChildren();bars.replaceChildren();if(artistComparison.length<2){$('artistCompareNotice').textContent='กรุณาเลือกอย่างน้อย 2 ศิลปิน';return}const year=$('artistCompareYear').value;const ids=new Set(artistComparison.flatMap(id=>artistSongs(id,year).map(v=>v.id)));let history=[];try{if(ids.size){const cutoff=new Date(Date.now()-30*86400000).toISOString();for(const idChunk of Array.from(ids).reduce((acc,id,i)=>{if(i%10===0)acc.push([]);acc[acc.length-1].push(id);return acc},[])){const {data,error}=await supabase.from('video_view_history').select('video_id,views,observed_at').in('video_id',idChunk).gte('observed_at',cutoff).order('observed_at',{ascending:true}).limit(10000);if(error)throw error;history.push(...(data||[]))}}}catch(e){$('artistCompareNotice').textContent='ไม่สามารถอ่านประวัติยอดวิว: '+e.message;return}const byVideo=new Map();for(const h of history){if(!byVideo.has(h.video_id))byVideo.set(h.video_id,[]);byVideo.get(h.video_id).push(h)}const results=artistComparison.map(id=>{const a=artistCache.artists.find(x=>x.id===id),songs=artistSongs(id,year);let growth=0,partial=false;for(const s of songs){const h=byVideo.get(s.id)||[];if(h.length>=2){growth+=Math.max(0,Number(h[h.length-1].views)-Number(h[0].views));if(Date.now()-Date.parse(h[0].observed_at)<29*86400000)partial=true}else partial=true}return {name:a?.name||'—',count:songs.length,total:songs.reduce((n,s)=>n+s.views,0),growth,partial}});$('artistCompareNotice').textContent='เติบโต 30 วัน: คำนวณจาก Snapshot ที่มีจริงในช่วง 30 วัน (ไม่ประมาณข้อมูลที่ขาดช่วง)';const max=Math.max(1,...results.map(r=>r.total));for(const r of results){const tr=document.createElement('tr');for(const value of [r.name,fmt(r.count),fmt(r.total),'+'+fmt(r.growth)+(r.partial?' *':'')]){const td=document.createElement('td');td.textContent=value;tr.append(td)}body.append(tr);const bar=document.createElement('div');bar.className='artist-bar';const label=document.createElement('span');label.textContent=r.name+' · '+fmt(r.total);const fill=document.createElement('div');fill.style.width=(r.total/max*100)+'%';bar.append(label,fill);bars.append(bar)}if(results.some(r=>r.partial))$('artistCompareNotice').textContent+=' · * ข้อมูลย้อนหลังไม่ครบ 30 วัน';}
+function syncArtistOverviewSearch(){const sel=$('artistSelect'),input=$('artistOverviewSearch');if(!sel||!input)return;input.value=sel.selectedOptions[0]?.textContent||''}
+function showArtistOverviewResults(){const sel=$('artistSelect'),input=$('artistOverviewSearch'),box=$('artistOverviewResults');if(!sel||!input||!box)return;const query=input.value.trim().toLocaleLowerCase();box.replaceChildren();const matches=[...sel.options].filter(o=>o.textContent.toLocaleLowerCase().includes(query));for(const option of matches){const b=document.createElement('button');b.type='button';b.textContent=option.textContent;b.onclick=()=>{sel.value=option.value;syncArtistOverviewSearch();box.hidden=true;input.setAttribute('aria-expanded','false');renderArtistAnalytics()};box.append(b)}if(!matches.length){const e=document.createElement('div');e.className='empty';e.textContent='ไม่พบศิลปิน';box.append(e)}box.hidden=false;input.setAttribute('aria-expanded','true')}
+$('artistOverviewSearch').addEventListener('focus',e=>{e.target.value='';showArtistOverviewResults()});
+$('artistOverviewSearch').addEventListener('click',showArtistOverviewResults);
+$('artistOverviewSearch').addEventListener('input',showArtistOverviewResults);
+$('artistOverviewSearch').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();$('artistOverviewResults').hidden=true;syncArtistOverviewSearch();e.target.blur()}else if(e.key==='Enter'&&!$('artistOverviewResults').hidden){e.preventDefault();$('artistOverviewResults').querySelector('button')?.click()}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.artist-overview-picker')){const b=$('artistOverviewResults');if(b&&!b.hidden){b.hidden=true;$('artistOverviewSearch').setAttribute('aria-expanded','false');syncArtistOverviewSearch()}}});
 $('artistSelect').onchange=renderArtistAnalytics;$('artistYear').onchange=renderArtistAnalytics;$('artistCompareYear').onchange=renderArtistCompare;
 $('artistOverviewTab').onclick=()=>{$('artistOverview').hidden=false;$('artistCompare').hidden=true};$('artistCompareTab').onclick=()=>{$('artistOverview').hidden=true;$('artistCompare').hidden=false;renderArtistCompare()};
 
@@ -1005,6 +1230,7 @@ async function loadMonitoring(){if(!user)return;void loadYoutubeQuota();const se
 function renderMonitoring(){const query=$('monitorSearch').value.trim().toLowerCase(),filter=$('monitorFilter').value;
  const filtered=monitorData.filter(v=>{const f=monitorFlags(v);if(query&&!(v.title||'').toLowerCase().includes(query)&&!(v.youtube_id||'').toLowerCase().includes(query))return false;
  return filter==='all'||filter==='goal'&&f.goal||filter==='first'&&f.first||filter==='million'&&f.million||filter==='none'&&!f.goal&&!f.first&&!f.million||filter==='missing'&&!v.checked_at||filter==='normal'&&monitorSyncState(v).kind==='good'||filter==='overdue'&&monitorSyncState(v).kind==='old'||filter==='manual'&&monitorSyncState(v).kind==='manual'});
+ const monitorSort=tableSortState.get('monitorRows');if(monitorSort)filtered.sort((a,b)=>compareSortValues(monitorValue(a,monitorSort.col),monitorValue(b,monitorSort.col),monitorSort.dir));
  const pages=Math.max(1,Math.ceil(filtered.length/monitorPageSize));monitorPageIndex=Math.min(monitorPageIndex,pages-1);const start=monitorPageIndex*monitorPageSize;const body=$('monitorRows');body.replaceChildren();
  for(const [index,v] of filtered.slice(start,start+monitorPageSize).entries()){
   const tr=document.createElement('tr');const cells=Array.from({length:6},()=>document.createElement('td'));cells[0].textContent=String(start+index+1);
@@ -1035,6 +1261,34 @@ async function loadGoals(){if(!user)return;$('goalStatus').textContent='กำ�
 function renderGoals(){const list=$('goalList'),q=$('goalSearch').value.trim().toLowerCase();list.replaceChildren();const filtered=goalRows.filter(x=>(x.title||'').toLowerCase().includes(q)||(x.youtube_id||'').toLowerCase().includes(q));if(!filtered.length){const d=document.createElement('div');d.className='goal-empty';d.textContent='ยังไม่มีเพลงที่กำลังติดตาม';list.append(d);return}
  for(const v of filtered){const card=document.createElement('div');card.className='goal-entry';const img=document.createElement('img');img.alt='';img.loading='lazy';img.src='https://i.ytimg.com/vi/'+encodeURIComponent(v.youtube_id||'')+'/mqdefault.jpg';const center=document.createElement('div');const title=document.createElement('div');title.className='goal-name';title.textContent=v.title||v.youtube_id;const tag=document.createElement('span');tag.className='goal-pending';tag.textContent='GOAL PENDING';title.append(' ',tag);const sub=document.createElement('div');sub.className='goal-sub';sub.textContent='ปล่อย: '+localDate(v.published_at)+' · Sync ล่าสุด: '+localDate(v.checked_at);const stats=document.createElement('div');stats.className='goal-stats';stats.textContent='ยอดวิว '+fmt(v.views)+'  ·  เป้าหมายถัดไป '+fmt(v.next_goal)+'  ·  เหลือ '+fmt(Math.max(0,Number(v.next_goal)-Number(v.views)))+'  ·  ทุก '+fmt(v.interval_views)+' วิว';const bar=document.createElement('div');bar.className='goal-bar';const fill=document.createElement('div');fill.style.width=goalPercent(v)+'%';bar.append(fill);center.append(title,sub,stats,bar);const actions=document.createElement('div');actions.className='library-actions';const edit=libraryIcon('edit'),stop=libraryIcon('delete');stop.title='หยุดติดตาม';stop.setAttribute('aria-label','หยุดติดตาม');edit.addEventListener('click',()=>openGoalModal(v));stop.addEventListener('click',()=>{goalRemove=v;$('goalRemoveName').textContent='หยุดติดตาม “'+v.title+'” ?';$('goalRemoveStatus').textContent='';$('goalRemoveModal').hidden=false});actions.append(edit,stop);card.append(img,center,actions);list.append(card)}
 }
+// Completed Goals and milestone history: read-only; never mutates milestones.
+let goalHistoryData=[],goalHistoryPage=0,goalHistoryLoaded=false,goalHistoryLoading=false;
+function goalHistoryTab(name){const history=name==='completed';$('goalActiveSection').hidden=history;$('goalCompletedSection').hidden=!history;$('goalTabActive').classList.toggle('selected',!history);$('goalTabCompleted').classList.toggle('selected',history);$('goalTabActive').setAttribute('aria-selected',String(!history));$('goalTabCompleted').setAttribute('aria-selected',String(history));if(history&&!goalHistoryLoaded)void loadGoalHistory();}
+async function loadGoalHistory(){if(!user||goalHistoryLoading)return;goalHistoryLoading=true;$('goalHistoryStatus').textContent='กำลังโหลดประวัติจาก Supabase…';try{
+ const [milestones,custom,videos]=await Promise.all([
+  libraryFetchAll('rolling_goal_milestones','id,goal_id,video_id,goal_views,observed_views,reached_at'),
+  libraryFetchAll('view_goals','id,video_id,target_views,reached_at,created_at'),
+  libraryFetchAll('music_videos','id,title,youtube_id')
+ ]);
+ const vm=new Map(videos.map(v=>[v.id,v]));
+ goalHistoryData=[...milestones.filter(m=>m.reached_at).map(m=>({id:m.id,video_id:m.video_id,type:'rolling',goal:Number(m.goal_views),views:m.observed_views==null?null:Number(m.observed_views),reached_at:m.reached_at})),...custom.filter(g=>g.reached_at).map(g=>({id:g.id,video_id:g.video_id,type:'custom',goal:Number(g.target_views),views:null,reached_at:g.reached_at}))].map(r=>({...r,title:vm.get(r.video_id)?.title||'(ไม่พบชื่อเพลงใน Library)',youtube_id:vm.get(r.video_id)?.youtube_id||''})).sort((a,b)=>new Date(b.reached_at)-new Date(a.reached_at)||b.goal-a.goal);
+ goalHistoryLoaded=true;goalHistoryPage=0;renderGoalHistory();$('goalHistoryStatus').textContent='';
+ }catch(e){$('goalHistoryStatus').textContent='โหลดประวัติไม่สำเร็จ: '+(e.message||e)}finally{goalHistoryLoading=false}}
+function renderGoalHistory(){const q=$('goalHistorySearch').value.trim().toLowerCase(),type=$('goalHistoryType').value,per=Number($('goalHistoryPageSize').value)||25;
+ const filtered=goalHistoryData.filter(r=>(type==='all'||r.type===type)&&(!q||r.title.toLowerCase().includes(q)||r.youtube_id.toLowerCase().includes(q)));
+ const pages=Math.max(1,Math.ceil(filtered.length/per));goalHistoryPage=Math.min(goalHistoryPage,pages-1);const start=goalHistoryPage*per,rows=filtered.slice(start,start+per),body=$('goalHistoryRows');body.replaceChildren();
+ for(const r of rows){const tr=document.createElement('tr');const td=()=>document.createElement('td');const song=td();song.textContent=r.title;if(r.youtube_id){const small=document.createElement('small');small.className='secondary-note';small.textContent=r.youtube_id;song.append(small)}const typ=td();typ.className='goal-history-type';typ.textContent=r.type==='rolling'?'Rolling Milestone':'Custom Goal';const target=td();target.textContent=fmt(r.goal);const views=td();views.textContent=r.views==null?'—':fmt(r.views);const when=td();when.textContent=new Date(r.reached_at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});tr.append(song,typ,target,views,when);body.append(tr)}
+ if(!rows.length){const tr=document.createElement('tr'),cell=td();cell.colSpan=5;cell.textContent='ไม่พบประวัติเป้าหมายที่สำเร็จตามเงื่อนไข';tr.append(cell);body.append(tr)}
+ $('goalHistorySummary').textContent='พบ '+fmt(filtered.length)+' รายการ · '+fmt(new Set(filtered.map(r=>r.video_id)).size)+' เพลง · ข้อมูลที่บันทึกย้อนหลังตอนเริ่มติดตามอาจมีเวลาเดียวกัน';$('goalHistoryShowing').textContent='แสดง '+(filtered.length?start+1:0)+'–'+Math.min(start+per,filtered.length)+' จาก '+fmt(filtered.length);$('goalHistoryPage').textContent=(goalHistoryPage+1)+' / '+pages;$('goalHistoryPrev').disabled=goalHistoryPage===0;$('goalHistoryNext').disabled=goalHistoryPage>=pages-1;
+}
+$('goalTabActive').addEventListener('click',()=>goalHistoryTab('active'));
+$('goalTabCompleted').addEventListener('click',()=>goalHistoryTab('completed'));
+$('goalHistoryRefresh').addEventListener('click',loadGoalHistory);
+$('goalHistorySearch').addEventListener('input',()=>{goalHistoryPage=0;renderGoalHistory()});
+$('goalHistoryType').addEventListener('change',()=>{goalHistoryPage=0;renderGoalHistory()});
+$('goalHistoryPageSize').addEventListener('change',()=>{goalHistoryPage=0;renderGoalHistory()});
+$('goalHistoryPrev').addEventListener('click',()=>{if(goalHistoryPage>0){goalHistoryPage--;renderGoalHistory()}});
+$('goalHistoryNext').addEventListener('click',()=>{goalHistoryPage++;renderGoalHistory()});
 function goalChoices(){const tracked=new Set(goalRows.map(x=>x.video_id));return goalVideos.filter(v=>goalEdit?v.id===goalEdit.video_id:!tracked.has(v.id))}
 function chooseGoalVideo(v){$('goalVideo').value=v.id;$('goalVideoSearch').value=v.title||v.youtube_id;$('goalSuggestions').hidden=true;updateGoalPreview()}
 function renderGoalSuggestions(){const list=$('goalSuggestions');list.replaceChildren();const q=$('goalVideoSearch').value.trim().toLowerCase();$('goalVideo').value='';if(goalEdit||!q){list.hidden=true;updateGoalPreview();return}const matches=goalChoices().filter(v=>(v.title||'').toLowerCase().includes(q)||(v.youtube_id||'').toLowerCase().includes(q)).slice(0,12);for(const v of matches){const b=document.createElement('button');b.type='button';const img=document.createElement('img');img.src='https://i.ytimg.com/vi/'+encodeURIComponent(v.youtube_id)+'/mqdefault.jpg';img.alt='';const t=document.createElement('span');t.textContent=v.title||v.youtube_id;b.append(img,t);b.addEventListener('click',()=>chooseGoalVideo(v));list.append(b)}list.hidden=!matches.length;updateGoalPreview()}
@@ -1044,4 +1298,5 @@ $('goalOpen').addEventListener('click',()=>openGoalModal());$('goalCancel').addE
 $('goalForm').addEventListener('submit',async e=>{e.preventDefault();if(!user||goalBusy)return;const interval=goalIntervalValue(),video_id=$('goalVideo').value;if(!Number.isSafeInteger(interval)||interval<1||interval>1000000000000||!video_id){$('goalModalStatus').textContent='ช่วงเป้าหมายต้องเป็นจำนวนเต็มตั้งแต่ 1 ถึง 1,000,000,000,000';return}goalBusy=true;$('goalSave').disabled=true;try{let result;if(goalEdit){result=await supabase.from('rolling_view_goals').update({interval_views:interval,active:true}).eq('id',goalEdit.id).eq('owner_id',user.id).select('id')}else{const previous=goalInactive.find(x=>x.video_id===video_id);result=previous?await supabase.from('rolling_view_goals').update({interval_views:interval,active:true}).eq('id',previous.id).eq('owner_id',user.id).select('id'):await supabase.from('rolling_view_goals').insert({video_id,owner_id:user.id,interval_views:interval}).select('id')}if(result.error)throw result.error;if(!result.data?.length)throw new Error('ไม่มีสิทธิ์บันทึกหรือไม่พบรายการ');$('goalModal').hidden=true;await loadGoals();if(!goalEdit){$('goalStatus').textContent='บันทึกแล้ว กำลัง Sync เพลงใหม่…';try{const {data,error}=await supabase.functions.invoke('ranking-sync',{body:{action:'sync_goal',video_id}});if(error)throw error;if(data?.error)throw new Error(data.error);window.goalLastSyncMessage=data?.synced?'ซิงก์เพลงใหม่สำเร็จ ✓':'บันทึกแล้ว · รอรอบ Cron ถัดไป (อาจติด cooldown 55 วินาที)'}catch(err){window.goalLastSyncMessage='บันทึกแล้ว · Sync ทันทีไม่สำเร็จ: '+(err.message||err)+' · Cron จะลองต่อ';}await loadGoals();$('goalStatus').textContent=window.goalLastSyncMessage||'';}}catch(err){$('goalModalStatus').textContent='บันทึกไม่สำเร็จ: '+(err.message||err)}finally{goalBusy=false;$('goalSave').disabled=false}});
 $('goalRemoveCancel').addEventListener('click',()=>{$('goalRemoveModal').hidden=true;goalRemove=null});$('goalRemoveConfirm').addEventListener('click',async()=>{if(!goalRemove||goalBusy)return;goalBusy=true;try{const {data,error}=await supabase.from('rolling_view_goals').update({active:false}).eq('id',goalRemove.id).eq('owner_id',user.id).select('id');if(error)throw error;if(!data?.length)throw new Error('ไม่พบรายการหรือไม่มีสิทธิ์');$('goalRemoveModal').hidden=true;goalRemove=null;await loadGoals()}catch(e){$('goalRemoveStatus').textContent=e.message||String(e)}finally{goalBusy=false}});
 </script>
+
 </body></html>
