@@ -816,8 +816,8 @@ a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color
 </section></section>
 
 <section id="livePanel" class="hide music-rankings">
- <div class="mr-intro"><div><div class="mr-eyebrow">◉ ON-DEMAND LIVE TRACKING</div><h2>Live View Counter</h2><p>ยอดวิวคาดการณ์ทุกวินาที · อ่าน Snapshot ที่บันทึกได้โดยไม่ใช้ API · Auto Sync ทุก 25 วินาที</p></div><button type="button" id="liveFullscreen" class="mr-refresh">⛶ Fullscreen</button></div>
- <div class="live-mode-toolbar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 16px"><button type="button" class="mr-refresh" id="liveSingleMode" aria-pressed="true">เพลงเดียว</button><button type="button" class="mr-refresh" id="liveCompareMode" aria-pressed="false">เปรียบเทียบ 2 เพลง</button><span class="muted">กดเปรียบเทียบ → ค้นหาและเลือกเพลงฝั่งซ้ายและขวา → ดูยอดวิ่งพร้อมกัน · Sync แยกทุก 25 วินาที</span></div>
+ <div class="mr-intro"><div><div class="mr-eyebrow">◉ ON-DEMAND LIVE TRACKING</div><h2>Live View Counter</h2><p>ยอดวิวคาดการณ์ทุกวินาที · อ่าน Snapshot ที่บันทึกได้โดยไม่ใช้ API · Auto Sync ทุก 40 วินาที</p></div><button type="button" id="liveFullscreen" class="mr-refresh">⛶ Fullscreen</button></div>
+ <div class="live-mode-toolbar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 16px"><button type="button" class="mr-refresh" id="liveSingleMode" aria-pressed="true">เพลงเดียว</button><button type="button" class="mr-refresh" id="liveCompareMode" aria-pressed="false">เปรียบเทียบ 2 เพลง</button><span class="muted">กดเปรียบเทียบ → ค้นหาและเลือกเพลงฝั่งซ้ายและขวา → ดูยอดวิ่งพร้อมกัน · Sync แยกทุก 40 วินาที</span></div>
  <div id="liveCompareLayout" class="live-compare-layout">
  <div class="mr-panel live-shell" id="liveFirstShell"><h3 class="live-compare-song-label" style="display:none;margin:0 0 12px">เพลงที่ 1</h3>
   <div class="live-search-row"><input id="liveQuery" type="search" placeholder="ค้นหาชื่อเพลง หรือวาง YouTube URL / Video ID" aria-label="ค้นหาเพลง"><button type="button" id="liveFind" class="mr-refresh">⌕ ค้นหา</button></div>
@@ -1562,7 +1562,7 @@ $('goalForm').addEventListener('submit',async e=>{e.preventDefault();if(!user||g
 $('goalRemoveCancel').addEventListener('click',()=>{$('goalRemoveModal').hidden=true;goalRemove=null});$('goalRemoveConfirm').addEventListener('click',async()=>{if(!goalRemove||goalBusy)return;goalBusy=true;try{const {data,error}=await supabase.from('rolling_view_goals').update({active:false}).eq('id',goalRemove.id).eq('owner_id',user.id).select('id');if(error)throw error;if(!data?.length)throw new Error('ไม่พบรายการหรือไม่มีสิทธิ์');$('goalRemoveModal').hidden=true;goalRemove=null;await loadGoals()}catch(e){$('goalRemoveStatus').textContent=e.message||String(e)}finally{goalBusy=false}});
 
 // Live Counter: temporary sessions only. Saved tracks are user-scoped Supabase records.
-const LIVE_INTERVAL=25000;
+const LIVE_INTERVAL=40000;
 const LIVE_MAX_SNAPSHOT_GAP_MS=10*60*1000;
 const LIVE_STALE_START_RATE=0.19;
 const LIVE_MIN_FORECAST_RATE=0.025;
@@ -1808,7 +1808,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 // Independent second-song counter: same snapshot, forecast, persistence and timing rules.
 (()=>{
 const $ = id => document.getElementById(id.startsWith("live") ? "compareLive"+id.slice(4) : id);
-const LIVE_INTERVAL=25000;
+const LIVE_INTERVAL=40000;
 const LIVE_MAX_SNAPSHOT_GAP_MS=10*60*1000;
 const LIVE_STALE_START_RATE=0.19;
 const LIVE_MIN_FORECAST_RATE=0.025;
