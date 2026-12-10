@@ -1633,7 +1633,7 @@ function liveRenderSnapshotHistory(){
  const measured=liveMeasuredRates(snapshots);note.textContent=measured?.start&&measured?.end?'ใช้จุดเริ่มต้นช่วงยอดคงที่: '+new Date(measured.start.time).toLocaleString('th-TH',{hour12:false})+' → '+new Date(measured.end.time).toLocaleString('th-TH',{hour12:false})+' · ('+fmt(measured.end.views)+' − '+fmt(measured.start.views)+') ÷ '+measured.span.toFixed(1)+' วินาที'+(measured.stale?' · เกิน 10 นาที ใช้ +0.19': ' = '+measured.recent.toFixed(4)+' วิว/วินาที'):'แถวที่ยอดเปลี่ยนใช้จุดเริ่มต้นช่วงยอดคงที่ ส่วนแถวที่ยอดไม่เปลี่ยนแสดง 0.0000 วิว/วินาที';
 }
 function liveMessage(message){$('liveStatus').textContent=message}
-function liveReset(){liveGeneration++;if(liveTickTimer)clearInterval(liveTickTimer);if(liveSyncTimer)clearInterval(liveSyncTimer);liveTickTimer=liveSyncTimer=null;liveLastApiStart=0;liveTrack=null;liveSnapshots=[];liveRenderSnapshotHistory();liveRate=0;liveRateSource="waiting";liveAnchorViews=null;liveAnchorTime=0;liveBusy=false;liveLastDisplayed=null;$('liveCounter').classList.remove('live-up','live-down','live-flat','live-rise','live-fall');$('liveRate').classList.remove('live-up','live-down','live-flat');$('liveDisplay').hidden=true;$('liveResults').hidden=true;$('liveQuery').value=''}
+function liveReset(){liveGeneration++;if(liveTickTimer)clearInterval(liveTickTimer);if(liveSyncTimer)clearInterval(liveSyncTimer);liveTickTimer=liveSyncTimer=null;liveLastApiStart=0;liveTrack=null;liveSnapshots=[];livePendingDrop=null;liveRenderSnapshotHistory();liveRate=0;liveRateSource="waiting";liveAnchorViews=null;liveAnchorTime=0;liveBusy=false;liveLastDisplayed=null;$('liveCounter').classList.remove('live-up','live-down','live-flat','live-rise','live-fall');$('liveRate').classList.remove('live-up','live-down','live-flat');$('liveDisplay').hidden=true;$('liveResults').hidden=true;$('liveQuery').value=''}
 function liveLeave(){liveReset()}
 async function liveEnter(){await liveLoadSaved();if(liveTrack&&!liveTickTimer)liveResume()}
 function livePaintDigits(counter,previous,current){
@@ -1719,6 +1719,37 @@ function liveShowRateBreakdown(rates){
  node.textContent=rates.stale?`ช่วงที่ยอดคงที่จนถึงยอดเปลี่ยนห่าง ${(rates.span/60).toFixed(1)} นาที (เกิน 10 นาที) · ใช้ +0.1900 วิว/วิ`:`${detail} = ${rates.recent.toFixed(4)} วิว/วิ · ใช้คาดการณ์ ${rates.blended.toFixed(4)} วิว/วิ`;
 }
 // Snapshot history belongs to the signed-in user and expires after 24 hours.
+// Reject isolated stale lower API values. A genuine downward YouTube correction
+// is accepted only after three consecutive lower readings (40-second polling).
+// The raw response is logged in the browser console for diagnosis.
+let livePendingDrop=null;
+function liveCheckDrop(videoId,views,timestamp,previous){
+ if(!previous||views>=previous.views){livePendingDrop=null;return {accept:true};}
+ const p=livePendingDrop;
+ if(!p||p.videoId!==videoId||timestamp<=p.time||views>p.ceiling){
+  livePendingDrop={videoId,ceiling:views,count:1,time:timestamp};
+ }else{
+  p.count++;p.time=timestamp;p.ceiling=Math.max(p.ceiling,views);
+ }
+ if(livePendingDrop.count>=3){livePendingDrop=null;return {accept:true,confirmed:true};}
+ console.warn('[Live Counter] Lower API response held', {videoId,views,previous:previous.views,timestamp,confirmations:livePendingDrop.count});
+ return {accept:false,count:livePendingDrop.count};
+}
+// Existing stored snapshots may include transient dips from older app versions.
+// Ignore runs of fewer than 3 lower readings when building the live forecast;
+// leave the original database history untouched for auditing.
+function liveFilterHistoricalDips(samples){
+ const ordered=[...samples].sort((a,b)=>a.time-b.time),result=[];
+ for(let i=0;i<ordered.length;){
+  const item=ordered[i],last=result.at(-1);
+  if(!last||item.views>=last.views){result.push(item);i++;continue;}
+  let j=i;
+  while(j<ordered.length&&ordered[j].views<last.views)j++;
+  if(j-i>=3)result.push(...ordered.slice(i,j));
+  i=j;
+ }
+ return result;
+}
 async function liveReadStoredSnapshots(id,generation){
  const since=new Date(Date.now()-LIVE_RETENTION_MS).toISOString();
  const {data,error}=await supabase.from('live_view_snapshots').select('views,checked_at').eq('owner_id',user.id).eq('youtube_id',id).gte('checked_at',since).order('checked_at',{ascending:false}).limit(1500);
@@ -1732,7 +1763,7 @@ async function liveSaveSnapshot(id,views,checkedAt){
 }
 function liveApplyStoredSnapshots(samples,keepEstimate=false){
  if(!samples?.length)return false;
- liveSnapshots=samples;liveRenderSnapshotHistory();
+ liveSnapshots=liveFilterHistoricalDips(samples);samples=liveSnapshots;livePendingDrop=null;liveRenderSnapshotHistory();
  const last=samples.at(-1),rates=liveMeasuredRates(samples);
  $('liveActual').textContent=fmt(last.views);
  $('liveChecked').textContent=localDate(new Date(last.time).toISOString());
@@ -1770,6 +1801,12 @@ async function liveFetchSnapshot(){if(!liveTrack||liveBusy||!user||activePage!==
  // estimate without resetting it; reduce its rate on each unchanged snapshot.
  const unchanged=!!previous&&views===previous.views;
  if(previous&&timestamp<=previous.time){liveMessage('ข้าม Snapshot ที่เวลาไม่ใหม่กว่ารายการล่าสุด');return;}
+ const dropCheck=liveCheckDrop(id,views,timestamp,previous);
+ if(!dropCheck.accept){
+  liveMessage('พักยอด API ที่ต่ำกว่ายอดล่าสุด ('+fmt(views)+' < '+fmt(previous.views)+') · รอยืนยัน '+dropCheck.count+'/3 รอบ · ไม่บันทึก Snapshot และไม่เปลี่ยนความเร็ว');
+  return;
+ }
+
  liveSnapshots.push({views,time:timestamp});liveSnapshots=liveSnapshots.filter(x=>x.time>=Date.now()-LIVE_RETENTION_MS).slice(-1500);liveRenderSnapshotHistory();
  void liveSaveSnapshot(id,views,new Date(timestamp).toISOString());
  $('liveActual').textContent=fmt(views);$('liveChecked').textContent=localDate(checkedAt);
@@ -1879,7 +1916,7 @@ function liveRenderSnapshotHistory(){
  const measured=liveMeasuredRates(snapshots);note.textContent=measured?.start&&measured?.end?'ใช้จุดเริ่มต้นช่วงยอดคงที่: '+new Date(measured.start.time).toLocaleString('th-TH',{hour12:false})+' → '+new Date(measured.end.time).toLocaleString('th-TH',{hour12:false})+' · ('+fmt(measured.end.views)+' − '+fmt(measured.start.views)+') ÷ '+measured.span.toFixed(1)+' วินาที'+(measured.stale?' · เกิน 10 นาที ใช้ +0.19': ' = '+measured.recent.toFixed(4)+' วิว/วินาที'):'แถวที่ยอดเปลี่ยนใช้จุดเริ่มต้นช่วงยอดคงที่ ส่วนแถวที่ยอดไม่เปลี่ยนแสดง 0.0000 วิว/วินาที';
 }
 function liveMessage(message){$('liveStatus').textContent=message}
-function liveReset(){liveGeneration++;if(liveTickTimer)clearInterval(liveTickTimer);if(liveSyncTimer)clearInterval(liveSyncTimer);liveTickTimer=liveSyncTimer=null;liveLastApiStart=0;liveTrack=null;liveSnapshots=[];liveRenderSnapshotHistory();liveRate=0;liveRateSource="waiting";liveAnchorViews=null;liveAnchorTime=0;liveBusy=false;liveLastDisplayed=null;$('liveCounter').classList.remove('live-up','live-down','live-flat','live-rise','live-fall');$('liveRate').classList.remove('live-up','live-down','live-flat');$('liveDisplay').hidden=true;$('liveResults').hidden=true;$('liveQuery').value=''}
+function liveReset(){liveGeneration++;if(liveTickTimer)clearInterval(liveTickTimer);if(liveSyncTimer)clearInterval(liveSyncTimer);liveTickTimer=liveSyncTimer=null;liveLastApiStart=0;liveTrack=null;liveSnapshots=[];livePendingDrop=null;liveRenderSnapshotHistory();liveRate=0;liveRateSource="waiting";liveAnchorViews=null;liveAnchorTime=0;liveBusy=false;liveLastDisplayed=null;$('liveCounter').classList.remove('live-up','live-down','live-flat','live-rise','live-fall');$('liveRate').classList.remove('live-up','live-down','live-flat');$('liveDisplay').hidden=true;$('liveResults').hidden=true;$('liveQuery').value=''}
 function liveLeave(){liveReset()}
 async function liveEnter(){await liveLoadSaved();if(liveTrack&&!liveTickTimer)liveResume()}
 function livePaintDigits(counter,previous,current){
@@ -1965,6 +2002,37 @@ function liveShowRateBreakdown(rates){
  node.textContent=rates.stale?`ช่วงที่ยอดคงที่จนถึงยอดเปลี่ยนห่าง ${(rates.span/60).toFixed(1)} นาที (เกิน 10 นาที) · ใช้ +0.1900 วิว/วิ`:`${detail} = ${rates.recent.toFixed(4)} วิว/วิ · ใช้คาดการณ์ ${rates.blended.toFixed(4)} วิว/วิ`;
 }
 // Snapshot history belongs to the signed-in user and expires after 24 hours.
+// Reject isolated stale lower API values. A genuine downward YouTube correction
+// is accepted only after three consecutive lower readings (40-second polling).
+// The raw response is logged in the browser console for diagnosis.
+let livePendingDrop=null;
+function liveCheckDrop(videoId,views,timestamp,previous){
+ if(!previous||views>=previous.views){livePendingDrop=null;return {accept:true};}
+ const p=livePendingDrop;
+ if(!p||p.videoId!==videoId||timestamp<=p.time||views>p.ceiling){
+  livePendingDrop={videoId,ceiling:views,count:1,time:timestamp};
+ }else{
+  p.count++;p.time=timestamp;p.ceiling=Math.max(p.ceiling,views);
+ }
+ if(livePendingDrop.count>=3){livePendingDrop=null;return {accept:true,confirmed:true};}
+ console.warn('[Live Counter] Lower API response held', {videoId,views,previous:previous.views,timestamp,confirmations:livePendingDrop.count});
+ return {accept:false,count:livePendingDrop.count};
+}
+// Existing stored snapshots may include transient dips from older app versions.
+// Ignore runs of fewer than 3 lower readings when building the live forecast;
+// leave the original database history untouched for auditing.
+function liveFilterHistoricalDips(samples){
+ const ordered=[...samples].sort((a,b)=>a.time-b.time),result=[];
+ for(let i=0;i<ordered.length;){
+  const item=ordered[i],last=result.at(-1);
+  if(!last||item.views>=last.views){result.push(item);i++;continue;}
+  let j=i;
+  while(j<ordered.length&&ordered[j].views<last.views)j++;
+  if(j-i>=3)result.push(...ordered.slice(i,j));
+  i=j;
+ }
+ return result;
+}
 async function liveReadStoredSnapshots(id,generation){
  const since=new Date(Date.now()-LIVE_RETENTION_MS).toISOString();
  const {data,error}=await supabase.from('live_view_snapshots').select('views,checked_at').eq('owner_id',user.id).eq('youtube_id',id).gte('checked_at',since).order('checked_at',{ascending:false}).limit(1500);
@@ -1978,7 +2046,7 @@ async function liveSaveSnapshot(id,views,checkedAt){
 }
 function liveApplyStoredSnapshots(samples,keepEstimate=false){
  if(!samples?.length)return false;
- liveSnapshots=samples;liveRenderSnapshotHistory();
+ liveSnapshots=liveFilterHistoricalDips(samples);samples=liveSnapshots;livePendingDrop=null;liveRenderSnapshotHistory();
  const last=samples.at(-1),rates=liveMeasuredRates(samples);
  $('liveActual').textContent=fmt(last.views);
  $('liveChecked').textContent=localDate(new Date(last.time).toISOString());
@@ -2016,6 +2084,12 @@ async function liveFetchSnapshot(){if(!window.liveComparing||!liveTrack||liveBus
  // estimate without resetting it; reduce its rate on each unchanged snapshot.
  const unchanged=!!previous&&views===previous.views;
  if(previous&&timestamp<=previous.time){liveMessage('ข้าม Snapshot ที่เวลาไม่ใหม่กว่ารายการล่าสุด');return;}
+ const dropCheck=liveCheckDrop(id,views,timestamp,previous);
+ if(!dropCheck.accept){
+  liveMessage('พักยอด API ที่ต่ำกว่ายอดล่าสุด ('+fmt(views)+' < '+fmt(previous.views)+') · รอยืนยัน '+dropCheck.count+'/3 รอบ · ไม่บันทึก Snapshot และไม่เปลี่ยนความเร็ว');
+  return;
+ }
+
  liveSnapshots.push({views,time:timestamp});liveSnapshots=liveSnapshots.filter(x=>x.time>=Date.now()-LIVE_RETENTION_MS).slice(-1500);liveRenderSnapshotHistory();
  void liveSaveSnapshot(id,views,new Date(timestamp).toISOString());
  $('liveActual').textContent=fmt(views);$('liveChecked').textContent=localDate(checkedAt);
