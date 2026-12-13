@@ -816,8 +816,8 @@ a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color
 </section></section>
 
 <section id="livePanel" class="hide music-rankings">
- <div class="mr-intro"><div><div class="mr-eyebrow">◉ ON-DEMAND LIVE TRACKING</div><h2>Live View Counter</h2><p>ยอดวิวคาดการณ์ทุกวินาที · อ่าน Snapshot ที่บันทึกได้โดยไม่ใช้ API · Auto Sync ทุก 40 วินาที</p></div><button type="button" id="liveFullscreen" class="mr-refresh">⛶ Fullscreen</button></div>
- <div class="live-mode-toolbar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 16px"><button type="button" class="mr-refresh" id="liveSingleMode" aria-pressed="true">เพลงเดียว</button><button type="button" class="mr-refresh" id="liveCompareMode" aria-pressed="false">เปรียบเทียบ 2 เพลง</button><span class="muted">กดเปรียบเทียบ → ค้นหาและเลือกเพลงฝั่งซ้ายและขวา → ดูยอดวิ่งพร้อมกัน · Sync แยกทุก 40 วินาที</span></div>
+ <div class="mr-intro"><div><div class="mr-eyebrow">◉ ON-DEMAND LIVE TRACKING</div><h2>Live View Counter</h2><p>ยอดวิวคาดการณ์ทุกวินาที · อ่าน Snapshot ที่บันทึกได้โดยไม่ใช้ API · Auto Sync ทุก 25 วินาที</p></div><button type="button" id="liveFullscreen" class="mr-refresh">⛶ Fullscreen</button></div>
+ <div class="live-mode-toolbar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 16px"><button type="button" class="mr-refresh" id="liveSingleMode" aria-pressed="true">เพลงเดียว</button><button type="button" class="mr-refresh" id="liveCompareMode" aria-pressed="false">เปรียบเทียบ 2 เพลง</button><span class="muted">กดเปรียบเทียบ → ค้นหาและเลือกเพลงฝั่งซ้ายและขวา → ดูยอดวิ่งพร้อมกัน · Sync แยกทุก 25 วินาที</span></div>
  <div id="liveCompareLayout" class="live-compare-layout">
  <div class="mr-panel live-shell" id="liveFirstShell"><h3 class="live-compare-song-label" style="display:none;margin:0 0 12px">เพลงที่ 1</h3>
   <div class="live-search-row"><input id="liveQuery" type="search" placeholder="ค้นหาชื่อเพลง หรือวาง YouTube URL / Video ID" aria-label="ค้นหาเพลง"><button type="button" id="liveFind" class="mr-refresh">⌕ ค้นหา</button></div>
@@ -911,6 +911,23 @@ const SUPABASE_URL='https://yrleotzegcglcaebhugm.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_8EJl2z1ha2kS7GYow9MzWA_eTjltIbz';
 const $=id=>document.getElementById(id);
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let musicRole='user';
+const musicIsStaff=()=>musicRole==='owner'||musicRole==='admin';
+async function musicLoadRole(){
+ const {data,error}=await supabase.rpc('music_my_role');
+ if(error){
+  // Older databases may not have the optional RBAC helper yet.
+  // Fail closed: never infer admin/owner permissions from the client.
+  if(error.code==='PGRST202'||/Could not find the function public\.music_my_role/i.test(error.message||'')){
+   musicRole='user';
+   console.warn('[Music Analytics] music_my_role RPC missing; using owner-scoped user permissions. Install RBAC SQL for staff access.');
+  }else{throw new Error('ตรวจสอบสิทธิ์ผู้ใช้ไม่สำเร็จ: '+error.message);}
+ }else{
+  musicRole=['owner','admin','user'].includes(data)?data:'user';
+ }
+ $('account').textContent=(user?.email||'')+' · '+musicRole.toUpperCase();
+}
+
 const fmt=n=>Number(n||0).toLocaleString('en-US');
 const currentYear=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Bangkok',year:'numeric'}).format(new Date());
 const localDate=t=>{if(!t)return '—';const d=new Date(t);if(!Number.isFinite(d.getTime()))return '—';const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(d);const v=k=>parts.find(x=>x.type===k)?.value;return `${v('year')}-${v('month')}-${v('day')} ${v('hour')}:${v('minute')}:${v('second')}`};
@@ -953,8 +970,8 @@ function renderYears(){const bar=$('yearBar');bar.replaceChildren();for(let y=Nu
 const archive=selectedYear!==Number(currentYear);$('syncMode').textContent=archive?'◉ MANUAL SYNC ONLY':'◉ SMART SYNC';$('yearPolicy').textContent=archive?'Archive · Manual Sync (except active View Goals)':'Current year · automatic sync policy';$('syncYear').classList.toggle('hide',!archive);$('syncYear').textContent='⟳ Sync All '+selectedYear}
 renderYears();
 function setMessage(msg,isError=false){$('message').textContent=msg;$('message').className=isError?'error':'muted'}
-function showLogin(){liveLeave();user=null;$('loginPanel').classList.remove('hide');$('dashboard').classList.add('hide');$('analyticsDashboard').classList.add('hide');$('libraryPanel').classList.add('hide');$('goalsPanel').classList.add('hide');$('monitorPanel').classList.add('hide');$('logout').classList.add('hide');$('artistPanel').classList.add('hide');$('livePanel').classList.add('hide');$('artistAdminPanel').classList.add('hide');$('adminArtistNav').classList.add('hide');$('account').textContent='';stopTimers()}
-function showDashboard(u){activePage='Rankings';$('pageTitle').textContent='Rankings';document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page==='Rankings'));user=u;$('loginPanel').classList.add('hide');$('dashboard').classList.remove('hide');$('libraryPanel').classList.add('hide');$('goalsPanel').classList.add('hide');$('monitorPanel').classList.add('hide');$('logout').classList.remove('hide');$('account').textContent=u.email||'เข้าสู่ระบบแล้ว';startTimers();loadRankings();loadMusicLibrary();loadAllMusic();checkArtistAdmin().then(()=>restoreRoute())}
+function showLogin(){liveLeave();user=null;musicRole='user';$('loginPanel').classList.remove('hide');$('dashboard').classList.add('hide');$('analyticsDashboard').classList.add('hide');$('libraryPanel').classList.add('hide');$('goalsPanel').classList.add('hide');$('monitorPanel').classList.add('hide');$('logout').classList.add('hide');$('artistPanel').classList.add('hide');$('livePanel').classList.add('hide');$('artistAdminPanel').classList.add('hide');$('adminArtistNav').classList.add('hide');$('account').textContent='';stopTimers()}
+async function showDashboard(u){activePage='Rankings';$('pageTitle').textContent='Rankings';document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page==='Rankings'));user=u;$('loginPanel').classList.add('hide');$('dashboard').classList.remove('hide');$('libraryPanel').classList.add('hide');$('goalsPanel').classList.add('hide');$('monitorPanel').classList.add('hide');$('logout').classList.remove('hide');$('account').textContent=u.email||'เข้าสู่ระบบแล้ว';try{await musicLoadRole()}catch(e){alert(e.message);showLogin();return}startTimers();loadRankings();loadMusicLibrary();loadAllMusic();checkArtistAdmin().then(()=>restoreRoute())}
 function stopTimers(){if(heartbeatTimer)clearInterval(heartbeatTimer);if(refreshTimer)clearInterval(refreshTimer);heartbeatTimer=refreshTimer=null}
 async function heartbeat(){if(!user||document.visibilityState!=='visible')return;const {error}=await supabase.from('ranking_presence').upsert({owner_id:user.id,seen_at:new Date().toISOString()},{onConflict:'owner_id'});if(error)console.warn('Heartbeat:',error.message)}
 function startTimers(){stopTimers();heartbeat();heartbeatTimer=setInterval(heartbeat,30000);refreshTimer=setInterval(()=>{if(document.visibilityState==='visible'&&activePage==='Rankings')loadRankings();else if(document.visibilityState==='visible'&&activePage==='View Goals')loadGoals();else if(document.visibilityState==='visible'&&activePage==='Sync Monitoring')loadMonitoring()},60000)}
@@ -1173,13 +1190,11 @@ $('addMusicForm').addEventListener('submit',async e=>{
  if(new Date(published_at).getTime()>Date.now()){musicFeedback('วันเผยแพร่ต้องไม่เป็นเวลาในอนาคต',true);return}
  libraryBusy=true;$('musicSubmit').disabled=true;musicFeedback('กำลังตรวจสอบเพลงซ้ำ…');
  try{
-  const {data:duplicate,error:checkError}=await supabase.from('music_videos').select('id,title').eq('youtube_id',id).limit(1);
-  if(checkError)throw checkError;
-  if(duplicate?.length){musicFeedback('เพลงนี้มีอยู่แล้ว: '+duplicate[0].title,true);return}
-  musicFeedback('กำลังบันทึกเพลง…');
-  const {data:created,error}=await supabase.from('music_videos').insert({owner_id:user.id,youtube_id:id,title,published_at}).select('id').single();
-  if(error){if(error.code==='23505')throw new Error('เพลงนี้ถูกเพิ่มไปแล้ว (Duplicate)');throw error}
-  let artistMessage='';try{const count=await saveNewSongArtists(created.id);artistMessage=count?' · ผูกศิลปิน '+count+' ราย':''}catch(artistError){artistMessage=' · ⚠ บันทึกเพลงแล้ว แต่ผูกศิลปินไม่สำเร็จ: '+artistError.message+' (แก้ไขได้ใน Music Library)'}
+  musicFeedback('กำลังบันทึกเพลงเข้าคลังส่วนตัว…');
+  const {data:createdId,error}=await supabase.rpc('music_add_to_library',{p_youtube_id:id,p_title:title,p_published_at:published_at});
+  if(error)throw error;
+  const created={id:createdId};
+  let artistMessage='';try{const {data:canonical}=await supabase.from('music_videos').select('owner_id').eq('id',created.id).single();const count=canonical?.owner_id===user.id?await saveNewSongArtists(created.id):0;artistMessage=count?' · ผูกศิลปิน '+count+' ราย':''}catch(artistError){artistMessage=' · ⚠ บันทึกเพลงแล้ว แต่ผูกศิลปินไม่สำเร็จ: '+artistError.message+' (แก้ไขได้ใน Music Library)'}
   $('addMusicForm').reset();musicFeedback('เพิ่มเพลงสำเร็จ ✓'+artistMessage+' · เพลงจะปรากฏใน Rankings ตามปีเผยแพร่');
   await loadMusicLibrary();await loadAllMusic();if(activePage==='Rankings')await loadRankings();
  }catch(err){musicFeedback('เพิ่มเพลงไม่สำเร็จ: '+(err?.message||'Unknown error'),true)}
@@ -1190,7 +1205,7 @@ async function loadMusicLibrary(){if(!user)return;const parent=$('musicList');pa
  if(error){parent.textContent='โหลดรายการไม่สำเร็จ: '+error.message+(error.code==='42703'||error.code==='PGRST204'?' · โปรดรัน SQL เพิ่มคอลัมน์ created_at ตามคู่มือ':'');return}
  parent.replaceChildren();if(!data?.length){const p=document.createElement('p');p.className='library-empty';p.textContent='ยังไม่มีเพลงใน Library';parent.append(p);return}
  for(const v of data){const row=document.createElement('div');row.className='library-entry';const img=document.createElement('img');img.loading='lazy';img.alt='';img.src='https://i.ytimg.com/vi/'+encodeURIComponent(v.youtube_id)+'/mqdefault.jpg';
- const info=document.createElement('div'),title=document.createElement('strong'),date=document.createElement('small');title.textContent=v.title;date.textContent='เพิ่มเมื่อ: '+localDate(v.created_at)+' · เผยแพร่: '+localDate(v.published_at);info.append(title,date);const actions=document.createElement('div');actions.className='library-actions library-recent-actions';const edit=libraryIcon('edit'),del=libraryIcon('delete');edit.addEventListener('click',()=>openLibraryEdit(v));del.addEventListener('click',()=>openLibraryDelete(v));actions.append(edit,del);row.append(img,info,actions);parent.append(row)}
+ const info=document.createElement('div'),title=document.createElement('strong'),date=document.createElement('small');title.textContent=v.title;date.textContent='เพิ่มเมื่อ: '+localDate(v.created_at)+' · เผยแพร่: '+localDate(v.published_at);info.append(title,date);const actions=document.createElement('div');actions.className='library-actions library-recent-actions';const edit=libraryIcon('edit'),del=libraryIcon('delete');edit.addEventListener('click',()=>openLibraryEdit(v));del.addEventListener('click',()=>openLibraryDelete(v));if(musicIsStaff()||v.owner_id===user.id)actions.append(edit);actions.append(del);row.append(img,info,actions);parent.append(row)}
 }
 $('musicReload').addEventListener('click',async()=>{await loadMusicLibrary();await loadAllMusic()});
 
@@ -1199,7 +1214,7 @@ let libraryAll=[],libraryPage=0,libraryEditTarget=null,libraryDeleteTarget=null,
 let libraryPageSize=10;
 function libraryDuration(seconds){if(seconds==null)return '—';let s=Number(seconds);if(!Number.isFinite(s)||s<0)return '—';s=Math.floor(s);const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;return [d?d+'d':null,h?h+'h':null,m?m+'m':null,s+'s'].filter(Boolean).join(' ')}
 function libraryIcon(kind){const b=document.createElement('button');b.type='button';b.className='library-icon'+(kind==='delete'?' danger':'');b.title=kind==='delete'?'ลบเพลง':'แก้ไขเพลง';b.setAttribute('aria-label',b.title);b.innerHTML=kind==='delete'?'<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 20h9M4 17.5V20h2.5L19 7.5 16.5 5 4 17.5ZM14.5 7l2.5 2.5"/></svg>';return b}
-async function libraryFetchAll(table,fields,extra){const out=[];for(let start=0;;start+=1000){let q=supabase.from(table).select(fields);if(table!=='video_current_stats')q=q.eq('owner_id',user.id);q=q.range(start,start+999);if(extra)q=extra(q);const {data,error}=await q;if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break}return out}
+async function libraryFetchAll(table,fields,extra){const out=[];for(let start=0;;start+=1000){let q=supabase.from(table).select(fields);/* RLS determines the visible cohort; do not filter by original creator. */q=q.range(start,start+999);if(extra)q=extra(q);const {data,error}=await q;if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break}return out}
 async function loadAllMusic(){if(!user)return;const serial=++libraryLoadSerial;const feedback=$('libraryManageFeedback');feedback.textContent='';$('libraryAllRows').innerHTML='<tr><td colspan="5">กำลังโหลดเพลง…</td></tr>';
  try{const videos=await libraryFetchAll('music_videos','id,owner_id,youtube_id,title,published_at,first_day_views,time_to_1m_seconds');const stats=await libraryFetchAll('video_current_stats','video_id,views');if(serial!==libraryLoadSerial)return;const statsMap=new Map(stats.map(x=>[x.video_id,x.views]));libraryAll=videos.map(x=>({...x,views:statsMap.get(x.id)??0})).sort((a,b)=>Number(b.views)-Number(a.views)||a.id.localeCompare(b.id));libraryPage=0;renderAllMusic()}
  catch(e){if(serial!==libraryLoadSerial)return;$('libraryAllRows').replaceChildren();const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='โหลดเพลงไม่สำเร็จ: '+(e.message||e);tr.append(td);$('libraryAllRows').append(tr);feedback.textContent='Supabase: '+(e.code?'['+e.code+'] ':'')+(e.message||String(e))}
@@ -1247,7 +1262,7 @@ function renderAllMusic(){const q=$('libraryFilter').value.trim().toLocaleLowerC
  const song=document.createElement('td'),wrap=document.createElement('div');wrap.className='library-song';const img=document.createElement('img');img.loading='lazy';img.alt='';img.src='https://i.ytimg.com/vi/'+encodeURIComponent(v.youtube_id)+'/mqdefault.jpg';const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+encodeURIComponent(v.youtube_id);a.target='_blank';a.rel='noopener noreferrer';a.textContent=v.title;wrap.append(img,a);song.append(wrap);tr.append(song);
  const views=document.createElement('td');views.className='library-views';views.textContent=fmt(v.views);tr.append(views);
  const published=document.createElement('td');published.className='library-published';const date=document.createElement('div');date.textContent=localDate(v.published_at);const sub=document.createElement('div');sub.className='library-substats';sub.textContent='FIRST DAY VIEWS: '+(v.first_day_views==null?'—':fmt(v.first_day_views))+'  |  TIME TO 1M: '+libraryDuration(v.time_to_1m_seconds);published.append(date,sub);tr.append(published);
- const actions=document.createElement('td'),buttons=document.createElement('div');buttons.className='library-actions';const edit=libraryIcon('edit'),del=libraryIcon('delete');edit.addEventListener('click',()=>openLibraryEdit(v));del.addEventListener('click',()=>openLibraryDelete(v));buttons.append(edit,del);actions.append(buttons);tr.append(actions);body.append(tr)}
+ const actions=document.createElement('td'),buttons=document.createElement('div');buttons.className='library-actions';const edit=libraryIcon('edit'),del=libraryIcon('delete');edit.addEventListener('click',()=>openLibraryEdit(v));del.addEventListener('click',()=>openLibraryDelete(v));if(musicIsStaff()||v.owner_id===user.id)buttons.append(edit);buttons.append(del);actions.append(buttons);tr.append(actions);body.append(tr)}
  $('libraryShowing').textContent=`แสดง ${filtered.length?libraryPage*effectivePageSize+1:0}–${Math.min((libraryPage+1)*effectivePageSize,filtered.length)} จาก ${filtered.length} เพลง`;$('libraryPrev').disabled=libraryPage===0;$('libraryNext').disabled=libraryPage>=totalPages-1}
 $('libraryPageSize').addEventListener('change',e=>{libraryPageSize=e.target.value==='all'?Infinity:Number(e.target.value);libraryPage=0;renderAllMusic()});$('libraryFilter').addEventListener('input',()=>{libraryPage=0;renderAllMusic()});$('libraryPrev').addEventListener('click',()=>{if(libraryPage>0){libraryPage--;renderAllMusic()}});$('libraryNext').addEventListener('click',()=>{libraryPage++;renderAllMusic()});
 function closeLibraryModal(id){if(libraryManageBusy)return;$(id).hidden=true;if(id==='libraryEditModal')libraryEditTarget=null;else libraryDeleteTarget=null}
@@ -1262,11 +1277,11 @@ $('libraryEditTTM').addEventListener('input',updateLibraryTimePreview);$('librar
 function parseOptionalInteger(id){const raw=$(id).value.trim();if(raw==='')return null;if(!/^\d+$/.test(raw)||!Number.isSafeInteger(Number(raw)))throw new Error('กรุณากรอกตัวเลขจำนวนเต็มตั้งแต่ 0 ขึ้นไป');return Number(raw)}
 $('libraryEditForm').addEventListener('submit',async e=>{e.preventDefault();if(!user||!libraryEditTarget||libraryManageBusy)return;const title=$('libraryEditName').value.trim();if(!title){$('libraryEditStatus').textContent='กรุณาระบุชื่อเพลง';return}let first_day_views,time_to_1m_seconds;try{first_day_views=parseOptionalInteger('libraryEditFDV');time_to_1m_seconds=parseOptionalInteger('libraryEditTTM')}catch(err){$('libraryEditStatus').textContent=err.message;return}
  const v=libraryEditTarget;
- libraryManageBusy=true;$('libraryEditSave').disabled=true;$('libraryEditStatus').textContent='กำลังบันทึก…';try{const {data,error}=await supabase.from('music_videos').update({title,first_day_views,time_to_1m_seconds}).eq('id',v.id).eq('owner_id',user.id).select('id');if(error)throw error;if(!data?.length)throw new Error('ไม่พบรายการที่แก้ไข หรือไม่มีสิทธิ์ UPDATE');await saveVideoArtists(v.id);$('libraryEditModal').hidden=true;libraryEditTarget=null;$('libraryManageFeedback').textContent='บันทึกการแก้ไขสำเร็จ ✓';await Promise.all([loadAllMusic(),loadMusicLibrary()]);if(activePage==='Rankings')await loadRankings()}
+ libraryManageBusy=true;$('libraryEditSave').disabled=true;$('libraryEditStatus').textContent='กำลังบันทึก…';try{const {data,error}=await supabase.from('music_videos').update({title,first_day_views,time_to_1m_seconds}).eq('id',v.id).select('id');if(error)throw error;if(!data?.length)throw new Error('ไม่พบรายการที่แก้ไข หรือไม่มีสิทธิ์ UPDATE');await saveVideoArtists(v.id);$('libraryEditModal').hidden=true;libraryEditTarget=null;$('libraryManageFeedback').textContent='บันทึกการแก้ไขสำเร็จ ✓';await Promise.all([loadAllMusic(),loadMusicLibrary()]);if(activePage==='Rankings')await loadRankings()}
  catch(err){$('libraryEditStatus').textContent='แก้ไขไม่สำเร็จ: '+(err.message||err)}finally{libraryManageBusy=false;$('libraryEditSave').disabled=false}});
 function openLibraryDelete(v){libraryDeleteTarget=v;$('libraryDeleteSong').textContent='ต้องการลบ “'+v.title+'” ออกจากคลังใช่หรือไม่?';$('libraryDeleteStatus').textContent='';$('libraryDeleteModal').hidden=false;$('libraryDeleteCancel').focus()}
 $('libraryDeleteCancel').addEventListener('click',()=>closeLibraryModal('libraryDeleteModal'));
-$('libraryDeleteConfirm').addEventListener('click',async()=>{if(!user||!libraryDeleteTarget||libraryManageBusy)return;libraryManageBusy=true;$('libraryDeleteConfirm').disabled=true;$('libraryDeleteStatus').textContent='กำลังลบเพลง…';try{const v=libraryDeleteTarget;const {data,error}=await supabase.from('music_videos').delete().eq('id',v.id).eq('owner_id',user.id).select('id');if(error)throw error;if(!data?.length)throw new Error('ไม่พบรายการที่ลบ หรือไม่มีสิทธิ์ DELETE');$('libraryDeleteModal').hidden=true;libraryDeleteTarget=null;$('libraryManageFeedback').textContent='ลบเพลงสำเร็จ ✓';await Promise.all([loadAllMusic(),loadMusicLibrary()]);if(activePage==='Rankings')await loadRankings()}
+$('libraryDeleteConfirm').addEventListener('click',async()=>{if(!user||!libraryDeleteTarget||libraryManageBusy)return;libraryManageBusy=true;$('libraryDeleteConfirm').disabled=true;$('libraryDeleteStatus').textContent='กำลังลบเพลง…';try{const v=libraryDeleteTarget;const result=await supabase.rpc('music_remove_from_library',{p_video_id:v.id,p_delete_globally:false});if(result.error)throw result.error;$('libraryDeleteModal').hidden=true;libraryDeleteTarget=null;$('libraryManageFeedback').textContent='ลบเพลงสำเร็จ ✓';await Promise.all([loadAllMusic(),loadMusicLibrary()]);if(activePage==='Rankings')await loadRankings()}
  catch(err){$('libraryDeleteStatus').textContent='ลบไม่สำเร็จ: '+(err.message||err)}finally{libraryManageBusy=false;$('libraryDeleteConfirm').disabled=false}});
 for(const id of ['libraryEditModal','libraryDeleteModal']){$(id).addEventListener('click',e=>{if(e.target===$(id))closeLibraryModal(id)})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('libraryEditModal').hidden)closeLibraryModal('libraryEditModal');if(!$('libraryDeleteModal').hidden)closeLibraryModal('libraryDeleteModal')}});
@@ -1274,8 +1289,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('libraryEditM
 
 // Artist Management & Analytics — uses existing cached YouTube statistics; no API requests.
 let isArtistAdmin=false,artistList=[],artistEditId=null,artistCache=null,artistComparison=[];
-async function checkArtistAdmin(){if(!user)return;const {data,error}=await supabase.from('music_admins').select('user_id').eq('user_id',user.id).maybeSingle();isArtistAdmin=!error&&!!data;$('adminArtistNav').classList.toggle('hide',!isArtistAdmin)}
-async function fetchArtists(){const {data,error}=await supabase.from('artists').select('id,name,is_active').eq('owner_id',user.id).order('name');if(error)throw error;artistList=data||[];return artistList}
+async function checkArtistAdmin(){if(!user)return;isArtistAdmin=musicIsStaff();$('adminArtistNav').classList.toggle('hide',!isArtistAdmin)}
+async function fetchArtists(){const {data,error}=await supabase.from('artists').select('id,name,is_active').order('name');if(error)throw error;artistList=data||[];return artistList}
 async function loadArtistAdmin(){if(!isArtistAdmin)return;try{await fetchArtists();const body=$('artistAdminRows');body.replaceChildren();for(const a of artistList){const tr=document.createElement('tr');for(const value of [a.name,a.is_active?'ใช้งาน':'ปิดใช้งาน']){const td=document.createElement('td');td.textContent=value;tr.append(td)}const td=document.createElement('td');const edit=document.createElement('button');edit.textContent='แก้ไข';edit.onclick=()=>{artistEditId=a.id;$('artistAdminEditName').value=a.name;$('artistAdminEditStatus').textContent='';$('artistAdminEditModal').hidden=false;$('artistAdminEditName').focus();$('artistAdminEditName').select()};const toggle=document.createElement('button');toggle.textContent=a.is_active?'ปิดใช้งาน':'เปิดใช้งาน';toggle.onclick=async()=>{const {error}=await supabase.from('artists').update({is_active:!a.is_active}).eq('id',a.id);$('artistAdminStatus').textContent=error?error.message:'เปลี่ยนสถานะแล้ว';if(!error)await loadArtistAdmin()};td.append(edit,' ',toggle);tr.append(td);body.append(tr)}}catch(e){$('artistAdminStatus').textContent=e.message}}
 function closeArtistAdminEdit(){if($('artistAdminEditSave').disabled)return;$('artistAdminEditModal').hidden=true;artistEditId=null}
 $('artistAdminEditCancel').onclick=closeArtistAdminEdit;
@@ -1517,12 +1532,12 @@ async function loadGoals(){if(!user)return;$('goalStatus').textContent='กำ�
   libraryFetchAll('music_videos','id,title,youtube_id,published_at'),
   libraryFetchAll('video_current_stats','video_id,views,checked_at')
  ]);
- goalVideos=v;goalInactive=g.filter(x=>!x.active);goalStats=new Map(s.map(x=>[x.video_id,x]));const vm=new Map(v.map(x=>[x.id,x]));goalRows=g.filter(x=>x.active).map(x=>({...x,...(vm.get(x.video_id)||{}),views:goalStats.get(x.video_id)?.views??0,checked_at:goalStats.get(x.video_id)?.checked_at}));
+ goalVideos=v;goalInactive=g.filter(x=>!x.active);goalStats=new Map(s.map(x=>[x.video_id,x]));const vm=new Map(v.map(x=>[x.id,x]));goalRows=g.filter(x=>x.active).map(x=>({...(vm.get(x.video_id)||{}),...x,views:goalStats.get(x.video_id)?.views??0,checked_at:goalStats.get(x.video_id)?.checked_at}));
  $('goalCount').textContent=fmt(goalRows.length);$('goalNearCount').textContent=fmt(goalRows.filter(x=>goalPercent(x)>=90).length);
  renderGoals();$('goalStatus').textContent='';
  }catch(e){$('goalStatus').textContent='โหลด View Goals ไม่สำเร็จ: '+(e.message||e)}}
 function renderGoals(){const list=$('goalList'),q=$('goalSearch').value.trim().toLowerCase();list.replaceChildren();const filtered=goalRows.filter(x=>(x.title||'').toLowerCase().includes(q)||(x.youtube_id||'').toLowerCase().includes(q));if(!filtered.length){const d=document.createElement('div');d.className='goal-empty';d.textContent='ยังไม่มีเพลงที่กำลังติดตาม';list.append(d);return}
- for(const v of filtered){const card=document.createElement('div');card.className='goal-entry';const img=document.createElement('img');img.alt='';img.loading='lazy';img.src='https://i.ytimg.com/vi/'+encodeURIComponent(v.youtube_id||'')+'/mqdefault.jpg';const center=document.createElement('div');const title=document.createElement('div');title.className='goal-name';title.textContent=v.title||v.youtube_id;const tag=document.createElement('span');tag.className='goal-pending';tag.textContent='GOAL PENDING';title.append(' ',tag);const sub=document.createElement('div');sub.className='goal-sub';sub.textContent='ปล่อย: '+localDate(v.published_at)+' · Sync ล่าสุด: '+localDate(v.checked_at);const stats=document.createElement('div');stats.className='goal-stats';stats.textContent='ยอดวิว '+fmt(v.views)+'  ·  เป้าหมายถัดไป '+fmt(v.next_goal)+'  ·  เหลือ '+fmt(Math.max(0,Number(v.next_goal)-Number(v.views)))+'  ·  ทุก '+fmt(v.interval_views)+' วิว';const bar=document.createElement('div');bar.className='goal-bar';const fill=document.createElement('div');fill.style.width=goalPercent(v)+'%';bar.append(fill);center.append(title,sub,stats,bar);const actions=document.createElement('div');actions.className='library-actions';const edit=libraryIcon('edit'),stop=libraryIcon('delete');stop.title='หยุดติดตาม';stop.setAttribute('aria-label','หยุดติดตาม');edit.addEventListener('click',()=>openGoalModal(v));stop.addEventListener('click',()=>{goalRemove=v;$('goalRemoveName').textContent='หยุดติดตาม “'+v.title+'” ?';$('goalRemoveStatus').textContent='';$('goalRemoveModal').hidden=false});actions.append(edit,stop);card.append(img,center,actions);list.append(card)}
+ for(const v of filtered){const card=document.createElement('div');card.className='goal-entry';const img=document.createElement('img');img.alt='';img.loading='lazy';img.src='https://i.ytimg.com/vi/'+encodeURIComponent(v.youtube_id||'')+'/mqdefault.jpg';const center=document.createElement('div');const title=document.createElement('div');title.className='goal-name';title.textContent=v.title||v.youtube_id;const tag=document.createElement('span');tag.className='goal-pending';tag.textContent='GOAL PENDING';title.append(' ',tag);const sub=document.createElement('div');sub.className='goal-sub';sub.textContent='ปล่อย: '+localDate(v.published_at)+' · Sync ล่าสุด: '+localDate(v.checked_at);const stats=document.createElement('div');stats.className='goal-stats';stats.textContent='ยอดวิว '+fmt(v.views)+'  ·  เป้าหมายถัดไป '+fmt(v.next_goal)+'  ·  เหลือ '+fmt(Math.max(0,Number(v.next_goal)-Number(v.views)))+'  ·  ทุก '+fmt(v.interval_views)+' วิว';const bar=document.createElement('div');bar.className='goal-bar';const fill=document.createElement('div');fill.style.width=goalPercent(v)+'%';bar.append(fill);center.append(title,sub,stats,bar);const actions=document.createElement('div');actions.className='library-actions';const edit=libraryIcon('edit'),stop=libraryIcon('delete');stop.title='หยุดติดตาม';stop.setAttribute('aria-label','หยุดติดตาม');edit.addEventListener('click',()=>openGoalModal(v));stop.addEventListener('click',()=>{goalRemove=v;$('goalRemoveName').textContent='หยุดติดตาม “'+v.title+'” ?';$('goalRemoveStatus').textContent='';$('goalRemoveModal').hidden=false});if(musicIsStaff()||v.owner_id===user.id)actions.append(edit,stop);card.append(img,center,actions);list.append(card)}
 }
 // Completed Goals and milestone history: read-only; never mutates milestones.
 let goalHistoryData=[],goalHistoryPage=0,goalHistoryLoaded=false,goalHistoryLoading=false;
@@ -1558,11 +1573,11 @@ function renderGoalSuggestions(){const list=$('goalSuggestions');list.replaceChi
 function updateGoalPreview(){const selected=goalVideos.find(v=>v.id===$('goalVideo').value),step=goalIntervalValue();$('goalCustomWrap').hidden=$('goalInterval').value!=='custom';$('goalCustom').required=$('goalInterval').value==='custom';if(!selected||!Number.isSafeInteger(step)||step<1){$('goalPreview').textContent='เลือกเพลงจากรายการแนะนำและกำหนดช่วงเป้าหมาย';return}const views=Number(goalStats.get(selected.id)?.views||0);const next=(Math.floor(views/step)+1)*step;$('goalPreview').textContent='ยอดวิวล่าสุด '+fmt(views)+' → เริ่มที่ '+fmt(next)+' (ไม่แจ้งย้อนหลัง)'}
 function openGoalModal(v=null){goalEdit=v;$('goalModalTitle').textContent=v?'แก้ไขช่วงเป้าหมาย':'เพิ่มเพลงใน View Goals';$('goalVideo').value=v?.video_id||'';$('goalVideoSearch').value=v?.title||'';$('goalVideoSearch').readOnly=!!v;$('goalSuggestions').hidden=true;const interval=v?Number(v.interval_views):1000000;$('goalInterval').value=[100000,500000,1000000,5000000].includes(interval)?String(interval):'custom';$('goalCustom').value=v?String(interval):'250000';$('goalModalStatus').textContent='';$('goalModal').hidden=false;updateGoalPreview()}
 $('goalOpen').addEventListener('click',()=>openGoalModal());$('goalCancel').addEventListener('click',()=>{$('goalModal').hidden=true});$('goalVideoSearch').addEventListener('input',renderGoalSuggestions);$('goalInterval').addEventListener('change',updateGoalPreview);$('goalCustom').addEventListener('input',updateGoalPreview);$('goalRefresh').addEventListener('click',loadGoals);$('goalSearch').addEventListener('input',renderGoals);
-$('goalForm').addEventListener('submit',async e=>{e.preventDefault();if(!user||goalBusy)return;const interval=goalIntervalValue(),video_id=$('goalVideo').value;if(!Number.isSafeInteger(interval)||interval<1||interval>1000000000000||!video_id){$('goalModalStatus').textContent='ช่วงเป้าหมายต้องเป็นจำนวนเต็มตั้งแต่ 1 ถึง 1,000,000,000,000';return}goalBusy=true;$('goalSave').disabled=true;try{let result;if(goalEdit){result=await supabase.from('rolling_view_goals').update({interval_views:interval,active:true}).eq('id',goalEdit.id).eq('owner_id',user.id).select('id')}else{const previous=goalInactive.find(x=>x.video_id===video_id);result=previous?await supabase.from('rolling_view_goals').update({interval_views:interval,active:true}).eq('id',previous.id).eq('owner_id',user.id).select('id'):await supabase.from('rolling_view_goals').insert({video_id,owner_id:user.id,interval_views:interval}).select('id')}if(result.error)throw result.error;if(!result.data?.length)throw new Error('ไม่มีสิทธิ์บันทึกหรือไม่พบรายการ');$('goalModal').hidden=true;await loadGoals();if(!goalEdit){$('goalStatus').textContent='บันทึกแล้ว กำลัง Sync เพลงใหม่…';try{const {data,error}=await supabase.functions.invoke('ranking-sync',{body:{action:'sync_goal',video_id}});if(error)throw error;if(data?.error)throw new Error(data.error);window.goalLastSyncMessage=data?.synced?'ซิงก์เพลงใหม่สำเร็จ ✓':'บันทึกแล้ว · รอรอบ Cron ถัดไป (อาจติด cooldown 55 วินาที)'}catch(err){window.goalLastSyncMessage='บันทึกแล้ว · Sync ทันทีไม่สำเร็จ: '+(err.message||err)+' · Cron จะลองต่อ';}await loadGoals();$('goalStatus').textContent=window.goalLastSyncMessage||'';}}catch(err){$('goalModalStatus').textContent='บันทึกไม่สำเร็จ: '+(err.message||err)}finally{goalBusy=false;$('goalSave').disabled=false}});
-$('goalRemoveCancel').addEventListener('click',()=>{$('goalRemoveModal').hidden=true;goalRemove=null});$('goalRemoveConfirm').addEventListener('click',async()=>{if(!goalRemove||goalBusy)return;goalBusy=true;try{const {data,error}=await supabase.from('rolling_view_goals').update({active:false}).eq('id',goalRemove.id).eq('owner_id',user.id).select('id');if(error)throw error;if(!data?.length)throw new Error('ไม่พบรายการหรือไม่มีสิทธิ์');$('goalRemoveModal').hidden=true;goalRemove=null;await loadGoals()}catch(e){$('goalRemoveStatus').textContent=e.message||String(e)}finally{goalBusy=false}});
+$('goalForm').addEventListener('submit',async e=>{e.preventDefault();if(!user||goalBusy)return;const interval=goalIntervalValue(),video_id=$('goalVideo').value;if(!Number.isSafeInteger(interval)||interval<1||interval>1000000000000||!video_id){$('goalModalStatus').textContent='ช่วงเป้าหมายต้องเป็นจำนวนเต็มตั้งแต่ 1 ถึง 1,000,000,000,000';return}goalBusy=true;$('goalSave').disabled=true;try{let result;if(goalEdit){result=await supabase.from('rolling_view_goals').update({interval_views:interval,active:true}).eq('id',goalEdit.id).select('id')}else{const previous=goalInactive.find(x=>x.video_id===video_id);result=previous?await supabase.from('rolling_view_goals').update({interval_views:interval,active:true}).eq('id',previous.id).select('id'):await supabase.from('rolling_view_goals').insert({video_id,owner_id:user.id,interval_views:interval}).select('id')}if(result.error)throw result.error;if(!result.data?.length)throw new Error('ไม่มีสิทธิ์บันทึกหรือไม่พบรายการ');$('goalModal').hidden=true;await loadGoals();if(!goalEdit){$('goalStatus').textContent='บันทึกแล้ว กำลัง Sync เพลงใหม่…';try{const {data,error}=await supabase.functions.invoke('ranking-sync',{body:{action:'sync_goal',video_id}});if(error)throw error;if(data?.error)throw new Error(data.error);window.goalLastSyncMessage=data?.synced?'ซิงก์เพลงใหม่สำเร็จ ✓':'บันทึกแล้ว · รอรอบ Cron ถัดไป (อาจติด cooldown 55 วินาที)'}catch(err){window.goalLastSyncMessage='บันทึกแล้ว · Sync ทันทีไม่สำเร็จ: '+(err.message||err)+' · Cron จะลองต่อ';}await loadGoals();$('goalStatus').textContent=window.goalLastSyncMessage||'';}}catch(err){$('goalModalStatus').textContent='บันทึกไม่สำเร็จ: '+(err.message||err)}finally{goalBusy=false;$('goalSave').disabled=false}});
+$('goalRemoveCancel').addEventListener('click',()=>{$('goalRemoveModal').hidden=true;goalRemove=null});$('goalRemoveConfirm').addEventListener('click',async()=>{if(!goalRemove||goalBusy)return;if(!musicIsStaff()&&goalRemove.owner_id!==user?.id){$('goalRemoveStatus').textContent='บัญชีนี้ไม่มีสิทธิ์หยุดติดตาม Goal นี้';return}goalBusy=true;try{const {data,error}=await supabase.from('rolling_view_goals').update({active:false}).eq('id',goalRemove.id).select('id');if(error)throw error;if(!data?.length)throw new Error('ไม่พบรายการหรือไม่มีสิทธิ์');$('goalRemoveModal').hidden=true;goalRemove=null;await loadGoals()}catch(e){$('goalRemoveStatus').textContent=e.message||String(e)}finally{goalBusy=false}});
 
 // Live Counter: temporary sessions only. Saved tracks are user-scoped Supabase records.
-const LIVE_INTERVAL=40000;
+const LIVE_INTERVAL=25000;
 const LIVE_MAX_SNAPSHOT_GAP_MS=10*60*1000;
 const LIVE_STALE_START_RATE=0.19;
 const LIVE_MIN_FORECAST_RATE=0.025;
@@ -1633,7 +1648,7 @@ function liveRenderSnapshotHistory(){
  const measured=liveMeasuredRates(snapshots);note.textContent=measured?.start&&measured?.end?'ใช้จุดเริ่มต้นช่วงยอดคงที่: '+new Date(measured.start.time).toLocaleString('th-TH',{hour12:false})+' → '+new Date(measured.end.time).toLocaleString('th-TH',{hour12:false})+' · ('+fmt(measured.end.views)+' − '+fmt(measured.start.views)+') ÷ '+measured.span.toFixed(1)+' วินาที'+(measured.stale?' · เกิน 10 นาที ใช้ +0.19': ' = '+measured.recent.toFixed(4)+' วิว/วินาที'):'แถวที่ยอดเปลี่ยนใช้จุดเริ่มต้นช่วงยอดคงที่ ส่วนแถวที่ยอดไม่เปลี่ยนแสดง 0.0000 วิว/วินาที';
 }
 function liveMessage(message){$('liveStatus').textContent=message}
-function liveReset(){liveGeneration++;if(liveTickTimer)clearInterval(liveTickTimer);if(liveSyncTimer)clearInterval(liveSyncTimer);liveTickTimer=liveSyncTimer=null;liveLastApiStart=0;liveTrack=null;liveSnapshots=[];livePendingDrop=null;liveRenderSnapshotHistory();liveRate=0;liveRateSource="waiting";liveAnchorViews=null;liveAnchorTime=0;liveBusy=false;liveLastDisplayed=null;$('liveCounter').classList.remove('live-up','live-down','live-flat','live-rise','live-fall');$('liveRate').classList.remove('live-up','live-down','live-flat');$('liveDisplay').hidden=true;$('liveResults').hidden=true;$('liveQuery').value=''}
+function liveReset(){liveGeneration++;if(liveTickTimer)clearInterval(liveTickTimer);if(liveSyncTimer)clearInterval(liveSyncTimer);liveTickTimer=liveSyncTimer=null;liveLastApiStart=0;liveTrack=null;liveSnapshots=[];liveRenderSnapshotHistory();liveRate=0;liveRateSource="waiting";liveAnchorViews=null;liveAnchorTime=0;liveBusy=false;liveLastDisplayed=null;$('liveCounter').classList.remove('live-up','live-down','live-flat','live-rise','live-fall');$('liveRate').classList.remove('live-up','live-down','live-flat');$('liveDisplay').hidden=true;$('liveResults').hidden=true;$('liveQuery').value=''}
 function liveLeave(){liveReset()}
 async function liveEnter(){await liveLoadSaved();if(liveTrack&&!liveTickTimer)liveResume()}
 function livePaintDigits(counter,previous,current){
@@ -1660,7 +1675,7 @@ function liveRender(){if(!liveTrack||liveAnchorViews===null)return;liveRate=live
  const direction=liveRate>0?'live-up':liveRate<0?'live-down':'live-flat';$('liveRate').classList.remove('live-up','live-down','live-flat');$('liveRate').classList.add(direction);const label=liveRateSource==='correction'?'ยอดจริงลดลง · ใช้ความเร็วตั้งต้น +0.11':liveRateSource==='stale'?'Snapshot ห่างเกิน 10 นาที · ใช้ความเร็วตั้งต้น +0.19':liveRateSource==='initial'?'ยังไม่มี Snapshot ก่อนหน้า · ใช้ความเร็วตั้งต้น +0.19':liveRateSource==='measured'?'คำนวณจากต้นช่วงยอดคงที่ → Snapshot ที่ยอดเปลี่ยน':liveRateSource==='history'?'ประมาณจากประวัติ':liveRateSource==='waiting'?'รอ Snapshot คู่สำหรับคำนวณ':'จำลองชั่วคราว (ยังไม่มีข้อมูลความเร็วจริง)';$('liveRate').textContent=label+' '+(liveRate>0?'+':'')+liveRate.toFixed(2)+' วิว/วินาที';$('liveMinute').textContent=(liveRate>0?'+':'')+fmt(Math.round(liveRate*60));$('liveHour').textContent=(liveRate>0?'+':'')+fmt(Math.round(liveRate*3600));$('liveSave').textContent=liveSaved.some(x=>x.youtube_id===liveTrack.id)?'★ บันทึกแล้ว · ยกเลิก':'☆ บันทึกติดตาม'}
 // Use existing history when available; otherwise display a clearly marked provisional animation
 // immediately after the first real snapshot, until a second snapshot provides a measured rate.
-async function liveInitialRate(id,generation){try{const {data:video,error:ve}=await supabase.from('music_videos').select('id').eq('youtube_id',id).eq('owner_id',user.id).limit(1);if(ve||!video?.length)return;const {data:history,error:he}=await supabase.from('video_view_history').select('views,observed_at').eq('video_id',video[0].id).eq('owner_id',user.id).order('observed_at',{ascending:false}).limit(2);if(he||!history||history.length<2||generation!==liveGeneration||liveRateSource!=='provisional'||liveSnapshots.length!==1)return;const newer=history[0],older=history[1],dt=(Date.parse(newer.observed_at)-Date.parse(older.observed_at))/1000;if(dt<=0||dt>600)return;const rate=(Number(newer.views)-Number(older.views))/dt;if(!Number.isFinite(rate)||Math.abs(rate)>100000||liveRateSource!=='provisional'||liveSnapshots.length!==1)return;liveRate=rate<0?0.11:rate;liveRateSource=rate<0?'correction':'history';liveRender()}catch(e){console.warn('Live history estimate unavailable',e)}}
+async function liveInitialRate(id,generation){try{const {data:video,error:ve}=await supabase.from('music_videos').select('id').eq('youtube_id',id).limit(1);if(ve||!video?.length)return;const {data:history,error:he}=await supabase.from('video_view_history').select('views,observed_at').eq('video_id',video[0].id).order('observed_at',{ascending:false}).limit(2);if(he||!history||history.length<2||generation!==liveGeneration||liveRateSource!=='provisional'||liveSnapshots.length!==1)return;const newer=history[0],older=history[1],dt=(Date.parse(newer.observed_at)-Date.parse(older.observed_at))/1000;if(dt<=0||dt>600)return;const rate=(Number(newer.views)-Number(older.views))/dt;if(!Number.isFinite(rate)||Math.abs(rate)>100000||liveRateSource!=='provisional'||liveSnapshots.length!==1)return;liveRate=rate<0?0.11:rate;liveRateSource=rate<0?'correction':'history';liveRender()}catch(e){console.warn('Live history estimate unavailable',e)}}
 function liveResume(){if(!liveTrack||activePage!=='Live View Counter')return;if(liveTickTimer)clearInterval(liveTickTimer);if(liveSyncTimer)clearInterval(liveSyncTimer);liveTickTimer=setInterval(()=>{if(document.visibilityState==='visible')liveRender()},1000);liveSyncTimer=setInterval(()=>{if(document.visibilityState==='visible'&&!liveBusy&&Date.now()-liveLastApiStart>=LIVE_INTERVAL)void liveFetchSnapshot()},1000)}
 async function liveChoose(track){liveReset();liveTrack={id:track.id,title:track.title||track.id};const generation=liveGeneration;$('liveQuery').value=liveTrack.title;$('liveDisplay').hidden=false;$('liveTitle').textContent=liveTrack.title;$('liveThumb').src='https://i.ytimg.com/vi/'+encodeURIComponent(liveTrack.id)+'/mqdefault.jpg';$('liveCounter').classList.remove('live-up','live-down','live-flat');$('liveRate').classList.remove('live-up','live-down','live-flat');$('liveCounter').textContent='—';$('liveActual').textContent='—';$('liveChecked').textContent='—';$('liveMinute').textContent='—';$('liveHour').textContent='—';liveMessage('กำลังดึงยอดวิวจริงครั้งแรก…');liveRender();liveResume();
  try{const saved=await liveReadStoredSnapshots(liveTrack.id,generation);if(saved?.length){liveApplyStoredSnapshots(saved);liveMessage('กู้คืนประวัติ Snapshot ภายใน 24 ชั่วโมงแล้ว · กำลัง Auto Sync')}}catch(e){if(generation===liveGeneration)liveMessage('ยังอ่านประวัติไม่ได้: '+(e.message||e))}
@@ -1719,37 +1734,6 @@ function liveShowRateBreakdown(rates){
  node.textContent=rates.stale?`ช่วงที่ยอดคงที่จนถึงยอดเปลี่ยนห่าง ${(rates.span/60).toFixed(1)} นาที (เกิน 10 นาที) · ใช้ +0.1900 วิว/วิ`:`${detail} = ${rates.recent.toFixed(4)} วิว/วิ · ใช้คาดการณ์ ${rates.blended.toFixed(4)} วิว/วิ`;
 }
 // Snapshot history belongs to the signed-in user and expires after 24 hours.
-// Reject isolated stale lower API values. A genuine downward YouTube correction
-// is accepted only after three consecutive lower readings (40-second polling).
-// The raw response is logged in the browser console for diagnosis.
-let livePendingDrop=null;
-function liveCheckDrop(videoId,views,timestamp,previous){
- if(!previous||views>=previous.views){livePendingDrop=null;return {accept:true};}
- const p=livePendingDrop;
- if(!p||p.videoId!==videoId||timestamp<=p.time||views>p.ceiling){
-  livePendingDrop={videoId,ceiling:views,count:1,time:timestamp};
- }else{
-  p.count++;p.time=timestamp;p.ceiling=Math.max(p.ceiling,views);
- }
- if(livePendingDrop.count>=3){livePendingDrop=null;return {accept:true,confirmed:true};}
- console.warn('[Live Counter] Lower API response held', {videoId,views,previous:previous.views,timestamp,confirmations:livePendingDrop.count});
- return {accept:false,count:livePendingDrop.count};
-}
-// Existing stored snapshots may include transient dips from older app versions.
-// Ignore runs of fewer than 3 lower readings when building the live forecast;
-// leave the original database history untouched for auditing.
-function liveFilterHistoricalDips(samples){
- const ordered=[...samples].sort((a,b)=>a.time-b.time),result=[];
- for(let i=0;i<ordered.length;){
-  const item=ordered[i],last=result.at(-1);
-  if(!last||item.views>=last.views){result.push(item);i++;continue;}
-  let j=i;
-  while(j<ordered.length&&ordered[j].views<last.views)j++;
-  if(j-i>=3)result.push(...ordered.slice(i,j));
-  i=j;
- }
- return result;
-}
 async function liveReadStoredSnapshots(id,generation){
  const since=new Date(Date.now()-LIVE_RETENTION_MS).toISOString();
  const {data,error}=await supabase.from('live_view_snapshots').select('views,checked_at').eq('owner_id',user.id).eq('youtube_id',id).gte('checked_at',since).order('checked_at',{ascending:false}).limit(1500);
@@ -1763,7 +1747,7 @@ async function liveSaveSnapshot(id,views,checkedAt){
 }
 function liveApplyStoredSnapshots(samples,keepEstimate=false){
  if(!samples?.length)return false;
- liveSnapshots=liveFilterHistoricalDips(samples);samples=liveSnapshots;livePendingDrop=null;liveRenderSnapshotHistory();
+ liveSnapshots=samples;liveRenderSnapshotHistory();
  const last=samples.at(-1),rates=liveMeasuredRates(samples);
  $('liveActual').textContent=fmt(last.views);
  $('liveChecked').textContent=localDate(new Date(last.time).toISOString());
@@ -1801,12 +1785,6 @@ async function liveFetchSnapshot(){if(!liveTrack||liveBusy||!user||activePage!==
  // estimate without resetting it; reduce its rate on each unchanged snapshot.
  const unchanged=!!previous&&views===previous.views;
  if(previous&&timestamp<=previous.time){liveMessage('ข้าม Snapshot ที่เวลาไม่ใหม่กว่ารายการล่าสุด');return;}
- const dropCheck=liveCheckDrop(id,views,timestamp,previous);
- if(!dropCheck.accept){
-  liveMessage('พักยอด API ที่ต่ำกว่ายอดล่าสุด ('+fmt(views)+' < '+fmt(previous.views)+') · รอยืนยัน '+dropCheck.count+'/3 รอบ · ไม่บันทึก Snapshot และไม่เปลี่ยนความเร็ว');
-  return;
- }
-
  liveSnapshots.push({views,time:timestamp});liveSnapshots=liveSnapshots.filter(x=>x.time>=Date.now()-LIVE_RETENTION_MS).slice(-1500);liveRenderSnapshotHistory();
  void liveSaveSnapshot(id,views,new Date(timestamp).toISOString());
  $('liveActual').textContent=fmt(views);$('liveChecked').textContent=localDate(checkedAt);
@@ -1845,7 +1823,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 // Independent second-song counter: same snapshot, forecast, persistence and timing rules.
 (()=>{
 const $ = id => document.getElementById(id.startsWith("live") ? "compareLive"+id.slice(4) : id);
-const LIVE_INTERVAL=40000;
+const LIVE_INTERVAL=25000;
 const LIVE_MAX_SNAPSHOT_GAP_MS=10*60*1000;
 const LIVE_STALE_START_RATE=0.19;
 const LIVE_MIN_FORECAST_RATE=0.025;
@@ -1916,7 +1894,7 @@ function liveRenderSnapshotHistory(){
  const measured=liveMeasuredRates(snapshots);note.textContent=measured?.start&&measured?.end?'ใช้จุดเริ่มต้นช่วงยอดคงที่: '+new Date(measured.start.time).toLocaleString('th-TH',{hour12:false})+' → '+new Date(measured.end.time).toLocaleString('th-TH',{hour12:false})+' · ('+fmt(measured.end.views)+' − '+fmt(measured.start.views)+') ÷ '+measured.span.toFixed(1)+' วินาที'+(measured.stale?' · เกิน 10 นาที ใช้ +0.19': ' = '+measured.recent.toFixed(4)+' วิว/วินาที'):'แถวที่ยอดเปลี่ยนใช้จุดเริ่มต้นช่วงยอดคงที่ ส่วนแถวที่ยอดไม่เปลี่ยนแสดง 0.0000 วิว/วินาที';
 }
 function liveMessage(message){$('liveStatus').textContent=message}
-function liveReset(){liveGeneration++;if(liveTickTimer)clearInterval(liveTickTimer);if(liveSyncTimer)clearInterval(liveSyncTimer);liveTickTimer=liveSyncTimer=null;liveLastApiStart=0;liveTrack=null;liveSnapshots=[];livePendingDrop=null;liveRenderSnapshotHistory();liveRate=0;liveRateSource="waiting";liveAnchorViews=null;liveAnchorTime=0;liveBusy=false;liveLastDisplayed=null;$('liveCounter').classList.remove('live-up','live-down','live-flat','live-rise','live-fall');$('liveRate').classList.remove('live-up','live-down','live-flat');$('liveDisplay').hidden=true;$('liveResults').hidden=true;$('liveQuery').value=''}
+function liveReset(){liveGeneration++;if(liveTickTimer)clearInterval(liveTickTimer);if(liveSyncTimer)clearInterval(liveSyncTimer);liveTickTimer=liveSyncTimer=null;liveLastApiStart=0;liveTrack=null;liveSnapshots=[];liveRenderSnapshotHistory();liveRate=0;liveRateSource="waiting";liveAnchorViews=null;liveAnchorTime=0;liveBusy=false;liveLastDisplayed=null;$('liveCounter').classList.remove('live-up','live-down','live-flat','live-rise','live-fall');$('liveRate').classList.remove('live-up','live-down','live-flat');$('liveDisplay').hidden=true;$('liveResults').hidden=true;$('liveQuery').value=''}
 function liveLeave(){liveReset()}
 async function liveEnter(){await liveLoadSaved();if(liveTrack&&!liveTickTimer)liveResume()}
 function livePaintDigits(counter,previous,current){
@@ -1943,7 +1921,7 @@ function liveRender(){if(!liveTrack||liveAnchorViews===null)return;liveRate=live
  const direction=liveRate>0?'live-up':liveRate<0?'live-down':'live-flat';$('liveRate').classList.remove('live-up','live-down','live-flat');$('liveRate').classList.add(direction);const label=liveRateSource==='correction'?'ยอดจริงลดลง · ใช้ความเร็วตั้งต้น +0.11':liveRateSource==='stale'?'Snapshot ห่างเกิน 10 นาที · ใช้ความเร็วตั้งต้น +0.19':liveRateSource==='initial'?'ยังไม่มี Snapshot ก่อนหน้า · ใช้ความเร็วตั้งต้น +0.19':liveRateSource==='measured'?'คำนวณจากต้นช่วงยอดคงที่ → Snapshot ที่ยอดเปลี่ยน':liveRateSource==='history'?'ประมาณจากประวัติ':liveRateSource==='waiting'?'รอ Snapshot คู่สำหรับคำนวณ':'จำลองชั่วคราว (ยังไม่มีข้อมูลความเร็วจริง)';$('liveRate').textContent=label+' '+(liveRate>0?'+':'')+liveRate.toFixed(2)+' วิว/วินาที';$('liveMinute').textContent=(liveRate>0?'+':'')+fmt(Math.round(liveRate*60));$('liveHour').textContent=(liveRate>0?'+':'')+fmt(Math.round(liveRate*3600));$('liveSave').textContent=liveSaved.some(x=>x.youtube_id===liveTrack.id)?'★ บันทึกแล้ว · ยกเลิก':'☆ บันทึกติดตาม'}
 // Use existing history when available; otherwise display a clearly marked provisional animation
 // immediately after the first real snapshot, until a second snapshot provides a measured rate.
-async function liveInitialRate(id,generation){try{const {data:video,error:ve}=await supabase.from('music_videos').select('id').eq('youtube_id',id).eq('owner_id',user.id).limit(1);if(ve||!video?.length)return;const {data:history,error:he}=await supabase.from('video_view_history').select('views,observed_at').eq('video_id',video[0].id).eq('owner_id',user.id).order('observed_at',{ascending:false}).limit(2);if(he||!history||history.length<2||generation!==liveGeneration||liveRateSource!=='provisional'||liveSnapshots.length!==1)return;const newer=history[0],older=history[1],dt=(Date.parse(newer.observed_at)-Date.parse(older.observed_at))/1000;if(dt<=0||dt>600)return;const rate=(Number(newer.views)-Number(older.views))/dt;if(!Number.isFinite(rate)||Math.abs(rate)>100000||liveRateSource!=='provisional'||liveSnapshots.length!==1)return;liveRate=rate<0?0.11:rate;liveRateSource=rate<0?'correction':'history';liveRender()}catch(e){console.warn('Live history estimate unavailable',e)}}
+async function liveInitialRate(id,generation){try{const {data:video,error:ve}=await supabase.from('music_videos').select('id').eq('youtube_id',id).limit(1);if(ve||!video?.length)return;const {data:history,error:he}=await supabase.from('video_view_history').select('views,observed_at').eq('video_id',video[0].id).order('observed_at',{ascending:false}).limit(2);if(he||!history||history.length<2||generation!==liveGeneration||liveRateSource!=='provisional'||liveSnapshots.length!==1)return;const newer=history[0],older=history[1],dt=(Date.parse(newer.observed_at)-Date.parse(older.observed_at))/1000;if(dt<=0||dt>600)return;const rate=(Number(newer.views)-Number(older.views))/dt;if(!Number.isFinite(rate)||Math.abs(rate)>100000||liveRateSource!=='provisional'||liveSnapshots.length!==1)return;liveRate=rate<0?0.11:rate;liveRateSource=rate<0?'correction':'history';liveRender()}catch(e){console.warn('Live history estimate unavailable',e)}}
 function liveResume(){if(!window.liveComparing||!liveTrack||activePage!=='Live View Counter')return;if(liveTickTimer)clearInterval(liveTickTimer);if(liveSyncTimer)clearInterval(liveSyncTimer);liveTickTimer=setInterval(()=>{if(document.visibilityState==='visible')liveRender()},1000);liveSyncTimer=setInterval(()=>{if(document.visibilityState==='visible'&&!liveBusy&&Date.now()-liveLastApiStart>=LIVE_INTERVAL)void liveFetchSnapshot()},1000)}
 async function liveChoose(track){liveReset();liveTrack={id:track.id,title:track.title||track.id};const generation=liveGeneration;$('liveQuery').value=liveTrack.title;$('liveDisplay').hidden=false;$('liveTitle').textContent=liveTrack.title;$('liveThumb').src='https://i.ytimg.com/vi/'+encodeURIComponent(liveTrack.id)+'/mqdefault.jpg';$('liveCounter').classList.remove('live-up','live-down','live-flat');$('liveRate').classList.remove('live-up','live-down','live-flat');$('liveCounter').textContent='—';$('liveActual').textContent='—';$('liveChecked').textContent='—';$('liveMinute').textContent='—';$('liveHour').textContent='—';liveMessage('กำลังดึงยอดวิวจริงครั้งแรก…');liveRender();liveResume();
  try{const saved=await liveReadStoredSnapshots(liveTrack.id,generation);if(saved?.length){liveApplyStoredSnapshots(saved);liveMessage('กู้คืนประวัติ Snapshot ภายใน 24 ชั่วโมงแล้ว · กำลัง Auto Sync')}}catch(e){if(generation===liveGeneration)liveMessage('ยังอ่านประวัติไม่ได้: '+(e.message||e))}
@@ -2002,37 +1980,6 @@ function liveShowRateBreakdown(rates){
  node.textContent=rates.stale?`ช่วงที่ยอดคงที่จนถึงยอดเปลี่ยนห่าง ${(rates.span/60).toFixed(1)} นาที (เกิน 10 นาที) · ใช้ +0.1900 วิว/วิ`:`${detail} = ${rates.recent.toFixed(4)} วิว/วิ · ใช้คาดการณ์ ${rates.blended.toFixed(4)} วิว/วิ`;
 }
 // Snapshot history belongs to the signed-in user and expires after 24 hours.
-// Reject isolated stale lower API values. A genuine downward YouTube correction
-// is accepted only after three consecutive lower readings (40-second polling).
-// The raw response is logged in the browser console for diagnosis.
-let livePendingDrop=null;
-function liveCheckDrop(videoId,views,timestamp,previous){
- if(!previous||views>=previous.views){livePendingDrop=null;return {accept:true};}
- const p=livePendingDrop;
- if(!p||p.videoId!==videoId||timestamp<=p.time||views>p.ceiling){
-  livePendingDrop={videoId,ceiling:views,count:1,time:timestamp};
- }else{
-  p.count++;p.time=timestamp;p.ceiling=Math.max(p.ceiling,views);
- }
- if(livePendingDrop.count>=3){livePendingDrop=null;return {accept:true,confirmed:true};}
- console.warn('[Live Counter] Lower API response held', {videoId,views,previous:previous.views,timestamp,confirmations:livePendingDrop.count});
- return {accept:false,count:livePendingDrop.count};
-}
-// Existing stored snapshots may include transient dips from older app versions.
-// Ignore runs of fewer than 3 lower readings when building the live forecast;
-// leave the original database history untouched for auditing.
-function liveFilterHistoricalDips(samples){
- const ordered=[...samples].sort((a,b)=>a.time-b.time),result=[];
- for(let i=0;i<ordered.length;){
-  const item=ordered[i],last=result.at(-1);
-  if(!last||item.views>=last.views){result.push(item);i++;continue;}
-  let j=i;
-  while(j<ordered.length&&ordered[j].views<last.views)j++;
-  if(j-i>=3)result.push(...ordered.slice(i,j));
-  i=j;
- }
- return result;
-}
 async function liveReadStoredSnapshots(id,generation){
  const since=new Date(Date.now()-LIVE_RETENTION_MS).toISOString();
  const {data,error}=await supabase.from('live_view_snapshots').select('views,checked_at').eq('owner_id',user.id).eq('youtube_id',id).gte('checked_at',since).order('checked_at',{ascending:false}).limit(1500);
@@ -2046,7 +1993,7 @@ async function liveSaveSnapshot(id,views,checkedAt){
 }
 function liveApplyStoredSnapshots(samples,keepEstimate=false){
  if(!samples?.length)return false;
- liveSnapshots=liveFilterHistoricalDips(samples);samples=liveSnapshots;livePendingDrop=null;liveRenderSnapshotHistory();
+ liveSnapshots=samples;liveRenderSnapshotHistory();
  const last=samples.at(-1),rates=liveMeasuredRates(samples);
  $('liveActual').textContent=fmt(last.views);
  $('liveChecked').textContent=localDate(new Date(last.time).toISOString());
@@ -2084,12 +2031,6 @@ async function liveFetchSnapshot(){if(!window.liveComparing||!liveTrack||liveBus
  // estimate without resetting it; reduce its rate on each unchanged snapshot.
  const unchanged=!!previous&&views===previous.views;
  if(previous&&timestamp<=previous.time){liveMessage('ข้าม Snapshot ที่เวลาไม่ใหม่กว่ารายการล่าสุด');return;}
- const dropCheck=liveCheckDrop(id,views,timestamp,previous);
- if(!dropCheck.accept){
-  liveMessage('พักยอด API ที่ต่ำกว่ายอดล่าสุด ('+fmt(views)+' < '+fmt(previous.views)+') · รอยืนยัน '+dropCheck.count+'/3 รอบ · ไม่บันทึก Snapshot และไม่เปลี่ยนความเร็ว');
-  return;
- }
-
  liveSnapshots.push({views,time:timestamp});liveSnapshots=liveSnapshots.filter(x=>x.time>=Date.now()-LIVE_RETENTION_MS).slice(-1500);liveRenderSnapshotHistory();
  void liveSaveSnapshot(id,views,new Date(timestamp).toISOString());
  $('liveActual').textContent=fmt(views);$('liveChecked').textContent=localDate(checkedAt);
