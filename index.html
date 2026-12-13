@@ -1234,9 +1234,35 @@ async function saveNewSongArtists(videoId){
 function selectMusic(v){if(!v?.id||!v?.title||!v?.publishedAt)return;selectedVideo=v;$('musicResults').replaceChildren();$('musicResults').hidden=true;$('musicPreview').hidden=false;$('musicThumb').src=v.thumbnail||'https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg';$('musicVideoId').textContent=v.title;$('musicOpen').href='https://www.youtube.com/watch?v='+encodeURIComponent(v.id);$('musicSubmit').disabled=false;musicFeedback('ดึงข้อมูลจาก YouTube สำเร็จ ✓ ตรวจสอบเพลงก่อนกด Add to Library');matchAddArtists(v)}
 $('musicUrl').addEventListener('input',()=>{searchSeq++;clearSelection();$('musicResults').replaceChildren();$('musicResults').hidden=true;musicFeedback('')});
 $('addMusicForm').addEventListener('reset',()=>{searchSeq++;setTimeout(()=>{clearSelection();$('musicResults').replaceChildren();$('musicResults').hidden=true;musicFeedback('')},0)});
+function musicFallbackQueries(raw){
+ const base=raw.trim();
+ const variants=[];
+ const add=q=>{q=q.replace(/\s+/g,' ').trim();if(q&&q.toLocaleLowerCase()!==base.toLocaleLowerCase()&&!variants.some(v=>v.toLocaleLowerCase()===q.toLocaleLowerCase()))variants.push(q)};
+ // Only simplify after a full-title search has returned zero results.
+ let clean=base.replace(/\s*[|｜]\s*(?:official\s*)?(?:music\s*)?(?:video|visualizer|lyric(?:s)?\s*video|special\s*video|performance\s*video|m\s*\/?\s*v)\s*$/i,'')
+   .replace(/\s*[-–—:]?\s*(?:\[|\()?\s*(?:official\s*)?(?:m\s*\/?\s*v|music\s*video|special\s*video|visualizer\s*video|lyric(?:s)?\s*video|performance\s*video)\s*(?:\]|\))?\s*$/i,'');
+ add(clean);
+ const simplified=clean.replace(/[|｜]/g,' ').replace(/[()\[\]]/g,' ').replace(/\s+[-–—]\s+/g,' ').replace(/\s+/g,' ').trim();
+ add(simplified);
+ return variants.slice(0,2);
+}
+async function musicLookupWithFallback(query,id,seq){
+ const queries=id?[null]:[query,...musicFallbackQueries(query)];
+ for(let i=0;i<queries.length;i++){
+  if(seq!==searchSeq)return [];
+  if(i>0)musicFeedback('ไม่พบผลลัพธ์จากชื่อเต็ม · กำลังค้นหาด้วยชื่อเพลงแบบย่อ ('+i+'/'+(queries.length-1)+')…');
+  const {data,error}=await supabase.functions.invoke('youtube-music-lookup',{body:id?{videoId:id}:{query:queries[i]}});
+  if(seq!==searchSeq)return [];
+  if(error)throw new Error(error.message||'Edge Function error');
+  if(data?.error)throw new Error(data.error);
+  const items=Array.isArray(data?.videos)?data.videos:[];
+  if(items.length)return items;
+ }
+ return [];
+}
 $('musicSearch').addEventListener('click',async()=>{
  const query=$('musicUrl').value.trim();if(!query||!user)return;const seq=++searchSeq;clearSelection();$('musicResults').replaceChildren();$('musicResults').hidden=true;const button=$('musicSearch');button.disabled=true;musicFeedback('กำลังค้นหาจาก YouTube API…');
- try{const id=youtubeId(query);const {data,error}=await supabase.functions.invoke('youtube-music-lookup',{body:id?{videoId:id}:{query}});if(seq!==searchSeq)return;if(error)throw new Error(error.message||'Edge Function error');if(data?.error)throw new Error(data.error);const items=data?.videos||[];if(!items.length)throw new Error('ไม่พบวิดีโอ');
+ try{const id=youtubeId(query);const items=await musicLookupWithFallback(query,id,seq);if(seq!==searchSeq)return;if(!items.length)throw new Error('ไม่พบวิดีโอ');
  if(id){selectMusic(items[0]);return}
  const list=$('musicResults');list.replaceChildren();for(const v of items){const btn=document.createElement('button');btn.type='button';btn.className='library-result';const img=document.createElement('img');img.src=v.thumbnail||'https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg';img.alt='';const span=document.createElement('span');const strong=document.createElement('strong');strong.textContent=v.title;const small=document.createElement('small');small.textContent=(v.channel||'')+' · '+localDate(v.publishedAt);span.append(strong,small);btn.append(img,span);btn.addEventListener('click',()=>selectMusic(v));list.append(btn)}list.hidden=false;musicFeedback('พบ '+items.length+' วิดีโอ · เลือกรายการที่ต้องการเพิ่ม');
  }catch(e){if(seq===searchSeq)musicFeedback('ค้นหาไม่สำเร็จ: '+e.message,true)}finally{button.disabled=false}
@@ -1256,6 +1282,14 @@ $('addMusicForm').addEventListener('submit',async e=>{
  if(new Date(published_at).getTime()>Date.now()){musicFeedback('วันเผยแพร่ต้องไม่เป็นเวลาในอนาคต',true);return}
  libraryBusy=true;$('musicSubmit').disabled=true;musicFeedback('กำลังตรวจสอบเพลงซ้ำ…');
  try{
+  // Check by canonical YouTube ID, not by title (titles can legitimately repeat).
+  const {data:existingSong,error:duplicateError}=await supabase.from('music_videos')
+   .select('id,title,youtube_id').eq('youtube_id',id).limit(1).maybeSingle();
+  if(duplicateError)throw new Error('ตรวจสอบเพลงซ้ำไม่สำเร็จ: '+duplicateError.message);
+  if(existingSong){
+   musicFeedback('⚠ เพลงนี้มีอยู่ใน Music Library แล้ว: '+(existingSong.title||title),true);
+   return;
+  }
   musicFeedback('กำลังบันทึกเพลงเข้าคลังส่วนตัว…');
   const {data:createdId,error}=await supabase.rpc('music_add_to_library',{p_youtube_id:id,p_title:title,p_published_at:published_at});
   if(error)throw error;
