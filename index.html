@@ -1068,19 +1068,85 @@ $('libraryBack').addEventListener('click',()=>showLibrarySubpage('all'));
 
 const routeSlugs={'Dashboard':'dashboard','Rankings':'rankings','Music Library':'music-library','View Goals':'view-goals','Sync Monitoring':'sync-monitoring','View Growth Analytics':'view-growth','Live View Counter':'live-counter','Artist Analytics':'artist-analytics','Artist Management':'artist-management'};
 const slugPages=Object.fromEntries(Object.entries(routeSlugs).map(([k,v])=>[v,k]));
-function writeRoute(page,subpage='all'){const target='#/'+routeSlugs[page]+(page==='Music Library'&&subpage==='add'?'/add':'');if(location.hash!==target)history.pushState(null,'',target)}
-function restoreRoute(){if(!user)return;const parts=location.hash.replace(/^#\/?/,'').split('/');const page=slugPages[parts[0]]||'Rankings';setPage(page,false);if(page==='Music Library'&&parts[1]==='add')showLibrarySubpage('add',false)}
+// Navigation is a single synchronous transaction; data loading is isolated from routing.
+let navigationGeneration=0;
+const navigationPanels={
+ 'Dashboard':'analyticsDashboard','Rankings':'dashboard','Music Library':'libraryPanel',
+ 'View Goals':'goalsPanel','Sync Monitoring':'monitorPanel',
+ 'View Growth Analytics':'growthPanel','Live View Counter':'livePanel',
+ 'Artist Analytics':'artistPanel','Artist Management':'artistAdminPanel'
+};
+function writeRoute(page,subpage='all'){
+ const slug=routeSlugs[page];if(!slug)return;
+ const target='#/'+slug+(page==='Music Library'&&subpage==='add'?'/add':'');
+ if(location.hash!==target)history.pushState(null,'',target);
+}
+function restoreRoute(){
+ if(!user)return;
+ const parts=location.hash.replace(/^#\/?/,'').split('/');
+ let page=slugPages[parts[0]]||'Rankings';
+ if(page==='Artist Management'&&!isArtistAdmin){page='Rankings';writeRoute(page)}
+ setPage(page,false,{subpage:page==='Music Library'&&parts[1]==='add'?'add':'all'});
+}
 window.addEventListener('popstate',restoreRoute);
 window.addEventListener('hashchange',restoreRoute);
-function setPage(page,updateRoute=true){
+function navigationLoad(page,token){
+ const loaders={
+  'Dashboard':()=>loadAnalyticsDashboard(),
+  'Rankings':()=>loadRankings(),
+  'Music Library':()=>{loadAllMusic();return loadMusicLibrary()},
+  'View Goals':()=>loadGoals(),
+  'Sync Monitoring':()=>loadMonitoring(),
+  'View Growth Analytics':()=>loadGrowthCatalog(),
+  'Artist Analytics':()=>loadArtistAnalytics(),
+  'Artist Management':()=>loadArtistAdmin(),
+  'Live View Counter':()=>{const pending=liveEnter();if(window.liveComparing)window.compareLiveEnter?.();return pending}
+ };
+ // Deferred so a rapid second navigation invalidates this page's load.
+ Promise.resolve().then(()=>{
+  if(token!==navigationGeneration||activePage!==page||!user)return;
+  return loaders[page]?.();
+ }).catch(error=>{
+  if(token!==navigationGeneration||activePage!==page)return;
+  console.error('[Music Analytics] Failed loading '+page,error);
+ });
+}
+function setPage(page,updateRoute=true,options={}){
  if(!user)return;
+ if(!Object.prototype.hasOwnProperty.call(navigationPanels,page))return;
  if(page==='Artist Management'&&!isArtistAdmin)return;
- if(page!=='Dashboard'&&page!=='Live View Counter'&&page!=='Rankings'&&page!=='Music Library'&&page!=='View Goals'&&page!=='Sync Monitoring'&&page!=='View Growth Analytics'&&page!=='Artist Analytics'&&page!=='Artist Management'){alert(page+' ยังไม่เปิดใช้งาน');return}
- if(updateRoute)writeRoute(page);
- if(activePage==='Live View Counter'&&page!=='Live View Counter'){liveLeave();window.compareLiveLeave?.()}
- activePage=page;if(page!=='Dashboard'){adLoadingGeneration++;adHideLoading()}$('livePanel').classList.toggle('hide',page!=='Live View Counter');$('dashboard').classList.toggle('hide',page!=='Rankings');$('analyticsDashboard').classList.toggle('hide',page!=='Dashboard');$('libraryPanel').classList.toggle('hide',page!=='Music Library');$('goalsPanel').classList.toggle('hide',page!=='View Goals');$('monitorPanel').classList.toggle('hide',page!=='Sync Monitoring');$('growthPanel').classList.toggle('hide',page!=='View Growth Analytics');$('artistPanel').classList.toggle('hide',page!=='Artist Analytics');$('artistAdminPanel').classList.toggle('hide',page!=='Artist Management');$('pageTitle').textContent=page;
- document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
- if(page==='Dashboard'){loadAnalyticsDashboard()}else if(page==='Live View Counter'){liveEnter();if(window.liveComparing)window.compareLiveEnter?.()}else if(page==='Music Library'){showLibrarySubpage('all',false)}else if(page==='View Goals'){loadGoals()}else if(page==='Sync Monitoring'){loadMonitoring()}else if(page==='View Growth Analytics'){loadGrowthCatalog()}else if(page==='Artist Analytics'){loadArtistAnalytics()}else if(page==='Artist Management'){loadArtistAdmin()}else loadRankings();
+ const subpage=page==='Music Library'&&options.subpage==='add'?'add':'all';
+ // Always commit the visible page first, even if a loader or live cleanup fails.
+ const previous=activePage;
+ const token=++navigationGeneration;
+ activePage=page;
+ for(const [name,id] of Object.entries(navigationPanels)){
+  const panel=$(id);if(panel)panel.classList.toggle('hide',name!==page);
+ }
+ $('pageTitle').textContent=page;
+ document.querySelectorAll('[data-page]').forEach(button=>{
+  const selected=button.dataset.page===page;
+  button.classList.toggle('active',selected);
+  button.setAttribute('aria-current',selected?'page':'false');
+ });
+ if(page==='Music Library'){
+  // Change the subpage without causing an additional route write or a second load.
+  librarySubpage=subpage;
+  $('libraryMainView').hidden=subpage!=='all';
+  $('libraryMainToolbar').hidden=subpage!=='all';
+  $('libraryAddView').hidden=subpage!=='add';
+ }
+ if(updateRoute)writeRoute(page,subpage);
+ if(previous==='Live View Counter'&&page!=='Live View Counter'){
+  try{liveLeave();window.compareLiveLeave?.()}catch(error){console.error('[Music Analytics] Live cleanup',error)}
+ }
+ if(page!=='Dashboard'){
+  try{adLoadingGeneration++;adHideLoading()}catch(error){console.warn('[Music Analytics] Dashboard overlay cleanup',error)}
+ }
+ if(page==='Music Library'&&subpage==='add'){
+  $('musicUrl').focus();return;
+ }
+ navigationLoad(page,token);
 }
 document.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',()=>setPage(button.dataset.page)));
 function youtubeId(value){
