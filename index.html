@@ -3,6 +3,19 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<script id="ios-input-zoom-guard">
+// Prevent Safari from auto-magnifying the page when a form control receives focus.
+// Apply the viewport cap on iOS/iPadOS only, including iPad desktop-site mode.
+(() => {
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!isIOS) return;
+  document.documentElement.classList.add('ios-input-nozoom');
+  const viewport = document.querySelector('meta[name="viewport"]');
+  if (viewport) viewport.setAttribute('content',
+    'width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover');
+})();
+</script>
 <title>Music Analytics — Smart Rankings</title>
 <style> 
 :root{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:dark;background:#0d0f18;color:#f5f4ff}
@@ -1105,6 +1118,21 @@ h1, h2, h3, p, small, .account, .library-feedback, .goal-name, .goal-sub,
   .live-compare-layout.is-comparing { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 }
 </style>
+
+<!-- Form field focus zoom prevention; does not disable zoom on desktop or Android. -->
+<style id="input-focus-nozoom">
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* iOS receives this rule even when requesting the desktop website. Override the
+   13px Rankings search and all other page, modal and picker field font sizes. */
+html.ios-input-nozoom body :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea, [contenteditable="true"]) {
+  font-size: 16px !important;
+}
+@media (any-pointer: coarse), (max-width: 1100px) {
+  html body :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea, [contenteditable="true"]) {
+    font-size: 16px !important;
+  }
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1921,7 +1949,7 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.artist-overvi
 $('artistSelect').onchange=renderArtistAnalytics;$('artistYear').onchange=renderArtistAnalytics;$('artistCompareYear').onchange=renderArtistCompare;
 $('artistOverviewTab').onclick=()=>{$('artistOverview').hidden=false;$('artistCompare').hidden=true};$('artistCompareTab').onclick=()=>{$('artistOverview').hidden=true;$('artistCompare').hidden=false;renderArtistCompare()};
 
-const {data:{session},error:sessionError}=await supabase.auth.getSession();if(sessionError)console.warn(sessionError.message);if(session?.user)showDashboard(session.user);else showLogin();
+// Session startup is intentionally deferred until all feature states and handlers are initialized.
 
 
 // Read-only Sync Monitoring. Uses only existing tables; does not alter the sync schedule.
@@ -2699,6 +2727,14 @@ async function adRender(){if(!adData||!user)return;const renderGeneration=++adRe
 }
 $('adReload').addEventListener('click',loadAnalyticsDashboard);for(const id of ['adArtist','adPeriod','adYear'])$(id).addEventListener('change',()=>{if(adData)adRenderWithLoading('กำลังโหลดข้อมูลตามตัวกรองที่เลือก…')});for(const id of ['adCompareA','adCompareB'])$(id).addEventListener('change',()=>{if(adData)adRenderWithLoading('กำลังโหลดข้อมูลตามตัวกรองที่เลือก…')});
 
+
+// Bootstrap only after every page (including Goals, Monitoring, Live and Dashboard)
+// has initialized its state and registered its handlers. Restoring a session or
+// showing Login earlier can touch lexical bindings before they are initialized.
+const {data:{session},error:sessionError}=await supabase.auth.getSession();
+if(sessionError)console.warn(sessionError.message);
+if(session?.user)await showDashboard(session.user);
+else showLogin();
 </script>
 
 </body></html>
