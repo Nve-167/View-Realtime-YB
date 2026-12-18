@@ -518,7 +518,7 @@ a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color
 .goal-controls{display:flex;gap:10px;flex-wrap:wrap;padding:0 20px 16px}.goal-controls input{flex:1;min-width:180px;background:#151727;border:1px solid #65558b;border-radius:9px;color:white;padding:11px}
 .goal-list{display:grid;gap:12px;padding:0 20px 20px}.goal-entry{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:14px;background:#212239;border:1px solid #3c3858;border-radius:12px;padding:13px;align-items:center}
 .goal-entry img{width:90px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}.goal-name{font-weight:700;color:#fff}.goal-sub{font-size:11px;color:#a8b0d0;margin-top:6px}.goal-stats{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin:10px 0}.goal-stats strong{color:white}.goal-bar{height:9px;background:#34304c;border-radius:9px;overflow:hidden}.goal-bar>div{height:100%;background:linear-gradient(90deg,#7431d5,#c06aff)}.goal-pending{font-size:10px;color:#e9c1ff;background:#513078;padding:4px 8px;border-radius:8px}.goal-entry .library-actions{align-self:start}.goal-empty{padding:25px;color:#b5b1cf}
-.goal-suggestions{max-height:220px;overflow:auto;background:#202039;border:1px solid #5c4b85;border-radius:9px;margin-top:4px}.goal-suggestions button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;color:#fff;border:0;border-bottom:1px solid #37334e;padding:9px;cursor:pointer}.goal-suggestions button:hover{background:#3a305b}.goal-suggestions img{width:65px;aspect-ratio:16/9;object-fit:cover;border-radius:5px}.goal-dialog select,.goal-dialog input{width:100%;background:#282a40;border:1px solid #50516d;color:#fff;border-radius:9px;padding:12px;font:inherit}.goal-dialog label{display:grid;gap:7px;margin:15px 0;font-size:13px}.goal-note{font-size:12px;color:#b7acd4}
+.goal-suggestions{max-height:220px;overflow:auto;background:#202039;border:1px solid #5c4b85;border-radius:9px;margin-top:4px}.goal-suggestions button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;color:#fff;border:0;border-bottom:1px solid #37334e;padding:9px;cursor:pointer}.goal-suggestions button:hover{background:#3a305b}.goal-suggestions img{width:65px;aspect-ratio:16/9;object-fit:cover;border-radius:5px}.goal-dialog select,.goal-dialog input{width:100%;background:#282a40;border:1px solid #50516d;color:#fff;border-radius:9px;padding:12px;font:inherit}.goal-dialog label{display:grid;gap:7px;margin:15px 0;font-size:13px}#goalFetchLatest[hidden]{display:none!important}#goalFetchLatest{margin:0 0 8px;max-width:100%;white-space:normal}.goal-note{font-size:12px;color:#b7acd4}
 @media(max-width:700px){.goal-cards{grid-template-columns:1fr}.goal-entry{grid-template-columns:72px minmax(0,1fr)}.goal-entry img{width:72px}.goal-entry .library-actions{grid-column:2}}
 
 /* Rankings: consistent table rows and Music Library-style pagination */
@@ -532,7 +532,6 @@ a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color
 .mr-page-controls button{cursor:pointer}
 .mr-page-controls button:hover:not(:disabled){border-color:#a78bfa;color:#fff}
 .mr-page-controls button:disabled{opacity:.4;cursor:not-allowed}
-#rankingsPageInfo{white-space:nowrap}
 @media(max-width:700px){.mr-source{width:100%}}
 /* Rankings typography: uniform baseline and vertical alignment in every column */
 .mr-table tbody tr{height:64px}
@@ -847,12 +846,43 @@ h1, h2, h3, p, small, .account, .library-feedback, .goal-name, .goal-sub,
 #artistPanel .mr-panel, #artistAdminPanel .mr-panel, #growthPanel .growth-panel,
 #youtubeQuotaPanel { padding: var(--responsive-panel-pad) !important; }
 #growthVideo { min-width: 0 !important; flex: 1 1 220px !important; }
-#growthChart > div { flex-wrap: wrap; gap: 8px; }
+#growthChart { min-height:180px; border-radius:10px; background:rgba(127,127,127,.05); padding:8px; min-width:0; max-width:100%; }
+.growth-plot { position:relative; width:100%; height:clamp(205px, 28vw, 300px); min-width:0; touch-action:pan-y; cursor:crosshair; }
+.growth-plot:focus-visible { outline:2px solid #a855f7; outline-offset:-2px; border-radius:6px; }
+.growth-plot svg { display:block; width:100%; height:100%; overflow:visible; }
+.growth-tooltip { position:absolute; pointer-events:none; z-index:2; max-width:calc(100% - 8px); padding:9px 12px; border:1px solid #7c4ab1; border-radius:9px; background:#24213a; color:#f7f3ff; box-shadow:0 6px 20px #0005; font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
+.growth-tooltip strong { display:block; color:#e4c9ff; font-size:15px; font-variant-numeric:tabular-nums; }
+.growth-time-labels { display:flex; justify-content:space-between; gap:12px; font-size:11px; color:#bcb9d0; padding:4px 9px 3px; }
+.growth-time-labels span { min-width:0; overflow-wrap:anywhere; }
+.growth-time-labels span:last-child { text-align:right; }
+.growth-daily-section { margin-top:24px; min-width:0; }
+.growth-daily-section h3 { font-size:17px; margin:0 0 8px; }
+.growth-daily-note { font-size:12px; color:#bcb9d0; margin:0 0 14px; line-height:1.5; }
+.growth-daily-wrap { max-width:100%; min-width:0; }
+.growth-daily-table { width:100%; border-collapse:collapse; table-layout:auto; font-size:13px; font-variant-numeric:tabular-nums; }
+.growth-daily-table th { background:#29243d; color:#d1c4e6; font-weight:600; text-align:right; padding:11px 9px; }
+.growth-daily-table td { padding:12px 9px; border-bottom:1px solid #403955; text-align:right; overflow-wrap:anywhere; }
+.growth-daily-table th:first-child,.growth-daily-table td:first-child { text-align:left; }
+.growth-daily-table td small { display:block; color:#aaa6c1; font-size:11px; margin-top:4px; font-weight:400; line-height:1.4; }
+.growth-daily-positive { color:#35cfa1; font-weight:650; }
+.growth-daily-negative { color:#f490a5; font-weight:650; }
+.growth-daily-empty { color:#aaa6c1; }
+@media(max-width:720px) {
+ .growth-plot { height:230px; }
+ .growth-daily-table, .growth-daily-table tbody { display:block; min-width:0; width:100%; }
+ .growth-daily-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+ .growth-daily-table tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 12px; padding:12px; background:#202134; border:1px solid #3b3652; border-radius:10px; margin-bottom:8px; }
+ .growth-daily-table td { display:block; border:0; padding:0; text-align:left; min-width:0; font-size:13px; }
+ .growth-daily-table td:first-child { grid-column:1 / -1; font-weight:650; }
+ .growth-daily-table td:not(:first-child)::before { content:attr(data-label); display:block; color:#bcb9d0; margin-bottom:4px; font-size:11px; font-weight:400; }
+ .growth-daily-table td[colspan] { grid-column:1 / -1; }
+}
 .goal-controls, .goal-list, .goal-history-table-wrap, .goal-history-summary, .goal-history-footer {
   padding-inline: var(--responsive-panel-pad);
 }
 .goal-controls input, .monitor-tools input { flex: 1 1 220px; }
 .goal-controls select, .monitor-tools select { flex: 0 1 auto; }
+#goalSort, #goalHistorySort { min-width: 0; max-width: 100%; }
 .goal-entry > * { min-width: 0; }
 .goal-stats, .goal-pending { overflow-wrap: anywhere; }
 .monitor-foot > div { display: flex; align-items: center; gap: 8px; }
@@ -965,21 +995,9 @@ h1, h2, h3, p, small, .account, .library-feedback, .goal-name, .goal-sub,
   .live-search-row input { flex: 1 1 100%; }
   .live-search-row button { width: 100%; }
   .live-actions > button { flex: 1 1 140px; }
-  /* Library + rankings: retain clickable sort headings and all values/actions in card rows. */
+  /* Compact cards have their own field labels; never display a header-button grid. */
   #libraryPanel .library-table, #dashboard .mr-table { display: block; width: 100%; min-width: 0; }
-  #libraryPanel .library-table thead, #dashboard .mr-table thead,
-  #libraryPanel .library-table tbody, #dashboard .mr-table tbody { display: block; width: 100%; }
-  #libraryPanel .library-table thead tr, #dashboard .mr-table thead tr {
-    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; padding: 10px var(--responsive-panel-pad); background: #202235;
-  }
-  #libraryPanel .library-table th, #dashboard .mr-table th {
-    display: flex; justify-content: center; align-items: center; text-align: center;
-    width: auto !important; min-width: 0; padding: 9px 6px; font-size: 12px;
-    white-space: normal; overflow-wrap: anywhere; border-radius: 7px; background: #292b40; min-height: 42px;
-  }
-  #libraryPanel .library-table th:last-child, #dashboard .mr-table th:last-child {
-    position: absolute; width: 1px !important; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%);
-  }
+  #libraryPanel .library-table thead, #dashboard .mr-table thead { display: none; }
   #libraryPanel .library-table tbody, #dashboard .mr-table tbody {
     display: grid; gap: 10px; padding: 12px var(--responsive-panel-pad);
   }
@@ -1080,14 +1098,7 @@ h1, h2, h3, p, small, .account, .library-feedback, .goal-name, .goal-sub,
 .sidebar .nav-icon { flex: none; }
 @media (max-width: 720px) {
   #monitorPanel .monitor-table { display: block; min-width: 0; width: 100%; }
-  #monitorPanel .monitor-table thead, #monitorPanel .monitor-table tbody { display: block; width: 100%; }
-  #monitorPanel .monitor-table thead tr {
-    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; padding: 10px; background: #24213b;
-  }
-  #monitorPanel .monitor-table th {
-    display: flex; align-items: center; justify-content: center; text-align: center; white-space: normal;
-    overflow-wrap: anywhere; border: 0; background: #312b46; padding: 8px 6px; min-height: 42px; border-radius: 7px;
-  }
+  #monitorPanel .monitor-table thead { display: none; }
   #monitorPanel .monitor-table tbody { display: grid; gap: 10px; padding: 10px; }
   #monitorPanel .monitor-table tbody tr {
     display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; gap: 10px 12px;
@@ -1133,6 +1144,61 @@ html.ios-input-nozoom body :is(input:not([type="hidden"]):not([type="checkbox"])
   }
 }
 </style>
+
+<style id="mobile-card-polish">
+.mobile-sort-control { display: none; }
+@media (max-width: 720px) {
+  /* Compact sort selector instead of exposed table headings in card views. */
+  .mobile-sort-control {
+    display: flex; align-items: center; gap: 8px; padding: 0 var(--responsive-panel-pad) 6px;
+    justify-content: flex-end; min-width: 0;
+  }
+  .mobile-sort-control label { color: #b9c0dc; font-size: 12px; flex: none; }
+  .mobile-sort-control select {
+    width: min(100%, 230px); flex: 0 1 230px; min-width: 0; border-radius: 8px;
+    background: #222438; border: 1px solid #48425f; color: #f3edff; padding: 8px 10px;
+  }
+  #monitorPanel .mobile-sort-control { padding-inline: 0; }
+  /* Show the thumbnail beside the title, with the rest of the goal data below
+     across the full card width, just like the mobile Rankings card. */
+  #goalsPanel .goal-entry {
+    grid-template-columns: clamp(54px,17vw,84px) minmax(0,1fr);
+    grid-template-areas: "thumbnail title" "details details" "stats stats" "progress progress" "actions actions";
+    gap: 8px 10px; align-items: start;
+  }
+  #goalsPanel .goal-entry > img {
+    grid-area: thumbnail; width: 100%; height: auto; aspect-ratio: 16/9; align-self: center;
+    object-fit: cover; display: block;
+  }
+  #goalsPanel .goal-entry > .goal-content { display: contents; }
+  #goalsPanel .goal-entry .goal-name { grid-area: title; align-self: center; font-size: 14px; line-height: 1.5; }
+  #goalsPanel .goal-entry .goal-sub { grid-area: details; margin: 0; }
+  #goalsPanel .goal-entry .goal-stats { grid-area: stats; margin: 0; }
+  #goalsPanel .goal-entry .goal-bar { grid-area: progress; width: 100%; }
+  #goalsPanel .goal-entry > .library-actions { grid-area: actions; justify-self: end; }
+  /* Keep page size, Previous and Next aligned; the redundant current/total
+     page number has been removed while the range "แสดง X–Y จาก Z" remains. */
+  .library-page-controls, #dashboard .mr-page-controls {
+    display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);
+    align-items: center; gap: 6px; width: 100%;
+  }
+  .library-page-controls label, #dashboard .mr-page-controls label {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; font-size: 12px;
+  }
+  .library-page-controls select, #dashboard .mr-page-controls select { min-width: 0; max-width: 100%; padding: 8px 6px; }
+  .library-page-controls button, #dashboard .mr-page-controls button {
+    min-width: 0; width: 100%; min-height: 44px; padding: 8px 5px; font-size: 12px; white-space: normal; overflow-wrap: normal;
+  }
+  .goal-history-footer > div, .monitor-foot > div {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; width: 100%;
+  }
+  .goal-history-footer button, .monitor-foot button { width: 100%; min-width: 0; font-size: 12px; }
+}
+@media (max-width: 360px) {
+  .library-page-controls, #dashboard .mr-page-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .library-page-controls label, #dashboard .mr-page-controls label { grid-column: 1/-1; flex-wrap: nowrap; }
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1166,7 +1232,7 @@ html.ios-input-nozoom body :is(input:not([type="hidden"]):not([type="checkbox"])
 <div id="libraryMainView">
 <section class="mr-panel library-manage" aria-labelledby="allMusicHeading">
  <div class="mr-panel-header"><div><h3 id="allMusicHeading">เพลงทั้งหมด (All Music)</h3><p>เรียงตามยอดวิวปัจจุบันจากมากไปน้อย · ค้นหาเพลงในคลังได้</p></div><input class="library-filter" id="libraryFilter" type="search" placeholder="⌕ ค้นหาเพลง (ชื่อเพลง / YouTube ID)" aria-label="ค้นหาเพลงในคลัง"></div>
- <div class="library-table-wrap"><table class="library-table"><thead><tr><th>#</th><th>เพลง</th><th>ยอดวิวปัจจุบัน</th><th>วันที่ปล่อยเพลง</th><th aria-label="จัดการ">จัดการ</th></tr></thead><tbody id="libraryAllRows"><tr><td colspan="5">กำลังรอเข้าสู่ระบบ…</td></tr></tbody></table></div>
+ <div class="mobile-sort-control"><label for="libraryMobileSort">เรียงตาม</label><select id="libraryMobileSort" aria-label="เรียงลำดับข้อมูล"><option value="">ค่าเริ่มต้น</option><option value="0:asc">อันดับ · น้อยไปมาก</option><option value="0:desc">อันดับ · มากไปน้อย</option><option value="1:asc">ชื่อเพลง · ก–ฮ / A–Z</option><option value="1:desc">ชื่อเพลง · ฮ–ก / Z–A</option><option value="2:asc">ยอดวิว · น้อยไปมาก</option><option value="2:desc">ยอดวิว · มากไปน้อย</option><option value="3:asc">วันที่ปล่อยเพลง · เก่าไปใหม่</option><option value="3:desc">วันที่ปล่อยเพลง · ใหม่ไปเก่า</option></select></div><div class="library-table-wrap"><table class="library-table"><thead><tr><th>#</th><th>เพลง</th><th>ยอดวิวปัจจุบัน</th><th>วันที่ปล่อยเพลง</th><th aria-label="จัดการ">จัดการ</th></tr></thead><tbody id="libraryAllRows"><tr><td colspan="5">กำลังรอเข้าสู่ระบบ…</td></tr></tbody></table></div>
  <div class="library-manage-foot"><span id="libraryShowing">แสดง 0 เพลง</span><div class="library-page-controls"><label for="libraryPageSize">แสดงต่อหน้า <select id="libraryPageSize" aria-label="จำนวนเพลงต่อหน้า"><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option><option value="all">All</option></select></label><button id="libraryPrev" type="button">‹ ก่อนหน้า</button> <button id="libraryNext" type="button">ถัดไป ›</button></div></div>
  <p id="libraryManageFeedback" class="library-feedback" role="status" style="padding:0 18px 12px"></p>
 </section>
@@ -1205,11 +1271,37 @@ html.ios-input-nozoom body :is(input:not([type="hidden"]):not([type="checkbox"])
 <div class="goal-top"><div class="mr-intro" style="margin:0"><div><div class="mr-eyebrow">◎ &nbsp; ROLLING GOALS</div><h2>View Goals</h2><p>ติดตามเป้าหมายยอดวิวต่อเนื่อง · เริ่มจากหลักถัดไป ไม่แจ้งย้อนหลัง</p></div></div><button class="library-add-open" id="goalOpen">＋ เพิ่มเพลงติดตาม</button></div>
 <div class="goal-cards"><div class="goal-card"><small>เพลงที่ติดตาม</small><strong id="goalCount">0</strong></div><div class="goal-card"><small>ใกล้เป้าหมาย ≥ 90%</small><strong id="goalNearCount">0</strong></div></div>
 <div class="goal-history-tabs" role="tablist" aria-label="View Goals sections"><button type="button" id="goalTabActive" class="selected" role="tab" aria-selected="true">◎ Active Goals</button><button type="button" id="goalTabCompleted" role="tab" aria-selected="false">✓ Completed Goals / Milestone History</button></div>
-<div id="goalActiveSection"><section class="mr-panel"><div class="mr-panel-header"><div><h3>เพลงที่กำลังติดตาม</h3><p>GOAL PENDING · Sync ทุก ~1 นาที ไม่จำกัดปี</p></div><button class="mr-refresh" id="goalRefresh">⟳ Refresh</button></div><div class="goal-controls"><input id="goalSearch" type="search" placeholder="⌕ ค้นหาชื่อเพลง / YouTube ID"></div><div class="goal-list" id="goalList"><div class="goal-empty">กำลังโหลด…</div></div><p id="goalStatus" class="library-feedback" style="padding:0 20px 14px" role="status"></p></section></div>
+<div id="goalActiveSection"><section class="mr-panel"><div class="mr-panel-header"><div><h3>เพลงที่กำลังติดตาม</h3><p>GOAL PENDING · Sync ทุก ~1 นาที ไม่จำกัดปี</p></div><button class="mr-refresh" id="goalRefresh">⟳ Refresh</button></div><div class="goal-controls"><input id="goalSearch" type="search" placeholder="⌕ ค้นหาชื่อเพลง / YouTube ID"><select id="goalSort" aria-label="เรียงลำดับเพลงที่กำลังติดตาม">
+<option value="remaining:asc" selected>เรียงตาม: วิวที่เหลือน้อยที่สุด</option>
+<option value="remaining:desc">วิวที่เหลือมากที่สุด</option>
+<option value="progress:desc">ความคืบหน้า % มาก → น้อย</option>
+<option value="progress:asc">ความคืบหน้า % น้อย → มาก</option>
+<option value="views:desc">ยอดวิวปัจจุบัน มาก → น้อย</option>
+<option value="views:asc">ยอดวิวปัจจุบัน น้อย → มาก</option>
+<option value="next_goal:desc">เป้าหมายถัดไป มาก → น้อย</option>
+<option value="next_goal:asc">เป้าหมายถัดไป น้อย → มาก</option>
+<option value="interval_views:asc">ช่วงเป้าหมาย น้อย → มาก</option>
+<option value="interval_views:desc">ช่วงเป้าหมาย มาก → น้อย</option>
+<option value="title:asc">ชื่อเพลง A → Z / ก → ฮ</option>
+<option value="title:desc">ชื่อเพลง Z → A / ฮ → ก</option>
+<option value="checked_at:desc">Sync ล่าสุด → เก่าสุด</option>
+<option value="checked_at:asc">Sync เก่าสุด → ล่าสุด</option>
+<option value="created_at:desc">เพิ่มล่าสุด → เก่าสุด</option>
+<option value="created_at:asc">เพิ่มเก่าสุด → ล่าสุด</option>
+</select></div><div class="goal-list" id="goalList"><div class="goal-empty">กำลังโหลด…</div></div><p id="goalStatus" class="library-feedback" style="padding:0 20px 14px" role="status"></p></section></div>
 <div id="goalCompletedSection" hidden><section class="mr-panel"><div class="mr-panel-header"><div><h3>Completed Goals &amp; Milestone History</h3><p>ประวัติจาก Supabase · เวลาเป็นเวลาที่ระบบบันทึก ไม่ใช่เวลาที่ YouTube ถึงยอดวิวจริงเสมอไป</p></div><button type="button" id="goalHistoryRefresh" class="mr-refresh">⟳ Refresh History</button></div>
-<div class="goal-controls"><input id="goalHistorySearch" type="search" placeholder="⌕ ค้นหาชื่อเพลง / YouTube ID"><select id="goalHistoryType" aria-label="ประเภทเป้าหมาย"><option value="all">ทุกประเภท</option><option value="rolling">Rolling Milestones</option><option value="custom">Custom Goals</option></select><select id="goalHistoryPageSize" aria-label="จำนวนรายการต่อหน้า"><option value="10">10 รายการ</option><option value="25" selected>25 รายการ</option><option value="50">50 รายการ</option><option value="100">100 รายการ</option></select></div>
-<div class="goal-history-summary" id="goalHistorySummary">เลือกแท็บเพื่อโหลดประวัติ</div><div class="goal-history-table-wrap"><table class="goal-history-table"><thead><tr><th>เพลง</th><th>ประเภท</th><th>เป้าหมาย</th><th>ยอดวิวที่ตรวจพบ</th><th>เวลาบันทึก (ไทย)</th></tr></thead><tbody id="goalHistoryRows"><tr><td colspan="5">ยังไม่ได้โหลดประวัติ</td></tr></tbody></table></div><div class="goal-history-footer"><span id="goalHistoryShowing"></span><div><button type="button" id="goalHistoryPrev">← ก่อนหน้า</button><span id="goalHistoryPage"></span><button type="button" id="goalHistoryNext">ถัดไป →</button></div></div><p class="library-feedback" id="goalHistoryStatus" role="status"></p></section></div>
-<div id="goalModal" class="library-modal" hidden><div class="library-dialog goal-dialog" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle"><h3 id="goalModalTitle">เพิ่มเพลงใน View Goals</h3><form id="goalForm"><label>ค้นหาเพลงจาก Music Library<input id="goalVideoSearch" type="search" placeholder="พิมพ์ชื่อเพลงหรือ YouTube ID" autocomplete="off" required><div id="goalSuggestions" class="goal-suggestions" hidden></div><input type="hidden" id="goalVideo"></label><label>ช่วงเป้าหมาย (Views)<select id="goalInterval"><option value="100000">ทุก 100,000</option><option value="500000">ทุก 500,000</option><option value="1000000" selected>ทุก 1,000,000</option><option value="5000000">ทุก 5,000,000</option><option value="custom">กำหนดเอง</option></select></label><label id="goalCustomWrap" hidden>จำนวน Views ที่ต้องการ<input id="goalCustom" type="number" min="1" max="1000000000000" step="1" placeholder="เช่น 250000"></label><p class="goal-note" id="goalPreview">เลือกเพลงเพื่อคำนวณเป้าหมายถัดไป</p><p class="library-dialog-status" id="goalModalStatus" role="status"></p><div class="library-dialog-actions"><button class="secondary" type="button" id="goalCancel">ยกเลิก</button><button id="goalSave" type="submit">บันทึก</button></div></form></div></div>
+<div class="goal-controls"><input id="goalHistorySearch" type="search" placeholder="⌕ ค้นหาชื่อเพลง / YouTube ID"><select id="goalHistoryType" aria-label="ประเภทเป้าหมาย"><option value="all">ทุกประเภท</option><option value="rolling">Rolling Milestones</option><option value="custom">Custom Goals</option></select><select id="goalHistorySort" aria-label="เรียงลำดับประวัติเป้าหมาย">
+<option value="reached_at:desc" selected>เรียงตาม: เวลาล่าสุด</option>
+<option value="reached_at:asc">เวลาเก่าสุด</option>
+<option value="goal:desc">เป้าหมาย มาก → น้อย</option>
+<option value="goal:asc">เป้าหมาย น้อย → มาก</option>
+<option value="views:desc">ยอดวิวที่ตรวจพบ มาก → น้อย</option>
+<option value="views:asc">ยอดวิวที่ตรวจพบ น้อย → มาก</option>
+<option value="title:asc">ชื่อเพลง A → Z / ก → ฮ</option>
+<option value="title:desc">ชื่อเพลง Z → A / ฮ → ก</option>
+</select><select id="goalHistoryPageSize" aria-label="จำนวนรายการต่อหน้า"><option value="10">10 รายการ</option><option value="25" selected>25 รายการ</option><option value="50">50 รายการ</option><option value="100">100 รายการ</option></select></div>
+<div class="goal-history-summary" id="goalHistorySummary">เลือกแท็บเพื่อโหลดประวัติ</div><div class="goal-history-table-wrap"><table class="goal-history-table"><thead><tr><th>เพลง</th><th>ประเภท</th><th>เป้าหมาย</th><th>ยอดวิวที่ตรวจพบ</th><th>เวลาบันทึก (ไทย)</th></tr></thead><tbody id="goalHistoryRows"><tr><td colspan="5">ยังไม่ได้โหลดประวัติ</td></tr></tbody></table></div><div class="goal-history-footer"><span id="goalHistoryShowing"></span><div><button type="button" id="goalHistoryPrev">← ก่อนหน้า</button><button type="button" id="goalHistoryNext">ถัดไป →</button></div></div><p class="library-feedback" id="goalHistoryStatus" role="status"></p></section></div>
+<div id="goalModal" class="library-modal" hidden><div class="library-dialog goal-dialog" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle"><h3 id="goalModalTitle">เพิ่มเพลงใน View Goals</h3><form id="goalForm"><label>ค้นหาเพลงจาก Music Library<input id="goalVideoSearch" type="search" placeholder="พิมพ์ชื่อเพลงหรือ YouTube ID" autocomplete="off" required><div id="goalSuggestions" class="goal-suggestions" hidden></div><input type="hidden" id="goalVideo"></label><label>ช่วงเป้าหมาย (Views)<select id="goalInterval"><option value="100000">ทุก 100,000</option><option value="500000">ทุก 500,000</option><option value="1000000" selected>ทุก 1,000,000</option><option value="5000000">ทุก 5,000,000</option><option value="custom">กำหนดเอง</option></select></label><label id="goalCustomWrap" hidden>จำนวน Views ที่ต้องการ<input id="goalCustom" type="number" min="1" max="1000000000000" step="1" placeholder="เช่น 250000"></label><p class="goal-note" id="goalPreview" role="status" aria-live="polite">เลือกเพลงเพื่อคำนวณเป้าหมายถัดไป</p><button class="secondary" type="button" id="goalFetchLatest" hidden>ดึงยอดวิวล่าสุดอีกครั้ง</button><p class="library-dialog-status" id="goalModalStatus" role="status"></p><div class="library-dialog-actions"><button class="secondary" type="button" id="goalCancel">ยกเลิก</button><button id="goalSave" type="submit">บันทึก</button></div></form></div></div>
 <div id="goalRemoveModal" class="library-modal" hidden><div class="library-dialog" role="alertdialog" aria-modal="true"><h3>หยุดติดตามเพลง?</h3><p id="goalRemoveName"></p><p>จะหยุด Sync แบบ Goal Pending แต่ไม่ลบเพลงจาก Music Library และยังเก็บประวัติ Milestones</p><p id="goalRemoveStatus" class="library-dialog-status"></p><div class="library-dialog-actions"><button class="secondary" id="goalRemoveCancel" type="button">ยกเลิก</button><button class="danger" id="goalRemoveConfirm" type="button">หยุดติดตาม</button></div></div></div>
 </section>
 
@@ -1242,8 +1334,8 @@ html.ios-input-nozoom body :is(input:not([type="hidden"]):not([type="checkbox"])
 <section class="mr-panel">
 <div class="mr-panel-header"><div><h3>Top Charts</h3><p>Ranking tracks released in <span id="yearLabel">2026</span> by YouTube views</p></div><button id="refresh" type="button" class="mr-refresh">⟳ Refresh</button></div>
 <div class="mr-toolbar"><div class="mr-search"><span>⌕</span><input id="search" type="search" placeholder="Search YouTube titles..."></div><div class="mr-sync-time"><span class="mr-dot"></span><span id="status" role="status">–</span> <span class="mr-separator">·</span> Last sync: <span id="lastSync">–</span></div></div>
-<div class="mr-movement-toolbar"><label for="mrMovementPeriod">การเปลี่ยนแปลงอันดับเทียบกับ</label><select id="mrMovementPeriod"><option value="1">24 ชั่วโมงก่อน</option><option value="7" selected>7 วันก่อน</option><option value="30">30 วันก่อน</option><option value="90">90 วันก่อน</option></select><span id="mrMovementStatus" class="muted">กำลังรอข้อมูลอันดับย้อนหลัง</span></div><div class="mr-table-scroll"><table class="mr-table library-table"><thead><tr><th># ↕</th><th>เพลง ↕</th><th>ยอดวิวปัจจุบัน ↕</th><th>วันที่ปล่อยเพลง ↕</th><th>จัดการ</th></tr></thead><tbody id="songs"></tbody></table></div>
-<div class="mr-footer"><span id="showing">Showing 0 of 0 tracks</span><div class="mr-page-controls"><label for="rankingsPageSize">แสดงต่อหน้า <select id="rankingsPageSize" aria-label="จำนวนเพลง Rankings ต่อหน้า"><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option><option value="all">All</option></select></label><button id="rankingsPrev" type="button">‹ ก่อนหน้า</button><span id="rankingsPageInfo">หน้า 1 / 1</span><button id="rankingsNext" type="button">ถัดไป ›</button></div><span class="mr-source">Data from YouTube · Supabase</span></div>
+<div class="mr-movement-toolbar"><label for="mrMovementPeriod">การเปลี่ยนแปลงอันดับเทียบกับ</label><select id="mrMovementPeriod"><option value="1">24 ชั่วโมงก่อน</option><option value="7" selected>7 วันก่อน</option><option value="30">30 วันก่อน</option><option value="90">90 วันก่อน</option></select><span id="mrMovementStatus" class="muted">กำลังรอข้อมูลอันดับย้อนหลัง</span></div><div class="mobile-sort-control"><label for="rankingsMobileSort">เรียงตาม</label><select id="rankingsMobileSort" aria-label="เรียงลำดับข้อมูล"><option value="">ค่าเริ่มต้น</option><option value="0:asc">อันดับ · น้อยไปมาก</option><option value="0:desc">อันดับ · มากไปน้อย</option><option value="1:asc">ชื่อเพลง · ก–ฮ / A–Z</option><option value="1:desc">ชื่อเพลง · ฮ–ก / Z–A</option><option value="2:asc">ยอดวิว · น้อยไปมาก</option><option value="2:desc">ยอดวิว · มากไปน้อย</option><option value="3:asc">วันที่ปล่อยเพลง · เก่าไปใหม่</option><option value="3:desc">วันที่ปล่อยเพลง · ใหม่ไปเก่า</option></select></div><div class="mr-table-scroll"><table class="mr-table library-table"><thead><tr><th>#</th><th>เพลง</th><th>ยอดวิวปัจจุบัน</th><th>วันที่ปล่อยเพลง</th><th>จัดการ</th></tr></thead><tbody id="songs"></tbody></table></div>
+<div class="mr-footer"><span id="showing">Showing 0 of 0 tracks</span><div class="mr-page-controls"><label for="rankingsPageSize">แสดงต่อหน้า <select id="rankingsPageSize" aria-label="จำนวนเพลง Rankings ต่อหน้า"><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option><option value="all">All</option></select></label><button id="rankingsPrev" type="button">‹ ก่อนหน้า</button><button id="rankingsNext" type="button">ถัดไป ›</button></div><span class="mr-source">Data from YouTube · Supabase</span></div>
 </section></section>
 
 <section id="livePanel" class="hide music-rankings">
@@ -1303,11 +1395,16 @@ html.ios-input-nozoom body :is(input:not([type="hidden"]):not([type="checkbox"])
  <div class="monitor-intro"><div><div class="mr-eyebrow">📈 &nbsp; MUSIC ANALYTICS</div><h2>View Growth Analytics</h2><p>วิเคราะห์การเติบโตของยอดวิวทุกปี โดยไม่กระทบ View Goals หรือรอบ Sync</p></div></div>
  <section class="growth-panel" aria-labelledby="growthHeading" style="margin:16px 0 22px;padding:20px;border:1px solid var(--border,#dce2ea);border-radius:14px">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h3 id="growthHeading" style="margin:0 0 5px">📈 View Growth Analytics</h3><small>เลือกดูเพลงใดก็ได้โดยไม่เปลี่ยนสถานะ View Goals · เก็บข้อมูลตามรอบ Sync เดิม · ไม่ใช้ YouTube API เพิ่ม</small></div><button id="growthRefresh" type="button" class="mr-refresh">⟳ Refresh Growth</button></div>
-  <div style="display:flex;flex-wrap:wrap;gap:10px;margin:15px 0"><select id="growthVideo" aria-label="เลือกเพลง" style="flex:1;min-width:180px;padding:10px;border-radius:8px"><option value="">เลือกเพลงเพื่อดูการเติบโต</option></select><select id="growthRange" aria-label="ช่วงเวลา" style="padding:10px;border-radius:8px"><option value="24">24 ชั่วโมง</option><option value="168">7 วัน</option><option value="720">30 วัน</option></select></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin:15px 0"><select id="growthVideo" aria-label="เลือกเพลง" style="flex:1;min-width:180px;padding:10px;border-radius:8px"><option value="">เลือกเพลงเพื่อดูการเติบโต</option></select><select id="growthRange" aria-label="ช่วงเวลา" style="padding:10px;border-radius:8px"><option value="24">24 ชั่วโมง</option><option value="168">7 วัน</option><option value="720">1 เดือน (30 วัน)</option></select></div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:12px 0"><div><small>ยอดวิวล่าสุด</small><div id="growthLatest" style="font-size:20px;font-weight:700">—</div></div><div><small>ยอดวิวเพิ่มขึ้นในช่วงที่เลือก</small><div id="growthDelta" style="font-size:20px;font-weight:700">—</div></div><div><small>เฉลี่ยต่อวัน (ช่วงที่มีข้อมูล)</small><div id="growthDaily" style="font-size:20px;font-weight:700">—</div></div><div><small>จำนวน Snapshot</small><div id="growthCount" style="font-size:20px;font-weight:700">—</div></div></div>
   <p id="growthGapNotice" style="font-size:12px;margin:8px 0;color:#b45309" role="status">กราฟจะแสดงช่วงที่ไม่มี Snapshot เป็นเส้นประ ไม่เติมข้อมูลที่ขาด</p>
-  <div id="growthChart" style="min-height:180px;overflow:hidden;border-radius:10px;background:rgba(127,127,127,.05);padding:8px" role="img" aria-label="กราฟยอดวิวตามเวลา">เลือกเพลงเพื่อดูกราฟ</div>
+  <div id="growthChart" class="growth-chart" role="group" aria-label="กราฟยอดวิวตามเวลา">เลือกเพลงเพื่อดูกราฟ</div>
   <p id="growthStatus" style="font-size:12px;opacity:.8;margin:10px 0 0" role="status">เริ่มเก็บประวัติเมื่อรัน SQL ติดตั้งฟีเจอร์ · เก็บ Snapshot แรกของแต่ละชั่วโมง</p>
+  <section id="growthDailySection" class="growth-daily-section" aria-labelledby="growthDailyHeading" hidden>
+   <h3 id="growthDailyHeading">ยอดวิวรายวัน</h3>
+   <p class="growth-daily-note">เวลาไทย · คำนวณจาก Snapshot แรกถึงล่าสุดของวัน หรือยอดสุดท้ายของวันก่อนหน้าเมื่อข้อมูลต่อเนื่อง · วันที่ข้อมูลไม่ครบจะแสดงตามช่วงที่บันทึกจริง</p>
+   <div class="growth-daily-wrap"><table class="growth-daily-table"><thead><tr><th scope="col">วันที่</th><th scope="col">ยอดเริ่มต้น</th><th scope="col">ยอดล่าสุดของวัน</th><th scope="col">ยอดวิวเพิ่ม/ลด</th><th scope="col">Snapshot</th></tr></thead><tbody id="growthDailyRows"></tbody></table></div>
+  </section>
  </section>
 </section>
 
@@ -1329,8 +1426,8 @@ html.ios-input-nozoom body :is(input:not([type="hidden"]):not([type="checkbox"])
  <div class="monitor-stats"><div class="monitor-stat"><small>เพลงทั้งหมด</small><strong id="monitorTotal">—</strong></div><div class="monitor-stat"><small>GOAL PENDING</small><strong id="monitorGoals">—</strong></div><div class="monitor-stat"><small>ตามรอบ Sync ปกติ</small><strong id="monitorFresh">—</strong></div><div class="monitor-stat"><small>ยังไม่พบเวลา Sync</small><strong id="monitorMissing">—</strong></div></div>
  <p class="monitor-note">สถานะประเมินจากรอบ Sync ที่คาดหวัง ไม่ใช่ผลตรวจสอบ Cron โดยตรง · เพลง Top 50 ปีปัจจุบัน Sync ทุก ~1 นาทีตลอด 24 ชั่วโมง · ยังไม่มี Cron/Error Logs</p>
  <div class="monitor-tools"><input id="monitorSearch" type="search" placeholder="⌕ ค้นหาชื่อเพลง / YouTube ID"><select id="monitorFilter" aria-label="กรองประเภทติดตาม"><option value="all">ทุกสถานะ</option><option value="goal">◎ GOAL PENDING</option><option value="first">◷ First Day Pending</option><option value="million">⚑ 1M Pending</option><option value="none">ไม่มีสถานะ Pending</option><option value="missing">ยังไม่พบเวลา Sync</option><option value="normal">ปกติ</option><option value="overdue">เกินรอบ Sync</option><option value="manual">Manual Sync</option></select></div>
- <div class="monitor-wrap"><table class="monitor-table"><thead><tr><th>#</th><th>เพลง</th><th>ยอดวิวล่าสุด</th><th>ติดตาม</th><th>Last Sync (เวลาไทย)</th><th>ข้อมูล Sync</th></tr></thead><tbody id="monitorRows"><tr><td colspan="6">เลือกเมนู Sync Monitoring เพื่อโหลดข้อมูล</td></tr></tbody></table></div>
- <div class="monitor-foot"><span id="monitorShowing">—</span><div><button id="monitorPrev" type="button">‹ ก่อนหน้า</button> <span id="monitorPage">1 / 1</span> <button id="monitorNext" type="button">ถัดไป ›</button></div></div>
+ <div class="mobile-sort-control"><label for="monitorMobileSort">เรียงตาม</label><select id="monitorMobileSort" aria-label="เรียงลำดับข้อมูล"><option value="">ค่าเริ่มต้น</option><option value="0:asc">อันดับ · น้อยไปมาก</option><option value="0:desc">อันดับ · มากไปน้อย</option><option value="1:asc">ชื่อเพลง · ก–ฮ / A–Z</option><option value="1:desc">ชื่อเพลง · ฮ–ก / Z–A</option><option value="2:asc">ยอดวิว · น้อยไปมาก</option><option value="2:desc">ยอดวิว · มากไปน้อย</option><option value="3:asc">ติดตาม · น้อยไปมาก</option><option value="3:desc">ติดตาม · มากไปน้อย</option><option value="4:asc">Last Sync · เก่าไปใหม่</option><option value="4:desc">Last Sync · ใหม่ไปเก่า</option><option value="5:asc">ข้อมูล Sync · ก–ฮ / A–Z</option><option value="5:desc">ข้อมูล Sync · ฮ–ก / Z–A</option></select></div><div class="monitor-wrap"><table class="monitor-table"><thead><tr><th>#</th><th>เพลง</th><th>ยอดวิวล่าสุด</th><th>ติดตาม</th><th>Last Sync (เวลาไทย)</th><th>ข้อมูล Sync</th></tr></thead><tbody id="monitorRows"><tr><td colspan="6">เลือกเมนู Sync Monitoring เพื่อโหลดข้อมูล</td></tr></tbody></table></div>
+ <div class="monitor-foot"><span id="monitorShowing">—</span><div><button id="monitorPrev" type="button">‹ ก่อนหน้า</button>  <button id="monitorNext" type="button">ถัดไป ›</button></div></div>
  <p id="monitorStatus" class="monitor-note" role="status"></p>
 </section>
 <footer class="foot">ข้อมูลจาก Supabase · อันดับเรียงตามยอดวิวปัจจุบัน · Auto Sync ทำงานผ่าน Supabase Cron โดยไม่ต้องเปิดเว็บไซต์</footer>
@@ -1501,13 +1598,13 @@ loading=false;renderSongs();mrScheduleMovement()}
 function renderSongs(){
  const q=$('search').value.trim().toLocaleLowerCase();
  const filtered=rows.map((v,i)=>({...v,rank:i+1})).filter(v=>(v.title||'').toLocaleLowerCase().includes(q)||(v.youtube_id||'').toLocaleLowerCase().includes(q));
+ const sortState=tableSortState.get('songs');if(sortState)filtered.sort((a,b)=>compareSortValues(rankingsValue(a,sortState.col),rankingsValue(b,sortState.col),sortState.dir));
  const effectivePageSize=rankingsPageSize===Infinity?Math.max(1,filtered.length):rankingsPageSize;
  const totalPages=Math.max(1,Math.ceil(filtered.length/effectivePageSize));
  rankingsPage=Math.min(Math.max(0,rankingsPage),totalPages-1);
  const pageRows=filtered.slice(rankingsPage*effectivePageSize,(rankingsPage+1)*effectivePageSize);
  const parent=$('songs');parent.replaceChildren();
  $('showing').textContent=`แสดง ${filtered.length?rankingsPage*effectivePageSize+1:0}–${Math.min((rankingsPage+1)*effectivePageSize,filtered.length)} จาก ${filtered.length} เพลง`;
- $('rankingsPageInfo').textContent=`หน้า ${rankingsPage+1} / ${totalPages}`;
  $('rankingsPrev').disabled=rankingsPage===0;
  $('rankingsNext').disabled=rankingsPage>=totalPages-1;
  if(!filtered.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=5;td.className='mr-empty';td.textContent='No matching tracks found';tr.append(td);parent.append(tr);return}
@@ -1832,21 +1929,37 @@ function compareSortValues(a,b,dir='desc'){
 function libraryValue(v,col){
   switch(col){case 0:return libraryAll.indexOf(v)+1;case 1:return v.title||'';case 2:return Number(v.views??0);case 3:return Date.parse(v.published_at)||0;default:return null;}
 }
+function rankingsValue(v,col){
+  switch(col){case 0:return v.rank;case 1:return v.title||'';case 2:return Number(v.views??0);case 3:return Date.parse(v.published_at)||0;default:return null;}
+}
 function monitorValue(v,col){
   switch(col){case 0:return v.monitorRank??0;case 1:return v.title||'';case 2:return Number(v.views??0);case 3:return [v.goal,v.first_day_views!=null,v.time_to_1m_seconds!=null].filter(Boolean).length;case 4:return Date.parse(v.checked_at)||0;case 5:return monitorSyncState(v).label;default:return null;}
 }
 function setupTableSorting(){
-  for(const [bodyId,columns,render] of [
-    ['libraryAllRows',[0,1,2,3],()=>{libraryPage=0;renderAllMusic();}],
-    ['monitorRows',[0,1,2,3,4,5],()=>{monitorPageIndex=0;renderMonitoring();}]
+  for(const [bodyId,selectId,columns,render] of [
+    ['songs','rankingsMobileSort',[0,1,2,3],()=>{rankingsPage=0;renderSongs();}],
+    ['libraryAllRows','libraryMobileSort',[0,1,2,3],()=>{libraryPage=0;renderAllMusic();}],
+    ['monitorRows','monitorMobileSort',[0,1,2,3,4,5],()=>{monitorPageIndex=0;renderMonitoring();}]
   ]){
     const body=document.getElementById(bodyId);if(!body)continue;
     const headers=body.closest('table')?.querySelectorAll('thead th');if(!headers)continue;
+    const select=document.getElementById(selectId);
+    const applySort=(col,dir)=>{
+      if(col===null)tableSortState.delete(bodyId);
+      else tableSortState.set(bodyId,{col,dir});
+      headers.forEach(h=>{h.removeAttribute('data-direction');h.removeAttribute('aria-sort')});
+      if(col!==null&&headers[col]){headers[col].dataset.direction=dir;headers[col].setAttribute('aria-sort',dir==='asc'?'ascending':'descending');}
+      if(select)select.value=col===null?'':col+':'+dir;
+      render();
+    };
+    if(select)select.addEventListener('change',()=>{
+      if(!select.value){applySort(null,null);return;}
+      const [raw,dir]=select.value.split(':');const col=Number(raw);
+      if(columns.includes(col)&&(dir==='asc'||dir==='desc'))applySort(col,dir);
+    });
     for(const col of columns){const th=headers[col];if(!th)continue;
       th.classList.add('table-sortable-head');th.tabIndex=0;th.setAttribute('role','button');
-      const toggle=()=>{const prev=tableSortState.get(bodyId);const dir=prev?.col===col&&prev.dir==='desc'?'asc':'desc';tableSortState.set(bodyId,{col,dir});
-        headers.forEach(h=>{h.removeAttribute('data-direction');h.removeAttribute('aria-sort')});
-        th.dataset.direction=dir;th.setAttribute('aria-sort',dir==='asc'?'ascending':'descending');render();};
+      const toggle=()=>{const prev=tableSortState.get(bodyId);const dir=prev?.col===col&&prev.dir==='desc'?'asc':'desc';applySort(col,dir);};
       th.addEventListener('click',toggle);
       th.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
     }
@@ -2044,47 +2157,167 @@ async function loadGrowthCatalog(){
   await loadGrowth();
  }catch(err){growthSet('growthStatus','โหลดรายชื่อเพลงไม่สำเร็จ: '+(err.message||err))}
 }
-function growthDraw(points){
- const holder=document.getElementById('growthChart');holder.replaceChildren();
- if(points.length<2){growthSet('growthGapNotice','ยังไม่มีข้อมูลเพียงพอที่จะประเมินช่วงขาดหาย');holder.textContent='ยังมี Snapshot ไม่พอสำหรับกราฟ (ต้องมีอย่างน้อย 2 ชั่วโมงที่บันทึกข้อมูล)';return}
- const ns='http://www.w3.org/2000/svg', w=900,h=240,pad=36;
- const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('width','100%');svg.setAttribute('height','240');svg.setAttribute('role','img');svg.setAttribute('aria-label','ยอดวิวย้อนหลัง '+points.length+' จุด');
- const times=points.map(p=>Date.parse(p.observed_at));const vals=points.map(p=>Number(p.views));
- const t0=Math.min(...times),t1=Math.max(...times),v0=Math.min(...vals),v1=Math.max(...vals);
- const x=t=>pad+(t-t0)/Math.max(1,t1-t0)*(w-2*pad),y=v=>h-pad-(v-v0)/Math.max(1,v1-v0)*(h-2*pad);
- for(let i=0;i<=3;i++){const line=document.createElementNS(ns,'line');const yy=pad+i*(h-2*pad)/3;line.setAttribute('x1',pad);line.setAttribute('x2',w-pad);line.setAttribute('y1',yy);line.setAttribute('y2',yy);line.setAttribute('stroke','currentColor');line.setAttribute('opacity','.15');svg.append(line)}
- // Separate observed segments; never interpolate across missing hourly snapshots.
- const maxContinuousMs=90*60*1000;
- let segment=[0], gaps=0;
- const addSegment=indices=>{if(indices.length<2)return;const path=document.createElementNS(ns,'polyline');path.setAttribute('points',indices.map(i=>`${x(times[i]).toFixed(1)},${y(vals[i]).toFixed(1)}`).join(' '));path.setAttribute('fill','none');path.setAttribute('stroke','#a855f7');path.setAttribute('stroke-width','3');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');svg.append(path)};
- for(let i=1;i<points.length;i++){
-   if(times[i]-times[i-1]>maxContinuousMs){addSegment(segment);segment=[i];gaps++;
-     const dashed=document.createElementNS(ns,'line');dashed.setAttribute('x1',x(times[i-1]));dashed.setAttribute('y1',y(vals[i-1]));dashed.setAttribute('x2',x(times[i]));dashed.setAttribute('y2',y(vals[i]));dashed.setAttribute('stroke','#d97706');dashed.setAttribute('stroke-width','2');dashed.setAttribute('stroke-dasharray','6 6');svg.append(dashed);
-   } else segment.push(i);
+// Every plotted point and daily count comes from an actual stored observation.
+const GROWTH_CONTINUOUS_MS=90*60*1000;
+const GROWTH_DAY_MS=86400000;
+const growthDayFormatter=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'});
+const growthDayLabelFormatter=new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',year:'numeric'});
+const growthShortTimeFormatter=new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const growthTooltipTimeFormatter=new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function growthDayKey(time){
+ const parts=growthDayFormatter.formatToParts(new Date(time)),part=k=>parts.find(x=>x.type===k)?.value;
+ return part('year')+'-'+part('month')+'-'+part('day');
+}
+function growthSigned(n){return (n>0?'+':'')+growthNum(n)}
+function growthNormalizeRows(input,from,to){
+ return (input||[]).filter(p=>p.views!=null&&p.views!==''&&Number.isSafeInteger(Number(p.views))&&Number(p.views)>=0)
+ .map(p=>({...p,views:Number(p.views),time:Date.parse(p.observed_at)}))
+ .filter(p=>Number.isFinite(p.time)&&p.time>=from&&p.time<=to)
+ .sort((a,b)=>a.time-b.time);
+}
+function growthDailyData(points,from,to){
+ const byDay=new Map();
+ for(const p of points){const key=growthDayKey(p.time);if(!byDay.has(key))byDay.set(key,[]);byDay.get(key).push(p)}
+ const start=Date.parse(growthDayKey(from)+'T00:00:00+07:00'),end=Date.parse(growthDayKey(to)+'T00:00:00+07:00'),days=[];
+ let previous=null;
+ for(let t=start;t<=end;t+=GROWTH_DAY_MS){
+  const key=growthDayKey(t),day=byDay.get(key)||[],first=day[0],last=day.at(-1);
+  if(!first){days.push({day:t,count:0,first:null,last:null,delta:null,partial:true});previous=null;continue}
+  // Use the previous day's last real point only when the hourly series is continuous across midnight.
+  const baseline=previous&&first.time-previous.time<=GROWTH_CONTINUOUS_MS?previous:first;
+  const expectedFrom=Math.max(from,t),expectedTo=Math.min(to,t+GROWTH_DAY_MS);
+  const partial=expectedFrom>t||expectedTo<t+GROWTH_DAY_MS||first.time-expectedFrom>GROWTH_CONTINUOUS_MS||expectedTo-last.time>GROWTH_CONTINUOUS_MS||day.some((p,i)=>i>0&&p.time-day[i-1].time>GROWTH_CONTINUOUS_MS);
+  days.push({day:t,count:day.length,first:baseline,last,delta:last.time>baseline.time?last.views-baseline.views:null,partial});
+  previous=last;
  }
- addSegment(segment);
- document.getElementById('growthGapNotice').textContent=gaps?`⚠ พบข้อมูลขาดช่วง ${gaps} ช่วง · เส้นประสีส้มเชื่อมยอดที่ตรวจพบจริง ไม่ใช่ยอดวิวที่ประมาณรายชั่วโมง`:'✓ Snapshot ต่อเนื่องตามรอบรายชั่วโมงในช่วงที่มีข้อมูล';
- for(const i of [0,points.length-1]){const dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',x(times[i]));dot.setAttribute('cy',y(vals[i]));dot.setAttribute('r','4');dot.setAttribute('fill','#a855f7');svg.append(dot)}
- holder.append(svg);
- const labels=document.createElement('div');labels.style.cssText='display:flex;justify-content:space-between;font-size:11px;opacity:.7;padding:0 14px 4px';
- const fmt=t=>new Date(t).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
- for(const t of [t0,t1]){const span=document.createElement('span');span.textContent=fmt(t);labels.append(span)}holder.append(labels);
+ return days.reverse();
+}
+function growthRenderDaily(points,from,to,hours){
+ const section=$('growthDailySection'),body=$('growthDailyRows');body.replaceChildren();section.hidden=hours===24;
+ if(section.hidden)return;
+ const appendCell=(tr,label,value,note='',className='')=>{
+  const c=document.createElement('td');c.setAttribute('data-label',label);c.textContent=value;
+  if(className)c.className=className;
+  if(note){const small=document.createElement('small');small.textContent=note;c.append(small)}
+  tr.append(c);
+ };
+ if(!points.length){const tr=document.createElement('tr'),c=document.createElement('td');c.colSpan=5;c.className='growth-daily-empty';c.textContent='ยังไม่มี Snapshot ในช่วงเวลานี้';tr.append(c);body.append(tr);return}
+ for(const row of growthDailyData(points,from,to)){
+  const tr=document.createElement('tr');
+  appendCell(tr,'วันที่',growthDayLabelFormatter.format(new Date(row.day)),row.count?(row.partial?'ข้อมูลบางช่วง':''):'ไม่มี Snapshot');
+  appendCell(tr,'ยอดเริ่มต้น',row.first?growthNum(row.first.views):'—',row.first?growthShortTimeFormatter.format(new Date(row.first.time)):'');
+  appendCell(tr,'ยอดล่าสุดของวัน',row.last?growthNum(row.last.views):'—',row.last?growthShortTimeFormatter.format(new Date(row.last.time)):'');
+  appendCell(tr,'ยอดวิวเพิ่ม/ลด',row.delta==null?'—':growthSigned(row.delta),'',row.delta>0?'growth-daily-positive':row.delta<0?'growth-daily-negative':'');
+  appendCell(tr,'Snapshot',growthNum(row.count));body.append(tr);
+ }
+}
+let growthChartCleanup=null;
+function growthClearChart(message){
+ if(growthChartCleanup){growthChartCleanup();growthChartCleanup=null}
+ const holder=$('growthChart');holder.replaceChildren();if(message)holder.textContent=message;
+}
+function growthNearestIndex(times,time){
+ let lo=0,hi=times.length-1;
+ while(lo<hi){const mid=Math.floor((lo+hi)/2);if(times[mid]<time)lo=mid+1;else hi=mid}
+ return lo>0&&Math.abs(times[lo-1]-time)<=Math.abs(times[lo]-time)?lo-1:lo;
+}
+function growthDraw(points,hours=Number($('growthRange').value)){
+ growthClearChart();const holder=$('growthChart');
+ if(!points.length){holder.textContent='ยังไม่มีประวัติในช่วงเวลานี้';return}
+ const ns='http://www.w3.org/2000/svg';
+ const plot=document.createElement('div');plot.className='growth-plot';plot.tabIndex=0;plot.setAttribute('role','group');plot.setAttribute('aria-label','กราฟยอดวิวจริง '+points.length+' จุด · ชี้หรือแตะกราฟ หรือใช้ปุ่มลูกศรเพื่อดูข้อมูล');
+ const svg=document.createElementNS(ns,'svg');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
+ const tooltip=document.createElement('div');tooltip.className='growth-tooltip';tooltip.hidden=true;tooltip.setAttribute('role','status');tooltip.setAttribute('aria-live','polite');
+ const tipDate=document.createElement('div'),tipViews=document.createElement('strong');tooltip.append(tipDate,tipViews);plot.append(svg,tooltip);holder.append(plot);
+ const labels=document.createElement('div');labels.className='growth-time-labels';
+ const times=points.map(p=>p.time??Date.parse(p.observed_at)),vals=points.map(p=>Number(p.views)),t0=times[0],t1=times.at(-1),v0=Math.min(...vals),v1=Math.max(...vals);
+ for(const t of (t0===t1?[t0]:[t0,t1])){const span=document.createElement('span');span.textContent=growthShortTimeFormatter.format(new Date(t));labels.append(span)}holder.append(labels);
+ const gaps=times.filter((t,i)=>i>0&&t-times[i-1]>GROWTH_CONTINUOUS_MS).length;
+ growthSet('growthGapNotice',points.length===1?'มี Snapshot เพียง 1 จุด ยังวัดการเติบโตไม่ได้':gaps?`⚠ พบข้อมูลขาดช่วง ${gaps} ช่วง · เส้นประสีส้มเชื่อมยอดจริง ไม่มีการเติมยอดที่ขาด`:'✓ Snapshot ต่อเนื่องตามรอบรายชั่วโมงในช่วงที่มีข้อมูล');
+ const node=(tag,attrs={})=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el};
+ let w=900,h=240,left=36,right=36,top=38,bottom=28,index=-1,guide,highlight;
+ const x=t=>t1===t0?w/2:left+(t-t0)/(t1-t0)*(w-left-right);
+ const y=v=>v0===v1?(top+h-bottom)/2:h-bottom-(v-v0)/(v1-v0)*(h-top-bottom);
+ function show(i){
+  index=Math.max(0,Math.min(points.length-1,i));const px=x(times[index]),py=y(vals[index]);
+  guide.setAttribute('x1',px);guide.setAttribute('x2',px);guide.setAttribute('visibility','visible');
+  highlight.setAttribute('cx',px);highlight.setAttribute('cy',py);highlight.setAttribute('visibility','visible');
+  tipDate.textContent=growthTooltipTimeFormatter.format(new Date(times[index]));
+  tipViews.textContent=growthNum(vals[index])+' วิว';tooltip.hidden=false;
+  const tw=tooltip.offsetWidth||140,th=tooltip.offsetHeight||55;
+  const tx=Math.max(4,Math.min(w-tw-4,px-tw/2)),ty=Math.max(4,Math.min(h-th-4,py-th-12>=4?py-th-12:py+12));
+  tooltip.style.left=tx+'px';tooltip.style.top=ty+'px';
+ }
+ function hide(){index=-1;tooltip.hidden=true;if(guide)guide.setAttribute('visibility','hidden');if(highlight)highlight.setAttribute('visibility','hidden')}
+ function draw(){
+  w=Math.max(160,plot.clientWidth||900);h=Math.max(180,plot.clientHeight||240);
+  left=Math.min(62,Math.max(24,w*.085));right=left;top=38;bottom=28;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.replaceChildren();
+  for(let i=0;i<4;i++){const yy=top+i*(h-top-bottom)/3;svg.append(node('line',{x1:left,x2:w-right,y1:yy,y2:yy,stroke:'currentColor',opacity:'.15'}))}
+  let segment=[0];
+  const addSegment=indices=>{if(indices.length<2)return;svg.append(node('polyline',{points:indices.map(i=>`${x(times[i]).toFixed(2)},${y(vals[i]).toFixed(2)}`).join(' '),fill:'none',stroke:'#a855f7','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'}))};
+  for(let i=1;i<points.length;i++){
+   if(times[i]-times[i-1]>GROWTH_CONTINUOUS_MS){addSegment(segment);segment=[i];svg.append(node('line',{x1:x(times[i-1]),y1:y(vals[i-1]),x2:x(times[i]),y2:y(vals[i]),stroke:'#d97706','stroke-width':2,'stroke-dasharray':'6 6'}))}
+   else segment.push(i);
+  }
+  addSegment(segment);
+  // Show actual observed points, including isolated snapshots between gaps.
+  for(let i=0;i<points.length;i++)if(i===0||i===points.length-1||times[i]-times[i-1]>GROWTH_CONTINUOUS_MS||times[i+1]-times[i]>GROWTH_CONTINUOUS_MS)svg.append(node('circle',{cx:x(times[i]),cy:y(vals[i]),r:3.7,fill:'#a855f7'}));
+  // On the 24-hour chart, label the exact first and latest snapshots, as requested.
+  if(hours===24){
+   const endpointIndices=points.length===1?[0]:[0,points.length-1];
+   for(const i of endpointIndices){
+    const only=points.length===1,first=i===0;
+    const label=node('text',{x:only?w/2:first?Math.max(5,x(times[i])-16):Math.min(w-5,x(times[i])+16),y:Math.max(14,y(vals[i])-12),'text-anchor':only?'middle':first?'start':'end',fill:'#35cfa1','font-size':w<360?12:14,'font-weight':700});
+    label.textContent=growthNum(vals[i]);svg.append(label);
+   }
+  }
+  guide=node('line',{y1:top-4,y2:h-bottom,x1:0,x2:0,stroke:'#b9a5e0','stroke-dasharray':'3 4',opacity:.8,visibility:'hidden'});
+  highlight=node('circle',{cx:0,cy:0,r:5,fill:'#e4c9ff',stroke:'#a855f7','stroke-width':2,visibility:'hidden'});
+  svg.append(guide,highlight);if(index>=0)show(index);
+ }
+ function pointFromEvent(e){
+  const rect=plot.getBoundingClientRect();if(!rect.width)return;
+  const px=(e.clientX-rect.left)/rect.width*w,ratio=Math.max(0,Math.min(1,(px-left)/Math.max(1,w-left-right)));
+  show(growthNearestIndex(times,t0+ratio*(t1-t0)));
+ }
+ plot.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons||e.pressure>0)pointFromEvent(e)});
+ plot.addEventListener('pointerdown',pointFromEvent);
+ plot.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hide()});
+ plot.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){hide();return}
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();show(e.key==='Home'?0:e.key==='End'?points.length-1:index<0?(e.key==='ArrowLeft'?points.length-1:0):index+(e.key==='ArrowLeft'?-1:1));
+ });
+ plot.addEventListener('blur',hide);
+ draw();
+ let observer=null;
+ if(typeof ResizeObserver!=='undefined'){observer=new ResizeObserver(draw);observer.observe(plot)}
+ else window.addEventListener('resize',draw);
+ growthChartCleanup=()=>{observer?.disconnect();if(!observer)window.removeEventListener('resize',draw)};
+}
+function growthReset(hours,message){
+ for(const key of ['growthLatest','growthDelta','growthDaily','growthCount'])growthSet(key,'—');
+ growthSet('growthGapNotice','');growthClearChart(message);
+ $('growthDailySection').hidden=true;$('growthDailyRows').replaceChildren();
 }
 async function loadGrowth(){
- if(!user)return;const id=document.getElementById('growthVideo').value,seq=++growthRequestId;
- if(!id){growthSet('growthStatus','เลือกเพลงเพื่อดูประวัติยอดวิว');return}
- const hours=Number(document.getElementById('growthRange').value),since=new Date(Date.now()-hours*3600000).toISOString();
- growthSet('growthStatus','กำลังโหลดประวัติยอดวิว…');
- const {data,error}=await supabase.from('video_view_history').select('views,observed_at,bucket_hour').eq('video_id',id).gte('bucket_hour',since).order('bucket_hour',{ascending:true}).limit(1000);
- if(seq!==growthRequestId)return;
- if(error){growthSet('growthStatus','โหลดไม่สำเร็จ: '+error.message+' · ตรวจสอบว่าได้รัน SQL ติดตั้งแล้ว');return}
- const rows=data||[];growthSet('growthCount',growthNum(rows.length));
- if(!rows.length){growthSet('growthGapNotice','ยังไม่มี Snapshot ในช่วงที่เลือก');for(const key of ['growthLatest','growthDelta','growthDaily'])growthSet(key,'—');document.getElementById('growthChart').textContent='ยังไม่มีประวัติในช่วงเวลานี้';growthSet('growthStatus','ระบบจะเก็บ Snapshot เมื่อมีการ Sync สำเร็จ');return}
- const first=rows[0],last=rows[rows.length-1],delta=Number(last.views)-Number(first.views);
- const elapsedDays=(Date.parse(last.observed_at)-Date.parse(first.observed_at))/86400000;
- growthSet('growthLatest',growthNum(last.views));growthSet('growthDelta',(delta>=0?'+':'')+growthNum(delta));growthSet('growthDaily',elapsedDays>0?growthNum(Math.round(delta/elapsedDays)):'—');
- growthDraw(rows);
- growthSet('growthStatus',`ข้อมูลจริง ${rows.length} จุด · ${new Date(first.observed_at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})} ถึง ${new Date(last.observed_at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'})} · ค่าการเติบโตวัดระหว่าง Snapshot ที่มีอยู่ ไม่ใช่ช่วงเวลาเต็มหากข้อมูลยังไม่ครบ`);
+ if(!user)return;const id=$('growthVideo').value,seq=++growthRequestId,hours=Number($('growthRange').value)||24;
+ if(!id){growthReset(hours,'เลือกเพลงเพื่อดูกราฟ');growthSet('growthStatus','เลือกเพลงเพื่อดูประวัติยอดวิว');return}
+ const to=Date.now(),from=to-hours*3600000,bucketSince=new Date(Math.floor(from/3600000)*3600000).toISOString();
+ growthReset(hours,'กำลังโหลดประวัติยอดวิว…');growthSet('growthStatus','กำลังโหลดประวัติยอดวิว…');
+ try{
+  const {data,error}=await supabase.from('video_view_history').select('views,observed_at,bucket_hour').eq('video_id',id).gte('bucket_hour',bucketSince).order('bucket_hour',{ascending:true}).limit(1000);
+  if(seq!==growthRequestId)return;
+  if(error)throw error;
+  const rows=growthNormalizeRows(data,from,to);
+  growthSet('growthCount',growthNum(rows.length));growthRenderDaily(rows,from,to,hours);
+  if(!rows.length){growthSet('growthGapNotice','ยังไม่มี Snapshot ในช่วงที่เลือก');growthClearChart('ยังไม่มีประวัติในช่วงเวลานี้');growthSet('growthStatus','ระบบจะเก็บ Snapshot เมื่อมีการ Sync สำเร็จ');return}
+  const first=rows[0],last=rows.at(-1),delta=last.views-first.views,elapsedDays=(last.time-first.time)/GROWTH_DAY_MS;
+  growthSet('growthLatest',growthNum(last.views));growthSet('growthDelta',rows.length>1?growthSigned(delta):'—');growthSet('growthDaily',elapsedDays>0?growthNum(Math.round(delta/elapsedDays)):'—');
+  growthDraw(rows,hours);
+  growthSet('growthStatus',`ข้อมูลจริง ${rows.length} จุด · ${growthTooltipTimeFormatter.format(new Date(first.time))} ถึง ${growthTooltipTimeFormatter.format(new Date(last.time))} · การเติบโตวัดจากช่วง Snapshot ที่มีจริง (อาจไม่เต็มช่วงเวลา) · ยอดล่าสุดคือ Snapshot ล่าสุดที่บันทึกไว้ ไม่เรียก YouTube API เพิ่ม`);
+ }catch(err){if(seq!==growthRequestId)return;growthReset(hours,'โหลดประวัติยอดวิวไม่สำเร็จ');growthSet('growthStatus','โหลดไม่สำเร็จ: '+(err.message||err)+' · ตรวจสอบว่าได้รัน SQL ติดตั้งแล้ว')}
 }
 document.getElementById('growthVideo').addEventListener('change',()=>{growthRememberVideo();loadGrowth()});
 document.getElementById('growthRange').addEventListener('change',loadGrowth);
@@ -2115,26 +2348,61 @@ function renderMonitoring(){const query=$('monitorSearch').value.trim().toLowerC
   cells[4].textContent=localDate(v.checked_at);const result=document.createElement('span');result.className='monitor-result';const state=monitorSyncState(v);result.classList.add(state.kind);result.textContent=state.label;result.title=state.tip;result.setAttribute('aria-label',state.label+' — '+state.tip);cells[5].append(result);tr.append(...cells);body.append(tr);
  }
  if(!filtered.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='ไม่พบเพลงตามเงื่อนไข';tr.append(td);body.append(tr)}
- $('monitorShowing').textContent=`แสดง ${filtered.length?start+1:0}–${Math.min(start+monitorPageSize,filtered.length)} จาก ${fmt(filtered.length)} เพลง`;$('monitorPage').textContent=(monitorPageIndex+1)+' / '+pages;$('monitorPrev').disabled=monitorPageIndex===0;$('monitorNext').disabled=monitorPageIndex>=pages-1;
+ $('monitorShowing').textContent=`แสดง ${filtered.length?start+1:0}–${Math.min(start+monitorPageSize,filtered.length)} จาก ${fmt(filtered.length)} เพลง`;$('monitorPrev').disabled=monitorPageIndex===0;$('monitorNext').disabled=monitorPageIndex>=pages-1;
 }
 $('monitorRefresh').addEventListener('click',loadMonitoring);$('monitorSearch').addEventListener('input',()=>{monitorPageIndex=0;renderMonitoring()});$('monitorFilter').addEventListener('change',()=>{monitorPageIndex=0;renderMonitoring()});$('monitorPrev').addEventListener('click',()=>{if(monitorPageIndex>0){monitorPageIndex--;renderMonitoring()}});$('monitorNext').addEventListener('click',()=>{monitorPageIndex++;renderMonitoring()});
 
-// Rolling Goals: UI reads existing current stats; server calculates authoritative next_goal.
+// Rolling Goals: fetch actual YouTube views for the selected song; use that same observation to initialize the target.
 let goalRows=[],goalVideos=[],goalInactive=[],goalStats=new Map(),goalEdit=null,goalRemove=null,goalBusy=false;
+let goalFresh=null,goalFetchSerial=0;
+const GOAL_FRESH_MAX_AGE=5*60*1000;
+function goalResetFresh(){goalFetchSerial++;goalFresh=null}
+function goalSelected(){return goalVideos.find(v=>v.id===$('goalVideo').value)}
+function goalDisplayStats(g){
+ const stats=goalStats.get(g.video_id),apiTime=Date.parse(g.goal_api_checked_at||''),snapTime=Date.parse(stats?.checked_at||'');
+ if(g.goal_api_start_views!=null&&Number.isFinite(apiTime)&&(!Number.isFinite(snapTime)||apiTime>snapTime))return {views:g.goal_api_start_views,checked_at:g.goal_api_checked_at};
+ return {views:stats?.views??0,checked_at:stats?.checked_at};
+}
+
 function goalIntervalValue(){return $('goalInterval').value==='custom'?Number($('goalCustom').value):Number($('goalInterval').value)}
 function goalPercent(v){const step=Number(v.interval_views),target=Number(v.next_goal),views=Number(v.views||0);return Math.max(0,Math.min(100,(views-(target-step))/step*100))}
+function goalRemaining(v){return Math.max(0,Number(v.next_goal)-Number(v.views))}
+const goalSortKeys=new Set(['remaining','progress','views','next_goal','interval_views','title','checked_at','created_at','reached_at','goal']);
+function goalSortValue(v,key){
+ if(key==='remaining')return goalRemaining(v);
+ if(key==='progress')return goalPercent(v);
+ if(key==='title')return v.title||v.youtube_id||null;
+ if(key==='checked_at'||key==='created_at'||key==='reached_at')return v[key]?Date.parse(v[key]):null;
+ return v[key]==null||v[key]===''?null:Number(v[key]);
+}
+function sortGoalItems(rows,sortValue,defaultValue){
+ let [key,dir]=(sortValue||defaultValue).split(':');
+ if(!goalSortKeys.has(key)||!['asc','desc'].includes(dir))[key,dir]=defaultValue.split(':');
+ const sign=dir==='desc'?-1:1;
+ const missing=v=>v==null||typeof v==='number'&&!Number.isFinite(v);
+ const name=v=>String(v.title||v.youtube_id||'');
+ const compareName=(a,b)=>a.localeCompare(b,'th',{numeric:true,sensitivity:'base'});
+ return rows.slice().sort((a,b)=>{
+  const av=goalSortValue(a,key),bv=goalSortValue(b,key),am=missing(av),bm=missing(bv);
+  if(am!==bm)return am?1:-1; // Unknown values always appear last.
+  let cmp=am?0:key==='title'?compareName(String(av),String(bv)):av-bv;
+  if(cmp)return sign*cmp;
+  if(key==='reached_at'&&Number.isFinite(a.goal)&&Number.isFinite(b.goal)&&a.goal!==b.goal)return b.goal-a.goal;
+  return compareName(name(a),name(b))||String(a.id||'').localeCompare(String(b.id||''));
+ });
+}
 async function loadGoals(){if(!user)return;$('goalStatus').textContent='กำลังโหลด…';try{
  const [g,v,s]=await Promise.all([
-  libraryFetchAll('rolling_view_goals','id,video_id,owner_id,interval_views,next_goal,active,created_at'),
+  libraryFetchAll('rolling_view_goals','*'),
   libraryFetchAll('music_videos','id,title,youtube_id,published_at'),
   libraryFetchAll('video_current_stats','video_id,views,checked_at')
  ]);
- goalVideos=v;goalInactive=g.filter(x=>!x.active);goalStats=new Map(s.map(x=>[x.video_id,x]));const vm=new Map(v.map(x=>[x.id,x]));goalRows=g.filter(x=>x.active).map(x=>({...(vm.get(x.video_id)||{}),...x,views:goalStats.get(x.video_id)?.views??0,checked_at:goalStats.get(x.video_id)?.checked_at}));
+ goalVideos=v;goalInactive=g.filter(x=>!x.active);goalStats=new Map(s.map(x=>[x.video_id,x]));const vm=new Map(v.map(x=>[x.id,x]));goalRows=g.filter(x=>x.active).map(x=>({...(vm.get(x.video_id)||{}),...x,...goalDisplayStats(x)}));
  $('goalCount').textContent=fmt(goalRows.length);$('goalNearCount').textContent=fmt(goalRows.filter(x=>goalPercent(x)>=90).length);
  renderGoals();$('goalStatus').textContent='';
  }catch(e){$('goalStatus').textContent='โหลด View Goals ไม่สำเร็จ: '+(e.message||e)}}
-function renderGoals(){const list=$('goalList'),q=$('goalSearch').value.trim().toLowerCase();list.replaceChildren();const filtered=goalRows.filter(x=>(x.title||'').toLowerCase().includes(q)||(x.youtube_id||'').toLowerCase().includes(q));if(!filtered.length){const d=document.createElement('div');d.className='goal-empty';d.textContent='ยังไม่มีเพลงที่กำลังติดตาม';list.append(d);return}
- for(const v of filtered){const card=document.createElement('div');card.className='goal-entry';const img=document.createElement('img');img.alt='';img.loading='lazy';img.src='https://i.ytimg.com/vi/'+encodeURIComponent(v.youtube_id||'')+'/mqdefault.jpg';const center=document.createElement('div');const title=document.createElement('div');title.className='goal-name';title.textContent=v.title||v.youtube_id;const tag=document.createElement('span');tag.className='goal-pending';tag.textContent='GOAL PENDING';title.append(' ',tag);const sub=document.createElement('div');sub.className='goal-sub';sub.textContent='ปล่อย: '+localDate(v.published_at)+' · Sync ล่าสุด: '+localDate(v.checked_at);const stats=document.createElement('div');stats.className='goal-stats';stats.textContent='ยอดวิว '+fmt(v.views)+'  ·  เป้าหมายถัดไป '+fmt(v.next_goal)+'  ·  เหลือ '+fmt(Math.max(0,Number(v.next_goal)-Number(v.views)))+'  ·  ทุก '+fmt(v.interval_views)+' วิว';const bar=document.createElement('div');bar.className='goal-bar';const fill=document.createElement('div');fill.style.width=goalPercent(v)+'%';bar.append(fill);center.append(title,sub,stats,bar);const actions=document.createElement('div');actions.className='library-actions';const edit=libraryIcon('edit'),stop=libraryIcon('delete');stop.title='หยุดติดตาม';stop.setAttribute('aria-label','หยุดติดตาม');edit.addEventListener('click',()=>openGoalModal(v));stop.addEventListener('click',()=>{goalRemove=v;$('goalRemoveName').textContent='หยุดติดตาม “'+v.title+'” ?';$('goalRemoveStatus').textContent='';$('goalRemoveModal').hidden=false});if(musicIsStaff()||v.owner_id===user.id)actions.append(edit,stop);card.append(img,center,actions);list.append(card)}
+function renderGoals(){const list=$('goalList'),q=$('goalSearch').value.trim().toLowerCase();list.replaceChildren();const filtered=sortGoalItems(goalRows.filter(x=>(x.title||'').toLowerCase().includes(q)||(x.youtube_id||'').toLowerCase().includes(q)),$('goalSort').value,'remaining:asc');if(!filtered.length){const d=document.createElement('div');d.className='goal-empty';d.textContent='ยังไม่มีเพลงที่กำลังติดตาม';list.append(d);return}
+ for(const v of filtered){const card=document.createElement('div');card.className='goal-entry';const img=document.createElement('img');img.alt='';img.loading='lazy';img.src='https://i.ytimg.com/vi/'+encodeURIComponent(v.youtube_id||'')+'/mqdefault.jpg';const center=document.createElement('div');center.className='goal-content';const title=document.createElement('div');title.className='goal-name';title.textContent=v.title||v.youtube_id;const tag=document.createElement('span');tag.className='goal-pending';tag.textContent='GOAL PENDING';title.append(' ',tag);const sub=document.createElement('div');sub.className='goal-sub';sub.textContent='ปล่อย: '+localDate(v.published_at)+' · Sync ล่าสุด: '+localDate(v.checked_at);const stats=document.createElement('div');stats.className='goal-stats';stats.textContent='ยอดวิว '+fmt(v.views)+'  ·  เป้าหมายถัดไป '+fmt(v.next_goal)+'  ·  เหลือ '+fmt(Math.max(0,Number(v.next_goal)-Number(v.views)))+'  ·  ทุก '+fmt(v.interval_views)+' วิว';const bar=document.createElement('div');bar.className='goal-bar';const fill=document.createElement('div');fill.style.width=goalPercent(v)+'%';bar.append(fill);center.append(title,sub,stats,bar);const actions=document.createElement('div');actions.className='library-actions';const edit=libraryIcon('edit'),stop=libraryIcon('delete');stop.title='หยุดติดตาม';stop.setAttribute('aria-label','หยุดติดตาม');edit.addEventListener('click',()=>openGoalModal(v));stop.addEventListener('click',()=>{goalRemove=v;$('goalRemoveName').textContent='หยุดติดตาม “'+v.title+'” ?';$('goalRemoveStatus').textContent='';$('goalRemoveModal').hidden=false});if(musicIsStaff()||v.owner_id===user.id)actions.append(edit,stop);card.append(img,center,actions);list.append(card)}
 }
 // Completed Goals and milestone history: read-only; never mutates milestones.
 let goalHistoryData=[],goalHistoryPage=0,goalHistoryLoaded=false,goalHistoryLoading=false;
@@ -2150,11 +2418,11 @@ async function loadGoalHistory(){if(!user||goalHistoryLoading)return;goalHistory
  goalHistoryLoaded=true;goalHistoryPage=0;renderGoalHistory();$('goalHistoryStatus').textContent='';
  }catch(e){$('goalHistoryStatus').textContent='โหลดประวัติไม่สำเร็จ: '+(e.message||e)}finally{goalHistoryLoading=false}}
 function renderGoalHistory(){const q=$('goalHistorySearch').value.trim().toLowerCase(),type=$('goalHistoryType').value,per=Number($('goalHistoryPageSize').value)||25;
- const filtered=goalHistoryData.filter(r=>(type==='all'||r.type===type)&&(!q||r.title.toLowerCase().includes(q)||r.youtube_id.toLowerCase().includes(q)));
+ const filtered=sortGoalItems(goalHistoryData.filter(r=>(type==='all'||r.type===type)&&(!q||r.title.toLowerCase().includes(q)||r.youtube_id.toLowerCase().includes(q))),$('goalHistorySort').value,'reached_at:desc');
  const pages=Math.max(1,Math.ceil(filtered.length/per));goalHistoryPage=Math.min(goalHistoryPage,pages-1);const start=goalHistoryPage*per,rows=filtered.slice(start,start+per),body=$('goalHistoryRows');body.replaceChildren();
  for(const r of rows){const tr=document.createElement('tr');const td=()=>document.createElement('td');const song=td();song.textContent=r.title;const typ=td();typ.className='goal-history-type';typ.textContent=r.type==='rolling'?'Rolling Milestone':'Custom Goal';const target=td();target.textContent=fmt(r.goal);const views=td();views.textContent=r.views==null?'—':fmt(r.views);const when=td();when.textContent=new Date(r.reached_at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});tr.append(song,typ,target,views,when);body.append(tr)}
- if(!rows.length){const tr=document.createElement('tr'),cell=td();cell.colSpan=5;cell.textContent='ไม่พบประวัติเป้าหมายที่สำเร็จตามเงื่อนไข';tr.append(cell);body.append(tr)}
- $('goalHistorySummary').textContent='พบ '+fmt(filtered.length)+' รายการ · '+fmt(new Set(filtered.map(r=>r.video_id)).size)+' เพลง · ข้อมูลที่บันทึกย้อนหลังตอนเริ่มติดตามอาจมีเวลาเดียวกัน';$('goalHistoryShowing').textContent='แสดง '+(filtered.length?start+1:0)+'–'+Math.min(start+per,filtered.length)+' จาก '+fmt(filtered.length);$('goalHistoryPage').textContent=(goalHistoryPage+1)+' / '+pages;$('goalHistoryPrev').disabled=goalHistoryPage===0;$('goalHistoryNext').disabled=goalHistoryPage>=pages-1;
+ if(!rows.length){const tr=document.createElement('tr'),cell=document.createElement('td');cell.colSpan=5;cell.textContent='ไม่พบประวัติเป้าหมายที่สำเร็จตามเงื่อนไข';tr.append(cell);body.append(tr)}
+ $('goalHistorySummary').textContent='พบ '+fmt(filtered.length)+' รายการ · '+fmt(new Set(filtered.map(r=>r.video_id)).size)+' เพลง · ข้อมูลที่บันทึกย้อนหลังตอนเริ่มติดตามอาจมีเวลาเดียวกัน';$('goalHistoryShowing').textContent='แสดง '+(filtered.length?start+1:0)+'–'+Math.min(start+per,filtered.length)+' จาก '+fmt(filtered.length);$('goalHistoryPrev').disabled=goalHistoryPage===0;$('goalHistoryNext').disabled=goalHistoryPage>=pages-1;
 }
 $('goalTabActive').addEventListener('click',()=>goalHistoryTab('active'));
 $('goalTabCompleted').addEventListener('click',()=>goalHistoryTab('completed'));
@@ -2162,15 +2430,87 @@ $('goalHistoryRefresh').addEventListener('click',loadGoalHistory);
 $('goalHistorySearch').addEventListener('input',()=>{goalHistoryPage=0;renderGoalHistory()});
 $('goalHistoryType').addEventListener('change',()=>{goalHistoryPage=0;renderGoalHistory()});
 $('goalHistoryPageSize').addEventListener('change',()=>{goalHistoryPage=0;renderGoalHistory()});
+$('goalHistorySort').addEventListener('change',()=>{goalHistoryPage=0;renderGoalHistory()});
 $('goalHistoryPrev').addEventListener('click',()=>{if(goalHistoryPage>0){goalHistoryPage--;renderGoalHistory()}});
 $('goalHistoryNext').addEventListener('click',()=>{goalHistoryPage++;renderGoalHistory()});
 function goalChoices(){const tracked=new Set(goalRows.map(x=>x.video_id));return goalVideos.filter(v=>goalEdit?v.id===goalEdit.video_id:!tracked.has(v.id))}
-function chooseGoalVideo(v){$('goalVideo').value=v.id;$('goalVideoSearch').value=v.title||v.youtube_id;$('goalSuggestions').hidden=true;updateGoalPreview()}
-function renderGoalSuggestions(){const list=$('goalSuggestions');list.replaceChildren();const q=$('goalVideoSearch').value.trim().toLowerCase();$('goalVideo').value='';if(goalEdit||!q){list.hidden=true;updateGoalPreview();return}const matches=goalChoices().filter(v=>(v.title||'').toLowerCase().includes(q)||(v.youtube_id||'').toLowerCase().includes(q)).slice(0,12);for(const v of matches){const b=document.createElement('button');b.type='button';const img=document.createElement('img');img.src='https://i.ytimg.com/vi/'+encodeURIComponent(v.youtube_id)+'/mqdefault.jpg';img.alt='';const t=document.createElement('span');t.textContent=v.title||v.youtube_id;b.append(img,t);b.addEventListener('click',()=>chooseGoalVideo(v));list.append(b)}list.hidden=!matches.length;updateGoalPreview()}
-function updateGoalPreview(){const selected=goalVideos.find(v=>v.id===$('goalVideo').value),step=goalIntervalValue();$('goalCustomWrap').hidden=$('goalInterval').value!=='custom';$('goalCustom').required=$('goalInterval').value==='custom';if(!selected||!Number.isSafeInteger(step)||step<1){$('goalPreview').textContent='เลือกเพลงจากรายการแนะนำและกำหนดช่วงเป้าหมาย';return}const views=Number(goalStats.get(selected.id)?.views||0);const next=(Math.floor(views/step)+1)*step;$('goalPreview').textContent='ยอดวิวล่าสุด '+fmt(views)+' → เริ่มที่ '+fmt(next)+' (ไม่แจ้งย้อนหลัง)'}
-function openGoalModal(v=null){goalEdit=v;$('goalModalTitle').textContent=v?'แก้ไขช่วงเป้าหมาย':'เพิ่มเพลงใน View Goals';$('goalVideo').value=v?.video_id||'';$('goalVideoSearch').value=v?.title||'';$('goalVideoSearch').readOnly=!!v;$('goalSuggestions').hidden=true;const interval=v?Number(v.interval_views):1000000;$('goalInterval').value=[100000,500000,1000000,5000000].includes(interval)?String(interval):'custom';$('goalCustom').value=v?String(interval):'250000';$('goalModalStatus').textContent='';$('goalModal').hidden=false;updateGoalPreview()}
-$('goalOpen').addEventListener('click',()=>openGoalModal());$('goalCancel').addEventListener('click',()=>{$('goalModal').hidden=true});$('goalVideoSearch').addEventListener('input',renderGoalSuggestions);$('goalInterval').addEventListener('change',updateGoalPreview);$('goalCustom').addEventListener('input',updateGoalPreview);$('goalRefresh').addEventListener('click',loadGoals);$('goalSearch').addEventListener('input',renderGoals);
-$('goalForm').addEventListener('submit',async e=>{e.preventDefault();if(!user||goalBusy)return;const interval=goalIntervalValue(),video_id=$('goalVideo').value;if(!Number.isSafeInteger(interval)||interval<1||interval>1000000000000||!video_id){$('goalModalStatus').textContent='ช่วงเป้าหมายต้องเป็นจำนวนเต็มตั้งแต่ 1 ถึง 1,000,000,000,000';return}goalBusy=true;$('goalSave').disabled=true;try{let result;if(goalEdit){result=await supabase.from('rolling_view_goals').update({interval_views:interval,active:true}).eq('id',goalEdit.id).select('id')}else{const previous=goalInactive.find(x=>x.video_id===video_id);result=previous?await supabase.from('rolling_view_goals').update({interval_views:interval,active:true}).eq('id',previous.id).select('id'):await supabase.from('rolling_view_goals').insert({video_id,owner_id:user.id,interval_views:interval}).select('id')}if(result.error)throw result.error;if(!result.data?.length)throw new Error('ไม่มีสิทธิ์บันทึกหรือไม่พบรายการ');$('goalModal').hidden=true;await loadGoals();if(!goalEdit){$('goalStatus').textContent='บันทึกแล้ว กำลัง Sync เพลงใหม่…';try{const {data,error}=await supabase.functions.invoke('ranking-sync',{body:{action:'sync_goal',video_id}});if(error)throw error;if(data?.error)throw new Error(data.error);window.goalLastSyncMessage=data?.synced?'ซิงก์เพลงใหม่สำเร็จ ✓':'บันทึกแล้ว · รอรอบ Cron ถัดไป (อาจติด cooldown 55 วินาที)'}catch(err){window.goalLastSyncMessage='บันทึกแล้ว · Sync ทันทีไม่สำเร็จ: '+(err.message||err)+' · Cron จะลองต่อ';}await loadGoals();$('goalStatus').textContent=window.goalLastSyncMessage||'';}}catch(err){$('goalModalStatus').textContent='บันทึกไม่สำเร็จ: '+(err.message||err)}finally{goalBusy=false;$('goalSave').disabled=false}});
+async function fetchGoalLatest(v){
+ if(!v||!user||$('goalModal').hidden||goalBusy)return;
+ const serial=++goalFetchSerial,account=user.id;
+ goalFresh={videoId:v.id,status:'loading'};$('goalModalStatus').textContent='';updateGoalPreview();
+ try{
+  if(!/^[A-Za-z0-9_-]{11}$/.test(v.youtube_id||''))throw new Error('YouTube ID ไม่ถูกต้อง');
+  const {data,error}=await supabase.functions.invoke('live-view-snapshot',{body:{videoId:v.youtube_id}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  if(data?.videoId!==v.youtube_id||data?.views==null||data.views===''||!Number.isSafeInteger(Number(data.views))||Number(data.views)<0)throw new Error('API ไม่ได้ส่งยอดวิวที่ถูกต้อง');
+  const time=Date.parse(data.checked_at||'');
+  if(!Number.isFinite(time)||Date.now()-time>GOAL_FRESH_MAX_AGE||time>Date.now()+60000)throw new Error('เวลาของข้อมูล API ไม่ถูกต้องหรือเก่าเกินไป');
+  if(serial!==goalFetchSerial||$('goalModal').hidden||$('goalVideo').value!==v.id||user?.id!==account)return;
+  goalFresh={videoId:v.id,status:'ready',views:Number(data.views),checkedAt:new Date(time).toISOString()};
+ }catch(err){
+  if(serial!==goalFetchSerial||$('goalModal').hidden||$('goalVideo').value!==v.id||user?.id!==account)return;
+  goalFresh={videoId:v.id,status:'error',message:err.message||String(err)};
+ }
+ updateGoalPreview();
+}
+function chooseGoalVideo(v){
+ if(goalBusy)return;
+ $('goalVideo').value=v.id;$('goalVideoSearch').value=v.title||v.youtube_id;$('goalSuggestions').hidden=true;void fetchGoalLatest(v);
+}
+function renderGoalSuggestions(){
+ if(goalBusy||goalEdit)return;
+ const list=$('goalSuggestions');list.replaceChildren();const q=$('goalVideoSearch').value.trim().toLowerCase();$('goalVideo').value='';goalResetFresh();$('goalModalStatus').textContent='';
+ if(!q){list.hidden=true;updateGoalPreview();return}
+ const matches=goalChoices().filter(v=>(v.title||'').toLowerCase().includes(q)||(v.youtube_id||'').toLowerCase().includes(q)).slice(0,12);
+ for(const v of matches){const b=document.createElement('button');b.type='button';const img=document.createElement('img');img.src='https://i.ytimg.com/vi/'+encodeURIComponent(v.youtube_id)+'/mqdefault.jpg';img.alt='';const t=document.createElement('span');t.textContent=v.title||v.youtube_id;b.append(img,t);b.addEventListener('click',()=>chooseGoalVideo(v));list.append(b)}
+ list.hidden=!matches.length;updateGoalPreview();
+}
+function updateGoalPreview(){
+ const selected=goalSelected(),step=goalIntervalValue(),validStep=Number.isSafeInteger(step)&&step>=1&&step<=1000000000000;
+ const fresh=selected&&goalFresh?.videoId===selected.id?goalFresh:null;
+ $('goalCustomWrap').hidden=$('goalInterval').value!=='custom';$('goalCustom').required=$('goalInterval').value==='custom';
+ $('goalSave').disabled=goalBusy||!validStep||fresh?.status!=='ready';
+ $('goalFetchLatest').hidden=!selected||!fresh||fresh.status==='loading';
+ $('goalFetchLatest').disabled=goalBusy;
+ $('goalCancel').disabled=goalBusy;$('goalVideoSearch').disabled=goalBusy;$('goalInterval').disabled=goalBusy;$('goalCustom').disabled=goalBusy;
+ if(!selected){$('goalPreview').textContent='เลือกเพลงจากรายการแนะนำและกำหนดช่วงเป้าหมาย';return}
+ if(!fresh||fresh.status==='loading'){$('goalPreview').textContent='กำลังดึงยอดวิวล่าสุดจาก YouTube API…';return}
+ if(fresh.status==='error'){$('goalPreview').textContent='ดึงยอดวิวล่าสุดไม่สำเร็จ: '+fresh.message+' · กรุณาลองใหม่ (ไม่ใช้ยอด Snapshot เดิม)';return}
+ if(!validStep){$('goalPreview').textContent='ยอดวิวล่าสุดจาก YouTube API '+fmt(fresh.views)+' · กรุณากำหนดช่วงเป้าหมายให้ถูกต้อง';return}
+ const unchanged=goalEdit&&Number(goalEdit.interval_views)===step;
+ const next=unchanged?Number(goalEdit.next_goal):(Math.floor(fresh.views/step)+1)*step;
+ $('goalPreview').textContent='ยอดวิวล่าสุดจาก YouTube API '+fmt(fresh.views)+' → '+(unchanged?'เป้าหมายเดิม ':'เริ่มที่ ')+fmt(next)+' (ไม่แจ้งย้อนหลัง) · '+localDate(fresh.checkedAt);
+}
+function openGoalModal(v=null){
+ if(goalBusy)return;goalResetFresh();goalEdit=v;
+ $('goalModalTitle').textContent=v?'แก้ไขช่วงเป้าหมาย':'เพิ่มเพลงใน View Goals';$('goalVideo').value=v?.video_id||'';$('goalVideoSearch').value=v?.title||'';$('goalVideoSearch').readOnly=!!v;$('goalSuggestions').hidden=true;
+ const interval=v?Number(v.interval_views):1000000;$('goalInterval').value=[100000,500000,1000000,5000000].includes(interval)?String(interval):'custom';$('goalCustom').value=v?String(interval):'250000';$('goalModalStatus').textContent='';$('goalModal').hidden=false;updateGoalPreview();
+ if(v){const selected=goalSelected();if(selected)void fetchGoalLatest(selected);}
+}
+$('goalOpen').addEventListener('click',()=>openGoalModal());
+$('goalCancel').addEventListener('click',()=>{if(goalBusy)return;goalResetFresh();$('goalModal').hidden=true});
+$('goalFetchLatest').addEventListener('click',()=>{const v=goalSelected();if(v)void fetchGoalLatest(v)});
+$('goalVideoSearch').addEventListener('input',renderGoalSuggestions);$('goalInterval').addEventListener('change',updateGoalPreview);$('goalCustom').addEventListener('input',updateGoalPreview);$('goalRefresh').addEventListener('click',loadGoals);$('goalSearch').addEventListener('input',renderGoals);$('goalSort').addEventListener('change',renderGoals);
+$('goalForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!user||goalBusy)return;
+ const interval=goalIntervalValue(),selected=goalSelected(),video_id=selected?.id,editing=goalEdit;
+ if(!Number.isSafeInteger(interval)||interval<1||interval>1000000000000||!video_id){$('goalModalStatus').textContent='ช่วงเป้าหมายต้องเป็นจำนวนเต็มตั้งแต่ 1 ถึง 1,000,000,000,000 และต้องเลือกเพลง';return}
+ if(goalFresh?.videoId!==video_id||goalFresh.status!=='ready'){$('goalModalStatus').textContent='กรุณารอจนกว่าจะได้รับยอดวิวล่าสุดจาก YouTube API';return}
+ if(Date.now()-Date.parse(goalFresh.checkedAt)>GOAL_FRESH_MAX_AGE){await fetchGoalLatest(selected);if(goalFresh?.status==='ready')$('goalModalStatus').textContent='อัปเดตยอดล่าสุดแล้ว กรุณาตรวจสอบเป้าหมายและกดบันทึกอีกครั้ง';return}
+ const fresh=goalFresh,unchanged=editing&&Number(editing.interval_views)===interval;
+ if(unchanged){goalResetFresh();$('goalModal').hidden=true;return}
+ goalBusy=true;updateGoalPreview();$('goalModalStatus').textContent='กำลังบันทึก…';
+ try{
+  const payload={interval_views:interval,active:true,goal_api_start_views:fresh.views,goal_api_checked_at:fresh.checkedAt};
+  let result;if(editing){result=await supabase.from('rolling_view_goals').update(payload).eq('id',editing.id).select('id,next_goal')}
+  else{const previous=goalInactive.find(x=>x.video_id===video_id);result=previous?await supabase.from('rolling_view_goals').update(payload).eq('id',previous.id).select('id,next_goal'):await supabase.from('rolling_view_goals').insert({...payload,video_id,owner_id:user.id}).select('id,next_goal')}
+  if(result.error)throw result.error;if(!result.data?.length)throw new Error('ไม่มีสิทธิ์บันทึกหรือไม่พบรายการ');
+  goalResetFresh();$('goalModal').hidden=true;await loadGoals();
+  if(!editing){$('goalStatus').textContent='บันทึกแล้ว กำลัง Sync เพลงใหม่…';try{const {data,error}=await supabase.functions.invoke('ranking-sync',{body:{action:'sync_goal',video_id}});if(error)throw error;if(data?.error)throw new Error(data.error);window.goalLastSyncMessage=data?.synced?'ซิงก์เพลงใหม่สำเร็จ ✓':'บันทึกแล้ว · รอรอบ Cron ถัดไป (อาจติด cooldown 55 วินาที)'}catch(err){window.goalLastSyncMessage='บันทึกแล้ว · Sync ทันทีไม่สำเร็จ: '+(err.message||err)+' · Cron จะลองต่อ';}await loadGoals();$('goalStatus').textContent=window.goalLastSyncMessage||'';}
+ }catch(err){
+  $('goalModalStatus').textContent='บันทึกไม่สำเร็จ: '+(err.message||err)+(/goal_api_start_views|goal_api_checked_at|schema cache/i.test(err.message||'')?' · ติดตั้ง Music_Analytics_View_Goals_Fresh_API.sql ใน Supabase ก่อน':'');
+ }finally{goalBusy=false;updateGoalPreview()}
+});
 $('goalRemoveCancel').addEventListener('click',()=>{$('goalRemoveModal').hidden=true;goalRemove=null});$('goalRemoveConfirm').addEventListener('click',async()=>{if(!goalRemove||goalBusy)return;if(!musicIsStaff()&&goalRemove.owner_id!==user?.id){$('goalRemoveStatus').textContent='บัญชีนี้ไม่มีสิทธิ์หยุดติดตาม Goal นี้';return}goalBusy=true;try{const {data,error}=await supabase.from('rolling_view_goals').update({active:false}).eq('id',goalRemove.id).select('id');if(error)throw error;if(!data?.length)throw new Error('ไม่พบรายการหรือไม่มีสิทธิ์');$('goalRemoveModal').hidden=true;goalRemove=null;await loadGoals()}catch(e){$('goalRemoveStatus').textContent=e.message||String(e)}finally{goalBusy=false}});
 
 // Live Counter: temporary sessions only. Saved tracks are user-scoped Supabase records.
