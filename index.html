@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <title>Music Analytics — Smart Rankings</title>
 <style> 
 :root{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:dark;background:#0d0f18;color:#f5f4ff}
@@ -704,10 +704,412 @@ a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color
 .mr-movement-badge{display:block;font-size:11px;font-weight:700;white-space:nowrap;margin-top:3px}
 .mr-movement-up{color:#4ade80}.mr-movement-down{color:#fb7185}.mr-movement-flat{color:#9299b3}
 </style>
+<style id="fully-responsive-layout">
+/* Fully responsive layout — original dark theme and application logic retained. */
+:root {
+  --responsive-gutter: clamp(12px, 2.2vw, 30px);
+  --responsive-panel-pad: clamp(12px, 2vw, 24px);
+}
+html { min-width: 0; -webkit-text-size-adjust: 100%; }
+body { min-width: 0; line-height: 1.5; }
+[hidden] { display: none !important; }
+button, input, select { max-width: 100%; }
+button { white-space: normal; overflow-wrap: anywhere; }
+img { max-width: 100%; }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible,
+[tabindex]:focus-visible { outline: 2px solid #c4a5ff; outline-offset: 3px; }
+.app { min-height: 100vh; min-height: 100dvh; }
+.sidebar {
+  height: 100vh; height: 100dvh; min-height: 0;
+  overflow-y: auto; overscroll-behavior-y: contain;
+  scrollbar-width: thin; gap: 0;
+}
+.sidebar nav { flex: 0 0 auto; min-width: 0; }
+.sidebar .logo { flex-shrink: 0; }
+.sidebar-bottom { flex-shrink: 0; padding-top: 16px; }
+.sidebar .nav-text { min-width: 0; overflow-wrap: anywhere; }
+.workspace {
+  padding: var(--responsive-gutter) var(--responsive-gutter) max(24px, env(safe-area-inset-bottom));
+  padding-right: max(var(--responsive-gutter), env(safe-area-inset-right));
+  padding-left: max(var(--responsive-gutter), env(safe-area-inset-left));
+  min-width: 0; max-width: 100%;
+}
+.workspace > *, .music-rankings, .mr-panel, .panel, .growth-panel,
+.monitor-quota-panel, .library-form, .library-results, .library-view-toolbar,
+.live-shell, .live-display, .live-history-panel, .artist-picker-field,
+.artist-combobox, #artistOverview, #artistCompare {
+  min-width: 0; max-width: 100%;
+}
+h1, h2, h3, p, small, .account, .library-feedback, .goal-name, .goal-sub,
+.mr-stat strong, .monitor-stat strong, .goal-card strong, .artist-metrics strong,
+.library-song a, .library-dialog, .live-rate, .live-saved-list,
+#growthPanel, #youtubeQuotaPanel, #artistCompareNotice {
+  overflow-wrap: anywhere;
+}
+.topbar { flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.topbar h1 { font-size: clamp(19px, 2.2vw, 24px); line-height: 1.3; }
+.topbar .account { min-width: 0; text-align: right; margin-left: auto; }
+.responsive-top-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.responsive-menu-toggle, .responsive-menu-close, .responsive-nav-backdrop { display: none; }
+.mr-intro, .mr-panel-header, .mr-toolbar, .monitor-intro, .panel-title-row,
+.library-manage-foot, .library-view-toolbar, .live-search-row,
+.goal-history-footer > div, .monitor-foot > div, .artist-toolbar, .panel-actions {
+  flex-wrap: wrap;
+}
+.mr-intro > *, .mr-panel-header > *, .mr-toolbar > *, .monitor-intro > *,
+.library-manage-foot > *, .library-view-toolbar > *, .goal-top > *,
+.goal-history-footer > *, .monitor-foot > *, .live-mode-toolbar > *,
+.library-preview > *, .library-result > *, .artist-checks > *, .ad-controls > * {
+  min-width: 0; max-width: 100%;
+}
+.mr-intro h2, .monitor-intro h2 { font-size: clamp(23px, 3vw, 32px); line-height: 1.25; }
+.mr-panel-header h3 { line-height: 1.35; }
+.mr-panel-header { padding: var(--responsive-panel-pad); }
+.mr-panel-header > div { flex: 1 1 200px; }
+.mr-toolbar { padding: 0 var(--responsive-panel-pad) var(--responsive-panel-pad); }
+.mr-toolbar > .mr-search { flex: 0 1 360px; }
+.mr-search input { min-width: 0; }
+.mr-movement-toolbar { padding-inline: var(--responsive-panel-pad); }
+.mr-movement-toolbar > * { min-width: 0; max-width: 100%; }
+.mr-refresh, .library-add-open { justify-content: center; white-space: normal; }
+.mr-stat, .stat, .goal-card, .monitor-stat, .artist-metrics > div {
+  min-width: 0; padding: clamp(13px, 1.65vw, 22px);
+}
+.stats, .mr-stats { grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); }
+.goal-cards { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.monitor-stats { grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); }
+.artist-metrics { grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); }
+#analyticsDashboard .ad-cards { grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr)); }
+#analyticsDashboard .ad-grid { grid-template-columns: repeat(auto-fit, minmax(min(340px,100%),1fr)); }
+#analyticsDashboard .ad-card, #analyticsDashboard .ad-panel { padding: var(--responsive-panel-pad); }
+#analyticsDashboard .ad-card strong, .artist-metrics > div strong,
+.monitor-stat strong, .goal-card strong { font-size: clamp(20px, 2.2vw, 26px); }
+#analyticsDashboard .ad-compare-grid { grid-template-columns: repeat(auto-fit,minmax(min(140px,100%),1fr)); }
+#analyticsDashboard .ad-compare-grid > div { min-width: 0; overflow-wrap: anywhere; }
+#analyticsDashboard .ad-line { align-items: flex-start; flex-wrap: wrap; }
+#analyticsDashboard .ad-line span:first-child { flex: 1 1 120px; }
+#analyticsDashboard .ad-line b { white-space: normal; overflow-wrap: anywhere; max-width: 100%; margin-left: auto; }
+#analyticsDashboard .ad-controls label { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+#analyticsDashboard .ad-controls select { width: 100%; }
+#analyticsDashboard #adStatus { flex: 1 1 180px; }
+#analyticsDashboard .ad-chart { max-width: 100%; }
+#analyticsDashboard .ad-custom label { min-height: 32px; overflow-wrap: anywhere; }
+#analyticsDashboard .ad-custom input { flex: none; }
+#adLoadingOverlay { padding: max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)); }
+#adLoadingOverlay .ad-loading-box { width: min(380px,100%); min-width: 0; max-height: 100%; overflow: auto; padding: clamp(16px,4vw,36px); }
+.library-form, .library-list { padding-inline: var(--responsive-panel-pad); }
+.library-form > *, .library-form label > *, .library-search-row input,
+.goal-controls input, .goal-controls select, .monitor-tools input, .monitor-tools select,
+#artistAdminForm label, #artistAdminName, #artistOverviewSearch { min-width: 0; }
+.library-search-row { flex-wrap: wrap; }
+.library-search-row input { flex: 1 1 220px; }
+.library-preview img, .library-result img, .library-entry img, .goal-suggestions img { flex-shrink: 0; }
+.library-result span { min-width: 0; }
+.library-entry { flex-wrap: wrap; }
+.library-entry > div:nth-child(2) { flex: 1 1 140px; }
+.library-recent-actions { margin-left: auto; }
+.library-page-controls, .mr-page-controls { max-width: 100%; }
+.library-page-controls label, .mr-page-controls label { flex-wrap: wrap; }
+.library-dialog { width: min(450px,100%); max-height: min(90vh,100%); min-width: 0; padding: clamp(14px,3vw,22px); }
+.library-modal {
+  padding-top: max(12px,env(safe-area-inset-top));
+  padding-bottom: max(12px,env(safe-area-inset-bottom));
+  padding-left: max(12px,env(safe-area-inset-left));
+  padding-right: max(12px,env(safe-area-inset-right));
+  max-height: 100vh; max-height: 100dvh; overflow: auto;
+}
+.library-dialog-actions { flex-wrap: wrap; }
+.library-dialog label, .library-dialog input, .library-dialog select { min-width: 0; max-width: 100%; }
+.artist-picker-chip, .artist-picker-option, .artist-overview-results button, .goal-suggestions button {
+  max-width: 100%; min-width: 0; overflow-wrap: anywhere; white-space: normal;
+}
+.artist-picker-chip button { flex-shrink: 0; }
+.artist-picker-chip > span { min-width: 0; }
+.artist-overview-label { min-width: 0; width: min(320px,100%); max-width: 100%; }
+.artist-overview-picker input { min-width: 0; }
+#artistOverview > .artist-year-label { margin-top: 0; }
+#artistAdminForm label { flex: 1 1 220px; }
+#artistAdminName { width: 100%; }
+#artistCompare label select { max-width: 100%; }
+#artistPanel .mr-panel, #artistAdminPanel .mr-panel, #growthPanel .growth-panel,
+#youtubeQuotaPanel { padding: var(--responsive-panel-pad) !important; }
+#growthVideo { min-width: 0 !important; flex: 1 1 220px !important; }
+#growthChart > div { flex-wrap: wrap; gap: 8px; }
+.goal-controls, .goal-list, .goal-history-table-wrap, .goal-history-summary, .goal-history-footer {
+  padding-inline: var(--responsive-panel-pad);
+}
+.goal-controls input, .monitor-tools input { flex: 1 1 220px; }
+.goal-controls select, .monitor-tools select { flex: 0 1 auto; }
+.goal-entry > * { min-width: 0; }
+.goal-stats, .goal-pending { overflow-wrap: anywhere; }
+.monitor-foot > div { display: flex; align-items: center; gap: 8px; }
+.monitor-result { display: inline-block; white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
+.monitor-track img, .library-song img { flex: none; }
+.monitor-track > div, .library-song a { min-width: 0; }
+.monitor-track strong { white-space: normal; overflow-wrap: anywhere; }
+.library-substats { white-space: normal; overflow-wrap: anywhere; }
+#dashboard .library-substats { white-space: normal; }
+.table-scroll, .mr-table-scroll, .library-table-wrap, .goal-history-table-wrap, .monitor-wrap,
+.live-history-scroll { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; }
+.library-table, #dashboard .mr-table { min-width: 690px; }
+.library-published, #dashboard .mr-table td:nth-child(4) { white-space: normal; }
+#artistOverview .monitor-table, #artistAdminPanel .monitor-table { min-width: 450px; }
+#artistCompare .monitor-table { min-width: 560px; }
+.live-history-table { min-width: 520px; }
+.live-history-table th, .live-history-table td { padding: 9px 10px; }
+.live-history-scroll { max-height: min(370px,60vh); }
+.live-shell { padding: var(--responsive-panel-pad); }
+.live-search-row input { flex: 1 1 200px; }
+.live-saved-list button { max-width: 100%; }
+.live-display { container-type: inline-size; padding: clamp(14px,2vw,28px) clamp(8px,1.3vw,16px); }
+.live-grid { grid-template-columns: repeat(auto-fit,minmax(min(125px,100%),1fr)); }
+.live-grid > div { min-width: 0; overflow-wrap: anywhere; }
+.live-grid strong { font-size: clamp(14px,2vw,18px); }
+.live-compare-layout.is-comparing { grid-template-columns: repeat(auto-fit,minmax(min(420px,100%),1fr)); }
+.live-compare-layout.is-comparing .live-shell { padding: var(--responsive-panel-pad); }
+.live-compare-layout.is-comparing .live-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.live-display .live-number { font-size: clamp(23px,7vw,92px); }
+.live-compare-layout.is-comparing .live-number { font-size: clamp(23px,4vw,58px); }
+@supports (font-size: 1cqw) {
+  .live-display .live-number { font-size: min(92px, calc(98cqw / var(--counter-units, 7))); }
+  .live-compare-layout.is-comparing .live-number { font-size: min(68px, calc(98cqw / var(--counter-units, 7))); }
+  .live-shell:fullscreen .live-number, .live-compare-layout:fullscreen .live-number {
+    font-size: min(150px, calc(98cqw / var(--counter-units, 7)));
+  }
+}
+.live-shell:fullscreen, .live-compare-layout:fullscreen {
+  background:#0d1424; overflow: auto; padding: max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  align-content: start; justify-content: flex-start;
+}
+.live-compare-layout:fullscreen { align-items: start; }
+.live-shell:fullscreen .live-display { flex: 0 0 auto; justify-content: flex-start; }
+.live-compare-layout:fullscreen .live-shell { max-width: 100%; }
+.login { width: min(430px,100%); margin: clamp(12px,7vh,70px) auto; padding: var(--responsive-panel-pad); }
+
+@media (min-width: 1101px) and (max-width: 1279px) {
+  .sidebar { width: 216px; flex-basis: 216px; padding-inline: 12px; }
+  .sidebar .nav-item { padding-inline: 12px; }
+}
+@media (max-width: 1100px) {
+  .app { display: block; }
+  .workspace { width: 100%; }
+  .sidebar {
+    position: fixed; inset: 0 auto 0 0; z-index: 9100;
+    width: min(300px,calc(100% - 44px)); height: 100vh; height: 100dvh;
+    padding: max(18px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    visibility: hidden; transform: translateX(-100%); transition: transform .2s ease, visibility .2s;
+    box-shadow: 15px 0 45px #0005;
+  }
+  body.responsive-nav-open .sidebar { visibility: visible; transform: none; }
+  body.responsive-nav-open { overflow: hidden; }
+  .sidebar .logo { justify-content: flex-start; padding-right: 40px; gap: 8px; }
+  .sidebar .logo-icon { font-size: 26px; }
+  .sidebar .logo-name, .sidebar .eyebrow, .sidebar .nav-text, .sidebar-bottom .nav-text { display: inline; }
+  .sidebar .eyebrow { display: block; margin-bottom: 16px; }
+  .sidebar .nav-item { justify-content: flex-start; padding: 12px; min-height: 46px; font-size: 14px; }
+  .sidebar-bottom button { text-align: left; min-height: 44px; }
+  .responsive-menu-toggle, .responsive-menu-close {
+    display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none;
+    background: #232038; color: #e8dbff; border: 1px solid #49405f; padding: 0; font-size: 23px; line-height: 1;
+  }
+  .responsive-menu-close { position: absolute; top: max(12px,env(safe-area-inset-top)); right: 10px; }
+  .responsive-nav-backdrop {
+    display: block; position: fixed; inset: 0; z-index: 9000; background: #080914b8;
+    visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s;
+  }
+  body.responsive-nav-open .responsive-nav-backdrop { visibility: visible; opacity: 1; }
+  .topbar { margin-bottom: 20px; }
+  .topbar .account { font-size: 12px; }
+  .mr-intro, .mr-toolbar { flex-direction: row; align-items: center; }
+  .mr-intro { margin-bottom: 20px; }
+}
+@media (max-width: 720px) {
+  .topbar { align-items: flex-start; }
+  .responsive-top-title { flex: 1 1 100%; }
+  .topbar .account { text-align: left; margin-left: 56px; margin-right: 0; }
+  .mr-intro, .monitor-intro { align-items: flex-start; }
+  .mr-intro > div:first-child, .monitor-intro > div:first-child { flex: 1 1 100%; }
+  .mr-panel-header > div { flex-basis: 100%; }
+  .mr-toolbar > .mr-search { flex: 1 1 100%; }
+  .mr-toolbar > .mr-sync-time { flex: 1 1 100%; }
+  .library-manage .mr-panel-header .library-filter { width: 100%; }
+  #dashboard .mr-page-controls { margin-left: 0; }
+  .library-manage-foot, #dashboard .mr-footer, .goal-history-footer { align-items: flex-start; }
+  .library-page-controls, .mr-page-controls { width: 100%; }
+  .goal-cards { gap: 8px; }
+  .goal-history-tabs button { flex: 1 1 160px; }
+  .goal-controls select, .monitor-tools select { flex: 1 1 120px; }
+  .goal-entry { grid-template-columns: 72px minmax(0,1fr); gap: 10px; }
+  .goal-entry img { width: 72px; }
+  .goal-entry .library-actions { grid-column: 2; }
+  #analyticsDashboard .ad-controls label { flex: 1 1 140px; }
+  #analyticsDashboard .ad-grid { grid-template-columns: minmax(0,1fr); }
+  #artistOverview > .artist-year-label { margin: 12px 0 0; display: flex; width: 100%; }
+  #artistOverview > .artist-year-label select { width: 100%; }
+  .artist-overview-label { width: 100%; }
+  .live-compare-layout.is-comparing { grid-template-columns: minmax(0,1fr); }
+  .live-history-scroll { max-height: 340px; }
+  .live-search-row input { flex: 1 1 100%; }
+  .live-search-row button { width: 100%; }
+  .live-actions > button { flex: 1 1 140px; }
+  /* Library + rankings: retain clickable sort headings and all values/actions in card rows. */
+  #libraryPanel .library-table, #dashboard .mr-table { display: block; width: 100%; min-width: 0; }
+  #libraryPanel .library-table thead, #dashboard .mr-table thead,
+  #libraryPanel .library-table tbody, #dashboard .mr-table tbody { display: block; width: 100%; }
+  #libraryPanel .library-table thead tr, #dashboard .mr-table thead tr {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; padding: 10px var(--responsive-panel-pad); background: #202235;
+  }
+  #libraryPanel .library-table th, #dashboard .mr-table th {
+    display: flex; justify-content: center; align-items: center; text-align: center;
+    width: auto !important; min-width: 0; padding: 9px 6px; font-size: 12px;
+    white-space: normal; overflow-wrap: anywhere; border-radius: 7px; background: #292b40; min-height: 42px;
+  }
+  #libraryPanel .library-table th:last-child, #dashboard .mr-table th:last-child {
+    position: absolute; width: 1px !important; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%);
+  }
+  #libraryPanel .library-table tbody, #dashboard .mr-table tbody {
+    display: grid; gap: 10px; padding: 12px var(--responsive-panel-pad);
+  }
+  #libraryPanel .library-table tbody tr, #dashboard .mr-table tbody tr {
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-auto-flow: row; align-items: start;
+    gap: 10px 12px; width: 100%; height: auto; min-width: 0;
+    background-color: #1e2030; border: 1px solid #38394d; border-radius: 13px; padding: 12px;
+  }
+  #libraryPanel .library-table tbody td, #dashboard .mr-table tbody td {
+    display: block; min-width: 0; width: auto; padding: 0; border: 0;
+    white-space: normal; overflow-wrap: anywhere; text-align: left; line-height: 1.5;
+  }
+  #libraryPanel .library-table tbody td:nth-child(1), #dashboard .mr-table tbody td:nth-child(1) { grid-column: 1; grid-row: 1; font-weight: 800; color: #d2b4ff; }
+  #libraryPanel .library-table tbody td:nth-child(2), #dashboard .mr-table tbody td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  #libraryPanel .library-table tbody td:nth-child(3), #dashboard .mr-table tbody td:nth-child(3) { grid-column: 1; grid-row: 3; white-space: normal; }
+  #libraryPanel .library-table tbody td:nth-child(4), #dashboard .mr-table tbody td:nth-child(4) { grid-column: 2; grid-row: 3; white-space: normal; }
+  #libraryPanel .library-table tbody td:nth-child(5), #dashboard .mr-table tbody td:nth-child(5) { grid-column: 2; grid-row: 1; }
+  #libraryPanel .library-table tbody td:nth-child(1):not([colspan])::before,
+  #dashboard .mr-table tbody td:nth-child(1):not([colspan])::before { content: '# '; }
+  #libraryPanel .library-table tbody td:nth-child(3)::before,
+  #dashboard .mr-table tbody td:nth-child(3)::before { content: 'ยอดวิวปัจจุบัน'; }
+  #libraryPanel .library-table tbody td:nth-child(4)::before,
+  #dashboard .mr-table tbody td:nth-child(4)::before { content: 'วันที่ปล่อยเพลง'; }
+  #libraryPanel .library-table tbody td:nth-child(3)::before, #dashboard .mr-table tbody td:nth-child(3)::before,
+  #libraryPanel .library-table tbody td:nth-child(4)::before, #dashboard .mr-table tbody td:nth-child(4)::before {
+    display: block; font-size: 11px; font-weight: 500; color: #aeb6d3; margin-bottom: 4px;
+  }
+  #libraryPanel .library-table tbody td[colspan], #dashboard .mr-table tbody td[colspan] {
+    grid-column: 1 / -1; grid-row: auto; padding: 10px !important; text-align: center; font-weight: 400; color: #b9c0dc;
+  }
+  #libraryPanel .library-song, #dashboard .mr-table .library-song { min-width: 0; gap: 10px; }
+  #libraryPanel .library-song img, #dashboard .mr-table .library-song img { width: clamp(54px,17vw,84px); }
+  #libraryPanel .library-song a, #dashboard .mr-table .library-song a { font-size: 14px; line-height: 1.5; }
+  .library-substats, #dashboard .mr-table .library-substats { font-size: 11px; }
+}
+@media (max-width: 480px) {
+  .workspace { --responsive-gutter: 12px; --responsive-panel-pad: 12px; }
+  .topbar .account { margin-left: 0; }
+  .mr-stats, .stats { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .mr-stats > :last-child:nth-child(odd), .stats > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .mr-stat-icon, .stat-icon { margin-bottom: 10px; }
+  .mr-stat strong, .stat strong { font-size: clamp(18px,5.3vw,25px); }
+  .mr-stat > span, .stat-label { letter-spacing: .4px; }
+  #analyticsDashboard .ad-cards, .monitor-stats, .artist-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  #analyticsDashboard .ad-card strong, .monitor-stat strong, .artist-metrics > div strong { font-size: clamp(17px,5vw,22px); }
+  #analyticsDashboard .ad-compare-grid { grid-template-columns: minmax(0,1fr); }
+  .goal-card strong { font-size: 22px; }
+  .goal-entry { grid-template-columns: 56px minmax(0,1fr); padding: 10px; gap: 8px; }
+  .goal-entry img { width: 56px; }
+  .goal-entry .library-actions { grid-column: 1 / -1; }
+  .goal-controls select, .monitor-tools select { width: 100%; }
+  .library-form-actions button, .library-dialog-actions button { flex: 1 1 105px; }
+  .library-search-row input { flex-basis: 100%; }
+  .library-search-row button, .mr-panel-header .mr-refresh, .library-back, #goalsPanel .goal-top .library-add-open { width: 100%; }
+  .library-preview { align-items: flex-start; padding: 9px; gap: 10px; }
+  .library-result img { width: 64px; }
+  .library-entry > div:nth-child(2) { flex-basis: 120px; }
+  .library-recent-actions { width: 100%; }
+  .live-grid, .live-compare-layout.is-comparing .live-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 18px auto; }
+  .live-grid > div { padding: 10px 6px; }
+  .live-grid strong { font-size: 14px; }
+  .live-history-heading h3 { font-size: 15px; }
+  .live-mode-toolbar button, .artist-toolbar button { flex: 1 1 110px; }
+  .live-mode-toolbar > span { font-size: 13px; }
+  #libraryPanel .library-table tbody td:nth-child(3), #dashboard .mr-table tbody td:nth-child(3) { grid-column: 1/-1; grid-row: 3; }
+  #libraryPanel .library-table tbody td:nth-child(4), #dashboard .mr-table tbody td:nth-child(4) { grid-column: 1/-1; grid-row: 4; }
+  #libraryPanel .library-table tbody td:nth-child(3), #dashboard .mr-table tbody td:nth-child(3) { font-size: 18px !important; }
+  .mr-empty { padding: 15px !important; }
+}
+@media (max-width: 350px) {
+  .stats, .mr-stats, #analyticsDashboard .ad-cards, .monitor-stats, .artist-metrics { grid-template-columns: minmax(0,1fr); }
+  .goal-cards { grid-template-columns: minmax(0,1fr); }
+  #analyticsDashboard .ad-compare-grid { grid-template-columns: minmax(0,1fr); }
+}
+@media (pointer: coarse), (max-width: 720px) {
+  button:not(.artist-picker-chip button), .mr-refresh, .library-add-open,
+  .library-page-controls button, .mr-page-controls button, .monitor-foot button,
+  .goal-history-footer button, .library-dialog-actions button { min-height: 44px; }
+  .library-icon, .library-entry .library-icon { width: 44px; height: 44px; min-width: 44px; padding: 10px; }
+  input:not([type=checkbox]):not([type=hidden]), select { min-height: 44px; font-size: 16px !important; }
+  .artist-picker-chip button, #addArtistField .artist-picker-chip button, #libraryEditModal .artist-picker-chip button { width: 30px; height: 30px; min-width: 30px; }
+  .monitor-icon { width: 36px; height: 36px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .sidebar { padding-block: max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom)); }
+  .sidebar .logo { margin-bottom: 12px; }
+  .sidebar .eyebrow { margin-bottom: 10px; }
+  .workspace { padding-top: 12px; }
+  .library-dialog { max-height: 100%; }
+  .live-shell:fullscreen, .live-compare-layout:fullscreen { overflow: auto; }
+  .live-history-scroll { max-height: 50vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar, .responsive-nav-backdrop { transition: none; }
+}
+
+/* Compact Sync Monitoring cards: retain all six columns and their sorting controls. */
+.sidebar .nav-icon { flex: none; }
+@media (max-width: 720px) {
+  #monitorPanel .monitor-table { display: block; min-width: 0; width: 100%; }
+  #monitorPanel .monitor-table thead, #monitorPanel .monitor-table tbody { display: block; width: 100%; }
+  #monitorPanel .monitor-table thead tr {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; padding: 10px; background: #24213b;
+  }
+  #monitorPanel .monitor-table th {
+    display: flex; align-items: center; justify-content: center; text-align: center; white-space: normal;
+    overflow-wrap: anywhere; border: 0; background: #312b46; padding: 8px 6px; min-height: 42px; border-radius: 7px;
+  }
+  #monitorPanel .monitor-table tbody { display: grid; gap: 10px; padding: 10px; }
+  #monitorPanel .monitor-table tbody tr {
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; gap: 10px 12px;
+    min-width: 0; padding: 12px; border: 1px solid #403b5b; border-radius: 12px; background: #212239;
+  }
+  #monitorPanel .monitor-table tbody td { display: block; border: 0; padding: 0; min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+  #monitorPanel .monitor-table tbody tr:hover td { background: transparent; }
+  #monitorPanel .monitor-table tbody td:nth-child(1) { grid-column: 1; grid-row: 1; font-weight: 800; color: #d2b4ff; }
+  #monitorPanel .monitor-table tbody td:nth-child(1):not([colspan])::before { content: '# '; }
+  #monitorPanel .monitor-table tbody td:nth-child(2) { grid-column: 1/-1; grid-row: 2; }
+  #monitorPanel .monitor-table tbody td:nth-child(3) { grid-column: 1; grid-row: 3; font-weight: 750; }
+  #monitorPanel .monitor-table tbody td:nth-child(4) { grid-column: 2; grid-row: 3; }
+  #monitorPanel .monitor-table tbody td:nth-child(5) { grid-column: 1/-1; grid-row: 4; }
+  #monitorPanel .monitor-table tbody td:nth-child(6) { grid-column: 2; grid-row: 1; text-align: right; }
+  #monitorPanel .monitor-table tbody td:nth-child(3)::before { content: 'ยอดวิวล่าสุด'; }
+  #monitorPanel .monitor-table tbody td:nth-child(4)::before { content: 'ติดตาม'; }
+  #monitorPanel .monitor-table tbody td:nth-child(5)::before { content: 'Last Sync (เวลาไทย)'; }
+  #monitorPanel .monitor-table tbody td:nth-child(3)::before, #monitorPanel .monitor-table tbody td:nth-child(4)::before, #monitorPanel .monitor-table tbody td:nth-child(5)::before {
+    display: block; font-size: 12px; font-weight: 500; color: #b9b7d3; margin-bottom: 4px;
+  }
+  #monitorPanel .monitor-table tbody td[colspan] { grid-column: 1/-1; grid-row: auto; padding: 10px; color: #b9b7d3; font-weight: 400; }
+  #monitorPanel .monitor-track { min-width: 0; }
+  #monitorPanel .monitor-track strong { max-width: none; }
+  #monitorPanel .monitor-icons { flex-wrap: wrap; }
+  .library-substats, #dashboard .mr-table .library-substats { font-size: 12px; }
+}
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 520px) {
+  .live-compare-layout.is-comparing { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+}
+</style>
 </head>
 <body>
 <div class="app">
-<aside class="sidebar">
+<aside class="sidebar" id="responsiveSidebar" aria-label="เมนูหลัก">
+  <button type="button" id="responsiveMenuClose" class="responsive-menu-close" aria-label="ปิดเมนู">×</button>
   <div class="logo"><span class="logo-icon">♫</span><span class="logo-name">Music Analytics</span></div>
   <div class="eyebrow">PRIVATE WORKSPACE</div>
   <nav aria-label="Main navigation">
@@ -723,8 +1125,9 @@ a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color
   </nav>
   <div class="sidebar-bottom"><button id="logout" class="hide"><span class="nav-icon">⇥</span> <span class="nav-text">ออกจากระบบ</span></button></div>
 </aside>
+<div id="responsiveNavBackdrop" class="responsive-nav-backdrop" aria-hidden="true"></div>
 <main class="workspace">
-<div class="topbar"><h1 id="pageTitle">Rankings</h1><span id="account" class="account"></span></div>
+<div class="topbar"><div class="responsive-top-title"><button type="button" id="responsiveMenuToggle" class="responsive-menu-toggle" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="responsiveSidebar">☰</button><h1 id="pageTitle">Rankings</h1></div><span id="account" class="account"></span></div>
 <section id="loginPanel" class="panel login">
   <h2>เข้าสู่ระบบ</h2><p>ใช้บัญชี Supabase Auth ที่เป็นเจ้าของข้อมูลเพลง</p>
   <form id="loginForm"><label>อีเมล<input id="email" type="email" autocomplete="username" required placeholder="you@example.com"></label><label>รหัสผ่าน<input id="password" type="password" autocomplete="current-password" required></label><button id="loginButton" type="submit">เข้าสู่ระบบ</button></form><p id="message" role="status"></p>
@@ -904,6 +1307,72 @@ a{color:#b6a2ff;text-decoration:none}.hide{display:none!important}.muted,p{color
 </section>
 <footer class="foot">ข้อมูลจาก Supabase · อันดับเรียงตามยอดวิวปัจจุบัน · Auto Sync ทำงานผ่าน Supabase Cron โดยไม่ต้องเปิดเว็บไซต์</footer>
 </main></div>
+<script id="responsive-ui">
+// UI-only responsive navigation and counter sizing. No changes to data or sync.
+(() => {
+  const sidebar = document.getElementById('responsiveSidebar');
+  const workspace = document.querySelector('.workspace');
+  const menu = document.getElementById('responsiveMenuToggle');
+  const close = document.getElementById('responsiveMenuClose');
+  const backdrop = document.getElementById('responsiveNavBackdrop');
+  const compact = matchMedia('(max-width: 1100px)');
+  let opened = false;
+  function setOpen(next, restoreFocus = true) {
+    opened = compact.matches && next;
+    document.body.classList.toggle('responsive-nav-open', opened);
+    menu.setAttribute('aria-expanded', String(opened));
+    sidebar.inert = compact.matches && !opened;
+    workspace.inert = opened;
+    if (opened) close.focus({preventScroll:true});
+    else if (restoreFocus && compact.matches) menu.focus({preventScroll:true});
+  }
+  menu.addEventListener('click', () => setOpen(!opened));
+  close.addEventListener('click', () => setOpen(false));
+  backdrop.addEventListener('click', () => setOpen(false));
+  sidebar.addEventListener('click', event => {
+    if (opened && event.target.closest('[data-page], #logout')) setOpen(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (opened && event.key === 'Escape') { event.preventDefault(); setOpen(false); }
+    if (opened && event.key === 'Tab') {
+      const focusable = [...sidebar.querySelectorAll('button:not([disabled]), a[href]')]
+        .filter(el => el.getClientRects().length && getComputedStyle(el).visibility === 'visible');
+      if (!focusable.length) return;
+      const first = focusable[0], last = focusable[focusable.length-1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+  });
+  const resizeNav = () => {
+    const needsFocus = compact.matches && sidebar.contains(document.activeElement);
+    setOpen(false, needsFocus);
+  };
+  if (compact.addEventListener) compact.addEventListener('change', resizeNav);
+  else compact.addListener(resizeNav);
+  setOpen(false, false);
+
+  // Give compact history tables their own keyboard-scrollable region, never the page.
+  const regions = document.querySelectorAll('.mr-table-scroll,.library-table-wrap,.goal-history-table-wrap,.monitor-wrap');
+  for (const region of regions) {
+    const table = region.querySelector('table');
+    if (!table) continue;
+    const label = table.querySelector('thead')?.textContent.trim().replace(/\s+/g,' ') || 'ข้อมูล';
+    region.setAttribute('role','region');
+    region.setAttribute('aria-label','ตาราง: '+label);
+    region.tabIndex = 0;
+  }
+  // Independent digit columns stay fully visible at any width, including comparison.
+  for (const counter of document.querySelectorAll('.live-number')) {
+    const size = () => {
+      const digits = counter.querySelectorAll(':scope > .live-digit').length;
+      const commas = counter.querySelectorAll(':scope > .live-comma').length;
+      counter.style.setProperty('--counter-units', String(Math.max(1, digits*.64 + commas*.30 + .15)));
+    };
+    new MutationObserver(size).observe(counter,{childList:true});
+    size();
+  }
+})();
+</script>
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 // ตั้งค่าด้วย Project URL และ Publishable key เท่านั้น ห้ามใส่ service_role หรือ secret key
